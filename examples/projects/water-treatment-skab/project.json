@@ -1,0 +1,14 @@
+{
+  "version": 7,
+  "name": "WTP-B Water Treatment Plant (SKAB instrument profile)",
+  "scene": "scene.json",
+  "packages": [
+    "parts/wtp.plant"
+  ],
+  "program": [
+    "plc/program.st"
+  ],
+  "tests": [
+    "tests/skab-compare.test.json"
+  ]
+}

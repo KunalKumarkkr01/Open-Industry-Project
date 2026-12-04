@@ -1,0 +1,42 @@
+{
+  "rules": [
+    {
+      "name": "cavitation starts before ALM_P101_NOFLOW (P8)",
+      "kind": "order",
+      "from": 600,
+      "within": 1800,
+      "first": {
+        "tag": "TRUTH_CAVITATION",
+        "op": ">",
+        "value": 0.05
+      },
+      "then": {
+        "tag": "ALM_P101_NOFLOW",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "name": "FT101 misreads while the true flow stays physical (P8)",
+      "kind": "whileThen",
+      "from": 600,
+      "when": [
+        {
+          "tag": "P101_RUNNING",
+          "op": "==",
+          "value": true
+        },
+        {
+          "tag": "FT101",
+          "op": "<",
+          "value": 25
+        }
+      ],
+      "then": {
+        "tag": "TRUTH_FT101",
+        "op": ">",
+        "value": 50
+      }
+    }
+  ]
+}

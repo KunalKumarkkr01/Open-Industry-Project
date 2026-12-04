@@ -39,31 +39,51 @@ backwash can come at 1800 s.
 | `skab-compare` | A 4 h run at SKAB's operating point (125 l/min, 28.5 °C) for `compare-skab`. The checks hold in both profiles: true flow within 125 ± 12.5 l/min, P101_TMOT, P101_VIB, TT101 in band, no cavitation | Acceptance 4 |
 | `startup`, `chlorine`, `actuator-dead` | Earlier specs, kept. `startup` now allows P101_SPEED_SP 40–95 % (P1 headroom) | P1 |
 
-## Checks the runner cannot express
+## Dataset rules: what a spec cannot check
 
-The closest checkable form is in the spec. The rest is read from the CSV.
+A `test-project` check reads one step at a time. These need the whole run, so they are rules in
+`<spec>.rules.json`. [scripts/wtp/check-dataset.mjs](../../../../scripts/wtp/check-dataset.mjs) judges a spec's
+CSV against them, and [scripts/wtp/run-datasets.mjs](../../../../scripts/wtp/run-datasets.mjs) runs every spec that has
+a rules file (`--sample-hz 1 --csv`, no `--trace`) and then checks each CSV:
 
-- **A value against an earlier value of itself.** A right-hand side is read at the same step. So "post-backwash DPT201
-  rises from run to run" (P13) and "DPT201 falls with temperature" (P11) can't be checks. Compare DPT201 in the CSVs:
-  - Fouling: compare `filter-fouling-backwashes` at 9000, 30600, 52200 and 73800 s. Each value should be higher than
-    the one before. `filter-clean-backwashes` should stay within 5 % of its first value at the same times.
-  - Temperature: in `temperature-step-viscosity`, DPT201 at 7100 s should be below its value at 3500 s.
-- **A fraction of the time.** P1's "below 95 % for at least 95 % of the time" is sampled hourly, so the spec is
-  stricter or looser than P1 depending on where the samples land. Compute the fraction from the CSV.
-- **Two conditions at one step, or an order of events.** "Cavitation rises before NOFLOW trips" and "FT101 misreads
-  while TRUTH_FT101 stays physical" (P8) need both tags at the same step. Read the FT101 and TRUTH_FT101 columns.
-  "XV-202 open only while XV-201 is shut" needs a BOOL implication, and `min` / `max` refuse BOOLs.
-- **Integrals.** The mass balance (P2) and "all pumped water reaches T-301" (P3) need ∫Q dt. The specs check only that
-  overflow stays 0 or appears.
-- **A held value.** "P-101 holds its last good speed" (LT301 fault) and "dosing at the last good ratio" (AIT301 fault)
-  need the value from before the fault. The specs check that P-101 and P-302 keep running.
-- **The true chlorine residual during an AIT301 fault.** No `TRUTH_` tag carries it, and checks can't read the CSV's
-  `AIT301__true`. The spec checks the residual once the analyser returns.
-- **Means and standard deviations.** `skab-compare` checks per-sample bands only. The mean and std bands come from
-  `node scripts/wtp/compare-skab.mjs` on its CSV (window 10800–14400 s, `--means-only` on the industrial scene).
-- **Choosing a scene variant.** A project holds one scene (format 4). A spec's `scene` key is only a routing hint for
-  older multi-scene documents, so `skab-compare` (`"scene": "scene-skab"`) runs on whatever scene the folder holds.
-  The `scene-skab` variant (the same plant with `instrumentProfile: skab`) needs a project of its own, for example
-  `examples/projects/water-treatment-skab/` with this spec copied into its `tests/`.
-- Only the specs listed in `project.json` run in the app. The new specs are not listed yet. `test-project` runs them
-  all and prints a note for each unlisted one.
+```
+node scripts/wtp/run-datasets.mjs [--only normal-24h-5ntu,backwash] [--out <dir>]
+node scripts/wtp/check-dataset.mjs <dir>/normal-24h-5ntu.csv --rules examples/projects/water-treatment/tests/normal-24h-5ntu.rules.json
+```
+
+| Rules file | Rules | Contract |
+|---|---|---|
+| `normal-24h-5ntu`, `normal-24h-15ntu` | P101_SPEED_SP < 95 % for ≥ 95 % of the time from 1 h; T-101 and T-301 mass balance | P1, P2 |
+| `filter-fouling-backwashes` | DPT201 (60 s mean) at 9000, 30600, 52200, 73800 s rises strictly; the XV-202 / XV-201 interlock; T-301 balance | P13 |
+| `filter-clean-backwashes` | DPT201 at the same times stays within 5 % of the first; the interlock | P13 |
+| `temperature-step-viscosity` | DPT201 at 7100 s is at least 15 % below its value at 3500 s | P11, P15 |
+| `dryrun-strainer-cavitation` | cavitation starts before ALM_P101_NOFLOW; while P-101 runs and FT101 < 25, TRUTH_FT101 > 50 | P8 |
+| `dryrun-t101-drained-lt101-stuck` | air entrainment starts before ALM_P101_NOFLOW; T-101 balance | P6, P2 |
+| `backwash`, `backwash-ripening-to-waste` | XV-202 open only with XV-201 shut and P-101 running; XV-202 closes before XV-201 reopens, within 30 s; T-301 balance | P12, P2 |
+| `lt301-disconnect-hold-then-stop` | P101_SPEED_SP at 620 and 650 s within 1 % of its value at 598 s (held); T-301 balance | control "Level faults" |
+| `ait301-disconnect-flow-paced` | P-302 runs on every row of the fault; the true residual stays within 0.5–1.5 mg/L | P14 |
+| `p302-wear-saturates` | P302_SPEED_SP reaches 99 % before ALM_AIT301_LO | P14 |
+| `t101-xv101-stuck-open-overflow`, `t101-lt101-disconnect-inlet-closes` | T-101 balance, overflow included | P2 |
+| `xv201-actuator-fail` | while ZSC201 is made, TRUTH_FT101 ≤ 0.5; T-301 balance | P3, P2 |
+| `acceptance` | T-101 and T-301 balance | P2 |
+
+The mass balances and the true residual read tags the contract does not define yet: TRUTH_RAW_INFLOW,
+TRUTH_DEMAND, TRUTH_P202_FLOW, TRUTH_T101_VOLUME, TRUTH_T301_VOLUME (litres) and TRUTH_T301_CHLORINE (mg/L). Those
+rules carry `skipIfMissing`, so they report SKIP, not FAIL, until the part writes them. The transmitters can't stand in
+for them: LT301's ±0.25 % of 72 m³ is 180 L, about the whole 0.1 % tolerance of a day's throughput.
+
+`order` and `whileThen` read 1 Hz rows, so two events in the same second count as in order.
+
+`validate-project` notes the `.rules.json` files as unreferenced. They are read only by the scripts above.
+
+## The SKAB variant
+
+`skab-compare` runs in both projects. Here it runs on the industrial profile, and `compare-skab --means-only` judges
+its CSV. In [water-treatment-skab](../../water-treatment-skab/) the same plant runs with `instrumentProfile: skab`,
+and `compare-skab` judges both the means and the std bands. Window 10800–14400 s in both.
+
+The variant keeps its own copy of the part, because a project's library holds every part it uses.
+`node scripts/wtp/sync-skab-project.mjs` rebuilds it: `add-part` places the plant with the main scene's params plus
+`instrumentProfile=skab`, and the program files and the spec are copied byte for byte. Run it after every change to the
+part, the program or `skab-compare.test.json`. `src/core/skabProjectSync.test.ts` fails when the copy is out of step.
+While the part has no `instrumentProfile` param, the script builds the variant without one and says so.

@@ -1,0 +1,55 @@
+{
+  "rules": [
+    {
+      "name": "P101_SPEED_SP below 95 % for 95 % of the time (P1)",
+      "kind": "fractionOfTime",
+      "from": 3600,
+      "tag": "P101_SPEED_SP",
+      "op": "<",
+      "value": 95,
+      "minFraction": 0.95
+    },
+    {
+      "name": "T-101 mass balance (P2)",
+      "kind": "massBalance",
+      "skipIfMissing": true,
+      "volumes": [
+        {
+          "tag": "TRUTH_T101_VOLUME",
+          "unit": "L"
+        }
+      ],
+      "inflows": [
+        "TRUTH_RAW_INFLOW"
+      ],
+      "outflows": [
+        "TRUTH_FT101",
+        "TRUTH_T101_OVERFLOW"
+      ],
+      "tolerance": 0.001,
+      "toleranceL": 5
+    },
+    {
+      "name": "T-301 mass balance (P2, P3)",
+      "kind": "massBalance",
+      "skipIfMissing": true,
+      "volumes": [
+        {
+          "tag": "TRUTH_T301_VOLUME",
+          "unit": "L"
+        }
+      ],
+      "inflows": [
+        "TRUTH_FT101"
+      ],
+      "outflows": [
+        "TRUTH_F201_TO_WASTE",
+        "TRUTH_DEMAND",
+        "TRUTH_P202_FLOW",
+        "TRUTH_T301_OVERFLOW"
+      ],
+      "tolerance": 0.001,
+      "toleranceL": 5
+    }
+  ]
+}

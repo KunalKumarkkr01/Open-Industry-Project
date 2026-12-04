@@ -1,0 +1,63 @@
+{
+  "rules": [
+    {
+      "name": "post-backwash DPT201 returns within 5 % with no fouling (P13)",
+      "kind": "withinAcross",
+      "tag": "DPT201",
+      "at": [
+        9000,
+        30600,
+        52200,
+        73800
+      ],
+      "relTolerance": 0.05,
+      "window": 60
+    },
+    {
+      "name": "XV-202 opens only with XV-201 shut",
+      "kind": "whileThen",
+      "from": 1800,
+      "when": {
+        "tag": "XV202_OPEN",
+        "op": "==",
+        "value": true
+      },
+      "then": {
+        "tag": "XV201_OPEN",
+        "op": "==",
+        "value": false
+      }
+    },
+    {
+      "name": "P-101 runs while filtering to waste",
+      "kind": "whileThen",
+      "from": 1800,
+      "when": {
+        "tag": "XV202_OPEN",
+        "op": "==",
+        "value": true
+      },
+      "then": {
+        "tag": "P101_RUN",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "name": "XV-202 closes before XV-201 reopens",
+      "kind": "order",
+      "from": 1800,
+      "within": 30,
+      "first": {
+        "tag": "XV202_OPEN",
+        "op": "==",
+        "value": false
+      },
+      "then": {
+        "tag": "XV201_OPEN",
+        "op": "==",
+        "value": true
+      }
+    }
+  ]
+}

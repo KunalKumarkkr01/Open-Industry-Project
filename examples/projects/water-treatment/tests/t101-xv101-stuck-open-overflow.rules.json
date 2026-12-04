@@ -1,0 +1,25 @@
+{
+  "rules": [
+    {
+      "name": "T-101 mass balance with the overflow (P2)",
+      "kind": "massBalance",
+      "skipIfMissing": true,
+      "volumes": [
+        {
+          "tag": "TRUTH_T101_VOLUME",
+          "unit": "L"
+        }
+      ],
+      "inflows": [
+        "TRUTH_RAW_INFLOW"
+      ],
+      "outflows": [
+        "TRUTH_FT101",
+        "TRUTH_T101_OVERFLOW"
+      ],
+      "tolerance": 0.001,
+      "toleranceL": 5,
+      "from": 600
+    }
+  ]
+}
