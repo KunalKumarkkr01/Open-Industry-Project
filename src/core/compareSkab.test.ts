@@ -9,7 +9,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 interface Band { meanMin: number; meanMax: number; stdMin: number; stdMax: number }
 interface Channel { required: boolean; normal: { mean: number; std: number }; band: Band }
-interface Calibration { channels: Record<string, Channel>; vibrationLimits: { alarm: number; trip: number }; bandRule: { minSamples: number } }
+interface Calibration { channels: Record<string, Channel>; vibrationLimits: { alarm: number; trip: number }; bandRule: { minSamples: number; physicalMeans: string[] } }
 interface Result { tag: string; status: 'pass' | 'fail' | 'skipped'; reasons: string[] }
 interface Csv { columns: string[]; rows: Record<string, string>[] }
 
@@ -106,6 +106,25 @@ describe('compare-skab', () => {
     expect(mod.compareWithBands(mod.parseCsv(text), calibration).results.find((x) => x.tag === 'FT101')?.status).toBe('fail')
     const short = mod.compareWithBands(mod.parseCsv(plantCsv(300)), calibration, { from: 20, to: 40 })
     expect(short.pass).toBe(false)
+  })
+
+  it('checks a mean only for the physical channels, so a VFD voltage or a zero-offset pressure does not fail the full check', () => {
+    expect(calibration.bandRule.physicalMeans).toEqual(['FT101', 'P101_CUR', 'P101_TMOT', 'P101_VIB'])
+    const vfd = mod.compareWithBands(mod.parseCsv(plantCsv(300, { P101_VOLT: { mean: 160 }, PT101: { mean: 0.9 } })), calibration)
+    expect(vfd.pass).toBe(true)
+    const off = mod.compareWithBands(mod.parseCsv(plantCsv(300, { P101_CUR: { mean: 3.2 } })), calibration)
+    expect(off.results.find((x) => x.tag === 'P101_CUR')).toMatchObject({ status: 'fail', reasons: ['mean outside band'] })
+  })
+
+  it('checks only the physical means with --means-only, so datasheet-quiet transmitters pass', () => {
+    const quiet = plantCsv(300, { P101_CUR: { std: 0.01 }, PT101: { mean: 0.9, std: 0.002 }, P101_VOLT: { mean: 160, std: 0.3 } })
+    expect(runCli(quiet).status).toBe(1)
+    const r = runCli(quiet, ['--means-only'])
+    expect(r.status).toBe(0)
+    expect(r.stdout).toMatch(/PT101 .*SKIPPED/)
+    expect(runCli(plantCsv(300, { P101_VIB: { mean: 0.63 } }), ['--means-only']).status).toBe(1)
+    const noFlow = plantCsv(300).replace(',FT101,', ',FLOW,')
+    expect(mod.compareWithBands(mod.parseCsv(noFlow), calibration, { meansOnly: true }).pass).toBe(false)
   })
 
   it('windows on t with --from and --to', () => {

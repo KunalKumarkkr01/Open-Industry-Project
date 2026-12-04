@@ -26,7 +26,18 @@
     "mean": "meanMin = mean - tol, meanMax = mean + tol, tol = max(0.10 * |mean|, 0.5 * std)",
     "std": "stdMin = 0.5 * std, stdMax = 2 * std",
     "window": "compare-skab.mjs takes the rows in [--from, --to] whose label is normal and, when the column exists, where P101_RUNNING is true; at least minSamples rows",
-    "minSamples": 60
+    "minSamples": 60,
+    "modes": {
+      "full": "the means of the physical channels (physicalMeans) and the std band of every channel. The skab instrument profile passes it at the SKAB operating point.",
+      "meansOnly": "the means of the physical channels only (compare-skab --means-only). The industrial profile passes it, since its transmitters are not meant to copy SKAB's noise."
+    },
+    "physicalMeans": [
+      "FT101",
+      "P101_CUR",
+      "P101_TMOT",
+      "P101_VIB"
+    ],
+    "physicalMeansNote": "SKAB calibrates P-101's physical operating point: flow, current, motor body temperature and vibration level. PT101's mean carries SKAB's zero error, and P101_VOLT's mean is SKAB's mains voltage, while WTP-B's pump runs on a VFD at about 70 % speed (about 160 V under V/f). Neither mean is a physical target (docs/wtp/physics-v2.md)."
   },
   "channels": {
     "P101_VIB": {
@@ -1034,5 +1045,9 @@
       "contractTag": "SIM_P101_BEARING",
       "summary": "SKAB has no bearing fault, so the bearing signature is not calibrated. Only the normal level and the vibration limits constrain it."
     }
+  },
+  "instrumentProfiles": {
+    "industrial": "the default: datasheet transmitters (about 0.25 % FS on pressure and level, 1 % on flow, current and voltage). Passes the means-only comparison.",
+    "skab": "reproduces SKAB's channel artefacts: PT101's -0.79 bar zero error and 0.328 bar steps, current noise of about 20 % of reading, 10.9 V white voltage noise, and the slow wanders of flow, motor temperature and water temperature. Used only by the SKAB comparison scene (examples/projects/water-treatment-skab)."
   }
 }

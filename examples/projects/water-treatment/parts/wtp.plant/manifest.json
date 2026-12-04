@@ -293,7 +293,7 @@
         "name": "t301Plinth",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.7709883,
+          "radius": 2.47365368,
           "height": 0.3
         },
         "offset": [
@@ -311,12 +311,12 @@
         "name": "t301Shell",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.7109883,
-          "height": 2
+          "radius": 2.41365368,
+          "height": 4
         },
         "offset": [
           1.6,
-          1.3,
+          2.3,
           0
         ],
         "color": [
@@ -333,12 +333,12 @@
         "name": "t301Rim",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.7409883,
+          "radius": 2.44365368,
           "height": 0.04
         },
         "offset": [
           1.6,
-          2.3,
+          4.3,
           0
         ],
         "color": [
@@ -365,7 +365,7 @@
         "parent": "t301Water1",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.6809883,
+          "radius": 2.38365368,
           "height": 0.28571429
         },
         "offset": [
@@ -397,7 +397,7 @@
         "parent": "t301Water2",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.6809883,
+          "radius": 2.38365368,
           "height": 0.28571429
         },
         "offset": [
@@ -429,7 +429,7 @@
         "parent": "t301Water3",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.6809883,
+          "radius": 2.38365368,
           "height": 0.28571429
         },
         "offset": [
@@ -461,7 +461,7 @@
         "parent": "t301Water4",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.6809883,
+          "radius": 2.38365368,
           "height": 0.28571429
         },
         "offset": [
@@ -493,7 +493,7 @@
         "parent": "t301Water5",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.6809883,
+          "radius": 2.38365368,
           "height": 0.28571429
         },
         "offset": [
@@ -525,7 +525,7 @@
         "parent": "t301Water6",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.6809883,
+          "radius": 2.38365368,
           "height": 0.28571429
         },
         "offset": [
@@ -557,7 +557,231 @@
         "parent": "t301Water7",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.6809883,
+          "radius": 2.38365368,
+          "height": 0.28571429
+        },
+        "offset": [
+          0,
+          -0.14285714,
+          0
+        ],
+        "color": [
+          0.05,
+          0.25,
+          0.6
+        ],
+        "collision": "none",
+        "roughness": 0.15
+      },
+      {
+        "name": "t301Water8",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          1.6,
+          0.3,
+          0
+        ]
+      },
+      {
+        "name": "t301Column8",
+        "parent": "t301Water8",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 2.38365368,
+          "height": 0.28571429
+        },
+        "offset": [
+          0,
+          -0.14285714,
+          0
+        ],
+        "color": [
+          0.05,
+          0.25,
+          0.6
+        ],
+        "collision": "none",
+        "roughness": 0.15
+      },
+      {
+        "name": "t301Water9",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          1.6,
+          0.3,
+          0
+        ]
+      },
+      {
+        "name": "t301Column9",
+        "parent": "t301Water9",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 2.38365368,
+          "height": 0.28571429
+        },
+        "offset": [
+          0,
+          -0.14285714,
+          0
+        ],
+        "color": [
+          0.05,
+          0.25,
+          0.6
+        ],
+        "collision": "none",
+        "roughness": 0.15
+      },
+      {
+        "name": "t301Water10",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          1.6,
+          0.3,
+          0
+        ]
+      },
+      {
+        "name": "t301Column10",
+        "parent": "t301Water10",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 2.38365368,
+          "height": 0.28571429
+        },
+        "offset": [
+          0,
+          -0.14285714,
+          0
+        ],
+        "color": [
+          0.05,
+          0.25,
+          0.6
+        ],
+        "collision": "none",
+        "roughness": 0.15
+      },
+      {
+        "name": "t301Water11",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          1.6,
+          0.3,
+          0
+        ]
+      },
+      {
+        "name": "t301Column11",
+        "parent": "t301Water11",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 2.38365368,
+          "height": 0.28571429
+        },
+        "offset": [
+          0,
+          -0.14285714,
+          0
+        ],
+        "color": [
+          0.05,
+          0.25,
+          0.6
+        ],
+        "collision": "none",
+        "roughness": 0.15
+      },
+      {
+        "name": "t301Water12",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          1.6,
+          0.3,
+          0
+        ]
+      },
+      {
+        "name": "t301Column12",
+        "parent": "t301Water12",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 2.38365368,
+          "height": 0.28571429
+        },
+        "offset": [
+          0,
+          -0.14285714,
+          0
+        ],
+        "color": [
+          0.05,
+          0.25,
+          0.6
+        ],
+        "collision": "none",
+        "roughness": 0.15
+      },
+      {
+        "name": "t301Water13",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          1.6,
+          0.3,
+          0
+        ]
+      },
+      {
+        "name": "t301Column13",
+        "parent": "t301Water13",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 2.38365368,
+          "height": 0.28571429
+        },
+        "offset": [
+          0,
+          -0.14285714,
+          0
+        ],
+        "color": [
+          0.05,
+          0.25,
+          0.6
+        ],
+        "collision": "none",
+        "roughness": 0.15
+      },
+      {
+        "name": "t301Water14",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          1.6,
+          0.3,
+          0
+        ]
+      },
+      {
+        "name": "t301Column14",
+        "parent": "t301Water14",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 2.38365368,
           "height": 0.28571429
         },
         "offset": [
@@ -1728,10 +1952,10 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.04,
-          "height": 1.2590117
+          "height": 0.44365368
         },
         "offset": [
-          0.27950585,
+          -0.57182684,
           0.45,
           0
         ],
@@ -1783,7 +2007,7 @@
           "height": 1
         },
         "offset": [
-          2.7909883,
+          4.49365368,
           0.45,
           0
         ],
@@ -1806,12 +2030,12 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.015,
-          "height": 0.8090117
+          "height": 0.89365368
         },
         "offset": [
           2.44,
           0.3,
-          -1.09549415
+          -1.94682684
         ],
         "rotation": [
           1.57079633,
@@ -1929,7 +2153,7 @@
         "offset": [
           1.6,
           2.65,
-          0.7409883
+          2.44365368
         ]
       },
       {
@@ -2161,7 +2385,7 @@
         }
       },
       {
-        "name": "t301Level",
+        "name": "t301Level7",
         "link": "t301Water7",
         "type": "prismatic",
         "axis": [
@@ -2170,7 +2394,119 @@
           0
         ],
         "min": 0,
-        "max": 2,
+        "max": 2.00000003,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "t301Level"
+        }
+      },
+      {
+        "name": "t301Level8",
+        "link": "t301Water8",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 2.28571432,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "t301Level"
+        }
+      },
+      {
+        "name": "t301Level9",
+        "link": "t301Water9",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 2.57142861,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "t301Level"
+        }
+      },
+      {
+        "name": "t301Level10",
+        "link": "t301Water10",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 2.8571429,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "t301Level"
+        }
+      },
+      {
+        "name": "t301Level11",
+        "link": "t301Water11",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.14285719,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "t301Level"
+        }
+      },
+      {
+        "name": "t301Level12",
+        "link": "t301Water12",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.42857148,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "t301Level"
+        }
+      },
+      {
+        "name": "t301Level13",
+        "link": "t301Water13",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.71428577,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "t301Level"
+        }
+      },
+      {
+        "name": "t301Level",
+        "link": "t301Water14",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 4,
         "cosmetic": true
       },
       {
