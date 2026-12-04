@@ -1,0 +1,43 @@
+{
+  "rules": [
+    {
+      "name": "P-302 doses throughout the AIT301 fault",
+      "kind": "whileThen",
+      "from": 1800,
+      "to": 7399,
+      "when": {
+        "tag": "ALM_AIT301_FAULT",
+        "op": "==",
+        "value": true
+      },
+      "then": {
+        "tag": "P302_RUN",
+        "op": "==",
+        "value": true
+      },
+      "minRows": 60
+    },
+    {
+      "name": "true residual at least 0.5 mg/L during the fault",
+      "kind": "fractionOfTime",
+      "skipIfMissing": true,
+      "from": 1800,
+      "to": 7200,
+      "tag": "TRUTH_T301_CHLORINE",
+      "op": ">=",
+      "value": 0.5,
+      "minFraction": 1
+    },
+    {
+      "name": "true residual at most 1.5 mg/L during the fault",
+      "kind": "fractionOfTime",
+      "skipIfMissing": true,
+      "from": 1800,
+      "to": 7200,
+      "tag": "TRUTH_T301_CHLORINE",
+      "op": "<=",
+      "value": 1.5,
+      "minFraction": 1
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "rules": [
+    {
+      "name": "P302_SPEED_SP saturates before ALM_AIT301_LO",
+      "kind": "order",
+      "from": 1800,
+      "first": {
+        "tag": "P302_SPEED_SP",
+        "op": ">=",
+        "value": 99
+      },
+      "then": {
+        "tag": "ALM_AIT301_LO",
+        "op": "==",
+        "value": true
+      }
+    }
+  ]
+}

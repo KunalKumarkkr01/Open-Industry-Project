@@ -1,0 +1,42 @@
+{
+  "rules": [
+    {
+      "name": "a shut XV-201 passes no flow (P3)",
+      "kind": "whileThen",
+      "from": 606,
+      "to": 1199,
+      "when": {
+        "tag": "ZSC201",
+        "op": "==",
+        "value": true
+      },
+      "then": {
+        "tag": "TRUTH_FT101",
+        "op": "<=",
+        "value": 0.5
+      }
+    },
+    {
+      "name": "T-301 mass balance (P2, P3)",
+      "kind": "massBalance",
+      "skipIfMissing": true,
+      "volumes": [
+        {
+          "tag": "TRUTH_T301_VOLUME",
+          "unit": "L"
+        }
+      ],
+      "inflows": [
+        "TRUTH_FT101"
+      ],
+      "outflows": [
+        "TRUTH_F201_TO_WASTE",
+        "TRUTH_DEMAND",
+        "TRUTH_P202_FLOW",
+        "TRUTH_T301_OVERFLOW"
+      ],
+      "tolerance": 0.001,
+      "toleranceL": 5
+    }
+  ]
+}

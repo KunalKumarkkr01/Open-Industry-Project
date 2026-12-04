@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "name": "DPT201 falls at least 15 % from 10 to 30 degC (P11, P15)",
+      "kind": "fallsBetween",
+      "tag": "DPT201",
+      "t1": 3500,
+      "t2": 7100,
+      "minDrop": 0.15,
+      "window": 60
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "rules": [
+    {
+      "name": "P-101 holds its last good speed during the 60 s hold",
+      "kind": "withinAcross",
+      "tag": "P101_SPEED_SP",
+      "at": [
+        598,
+        620,
+        650
+      ],
+      "relTolerance": 0.01
+    },
+    {
+      "name": "T-301 mass balance (P2, P3)",
+      "kind": "massBalance",
+      "skipIfMissing": true,
+      "volumes": [
+        {
+          "tag": "TRUTH_T301_VOLUME",
+          "unit": "L"
+        }
+      ],
+      "inflows": [
+        "TRUTH_FT101"
+      ],
+      "outflows": [
+        "TRUTH_F201_TO_WASTE",
+        "TRUTH_DEMAND",
+        "TRUTH_P202_FLOW",
+        "TRUTH_T301_OVERFLOW"
+      ],
+      "tolerance": 0.001,
+      "toleranceL": 5
+    }
+  ]
+}

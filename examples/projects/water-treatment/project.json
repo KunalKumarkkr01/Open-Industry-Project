@@ -13,6 +13,23 @@
     "tests/backwash.test.json",
     "tests/chlorine.test.json",
     "tests/actuator-dead.test.json",
-    "tests/acceptance.test.json"
+    "tests/acceptance.test.json",
+    "tests/ait301-disconnect-flow-paced.test.json",
+    "tests/backwash-min-interval.test.json",
+    "tests/backwash-ripening-to-waste.test.json",
+    "tests/dryrun-physics-forced-run.test.json",
+    "tests/dryrun-strainer-cavitation.test.json",
+    "tests/dryrun-t101-drained-lt101-stuck.test.json",
+    "tests/filter-clean-backwashes.test.json",
+    "tests/filter-fouling-backwashes.test.json",
+    "tests/lt301-disconnect-hold-then-stop.test.json",
+    "tests/normal-24h-15ntu.test.json",
+    "tests/normal-24h-5ntu.test.json",
+    "tests/p302-wear-saturates.test.json",
+    "tests/skab-compare.test.json",
+    "tests/t101-lt101-disconnect-inlet-closes.test.json",
+    "tests/t101-xv101-stuck-open-overflow.test.json",
+    "tests/temperature-step-viscosity.test.json",
+    "tests/xv201-actuator-fail.test.json"
   ]
 }

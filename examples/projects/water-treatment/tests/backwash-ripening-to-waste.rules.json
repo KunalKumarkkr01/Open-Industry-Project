@@ -1,0 +1,72 @@
+{
+  "rules": [
+    {
+      "name": "XV-202 opens only with XV-201 shut",
+      "kind": "whileThen",
+      "from": 1800,
+      "when": {
+        "tag": "XV202_OPEN",
+        "op": "==",
+        "value": true
+      },
+      "then": {
+        "tag": "XV201_OPEN",
+        "op": "==",
+        "value": false
+      }
+    },
+    {
+      "name": "P-101 runs while filtering to waste",
+      "kind": "whileThen",
+      "from": 1800,
+      "when": {
+        "tag": "XV202_OPEN",
+        "op": "==",
+        "value": true
+      },
+      "then": {
+        "tag": "P101_RUN",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "name": "XV-202 closes before XV-201 reopens",
+      "kind": "order",
+      "from": 1800,
+      "within": 30,
+      "first": {
+        "tag": "XV202_OPEN",
+        "op": "==",
+        "value": false
+      },
+      "then": {
+        "tag": "XV201_OPEN",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "name": "T-301 mass balance (P2, P3)",
+      "kind": "massBalance",
+      "skipIfMissing": true,
+      "volumes": [
+        {
+          "tag": "TRUTH_T301_VOLUME",
+          "unit": "L"
+        }
+      ],
+      "inflows": [
+        "TRUTH_FT101"
+      ],
+      "outflows": [
+        "TRUTH_F201_TO_WASTE",
+        "TRUTH_DEMAND",
+        "TRUTH_P202_FLOW",
+        "TRUTH_T301_OVERFLOW"
+      ],
+      "tolerance": 0.001,
+      "toleranceL": 5
+    }
+  ]
+}

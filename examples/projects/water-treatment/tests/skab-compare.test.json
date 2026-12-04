@@ -1,6 +1,5 @@
 {
-  "name": "SKAB comparison run on scene-skab (instrumentProfile skab) at SKAB's operating point (125 l/min, 28.5 degC); compare-skab reads its CSV from 10800 s to 14400 s",
-  "scene": "scene-skab",
+  "name": "SKAB comparison run at SKAB's operating point (125 l/min, 28.5 degC); compare-skab reads its CSV from 10800 s to 14400 s (--means-only here, the full bands in water-treatment-skab)",
   "duration": 14400,
   "inputs": [
     {
