@@ -1,0 +1,25 @@
+{
+  "name": "Backwash: muddy raw water clogs F-201, DPT201 passes 0.6 bar and the backwash sequence cleans it",
+  "duration": 1300,
+  "inputs": [
+    { "at": 60, "tag": "SIM_RAW_TURBIDITY", "value": 150 },
+    { "at": 900, "tag": "SIM_RAW_TURBIDITY", "value": 5 }
+  ],
+  "checks": [
+    { "always": true, "from": 30, "until": 60, "tag": "DPT201", "max": 0.4 },
+    { "always": true, "from": 1, "until": 300, "tag": "BACKWASH_ACTIVE", "equals": false },
+    { "always": true, "from": 1, "until": 300, "tag": "P202_RUN", "equals": false },
+    { "always": true, "from": 1, "until": 300, "tag": "XV201_OPEN", "equals": true },
+    { "eventually": true, "until": 900, "tag": "ALM_DPT201_HI", "equals": true },
+    { "eventually": true, "until": 900, "tag": "BACKWASH_ACTIVE", "equals": true },
+    { "eventually": true, "until": 900, "tag": "XV201_OPEN", "equals": false },
+    { "eventually": true, "until": 900, "tag": "P202_RUN", "equals": true },
+    { "always": true, "from": 1, "tag": "BACKWASH_ACTIVE", "notEquals": { "tag": "P101_RUN" } },
+    { "eventually": true, "from": 700, "until": 1100, "tag": "BACKWASH_ACTIVE", "equals": false },
+    { "always": true, "from": 1100, "tag": "P101_RUNNING", "equals": true },
+    { "always": true, "from": 1100, "tag": "P202_RUN", "equals": false },
+    { "always": true, "from": 1100, "tag": "XV201_OPEN", "equals": true },
+    { "always": true, "from": 1100, "tag": "DPT201", "max": 0.35 },
+    { "always": true, "tag": "ALM_P101_TRIP", "equals": false }
+  ]
+}

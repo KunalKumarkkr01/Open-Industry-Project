@@ -1,0 +1,26 @@
+{
+  "name": "Actuator dead: the plant stops answering its commands, P-101's run feedback drops and ALM_P101_TRIP latches until RESET",
+  "duration": 600,
+  "inputs": [
+    { "at": 450, "tag": "RESET", "value": true },
+    { "at": 451, "tag": "RESET", "value": false }
+  ],
+  "faults": [
+    { "at": 300, "until": 400, "part": "plant", "kind": "actuatorDead" }
+  ],
+  "checks": [
+    { "always": true, "from": 10, "until": 299, "tag": "P101_RUNNING", "equals": true },
+    { "always": true, "until": 299, "tag": "ALM_P101_TRIP", "equals": false },
+    { "eventually": true, "from": 300, "until": 302, "tag": "P101_RUNNING", "equals": false },
+    { "eventually": true, "from": 302, "until": 305, "tag": "ALM_P101_TRIP", "equals": true },
+    { "always": true, "from": 305, "until": 450, "tag": "P101_RUN", "equals": false },
+    { "always": true, "from": 305, "until": 449, "tag": "FT101", "max": 0.5 },
+    { "always": true, "from": 305, "until": 449, "tag": "P101_CUR", "max": 0.01 },
+    { "always": true, "from": 400, "until": 449, "tag": "ALM_P101_TRIP", "equals": true },
+    { "always": true, "from": 400, "until": 449, "tag": "P101_RUNNING", "equals": false },
+    { "eventually": true, "from": 300, "until": 449, "tag": "LT301", "max": 55 },
+    { "eventually": true, "from": 451, "until": 470, "tag": "P101_RUNNING", "equals": true },
+    { "always": true, "from": 460, "tag": "ALM_P101_TRIP", "equals": false },
+    { "eventually": true, "from": 500, "tag": "FT101", "min": 110 }
+  ]
+}

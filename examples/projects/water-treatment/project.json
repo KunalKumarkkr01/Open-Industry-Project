@@ -1,0 +1,18 @@
+{
+  "version": 7,
+  "name": "WTP-B Water Treatment Plant",
+  "scene": "scene.json",
+  "packages": [
+    "parts/wtp.plant"
+  ],
+  "program": [
+    "plc/program.st"
+  ],
+  "tests": [
+    "tests/startup.test.json",
+    "tests/backwash.test.json",
+    "tests/chlorine.test.json",
+    "tests/actuator-dead.test.json",
+    "tests/acceptance.test.json"
+  ]
+}
