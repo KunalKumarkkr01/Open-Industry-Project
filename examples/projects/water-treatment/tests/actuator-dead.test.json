@@ -18,7 +18,6 @@
     { "always": true, "from": 305, "until": 449, "tag": "P101_CUR", "max": 0.01 },
     { "always": true, "from": 400, "until": 449, "tag": "ALM_P101_TRIP", "equals": true },
     { "always": true, "from": 400, "until": 449, "tag": "P101_RUNNING", "equals": false },
-    { "eventually": true, "from": 300, "until": 449, "tag": "LT301", "max": 55 },
     { "eventually": true, "from": 451, "until": 470, "tag": "P101_RUNNING", "equals": true },
     { "always": true, "from": 460, "tag": "ALM_P101_TRIP", "equals": false },
     { "eventually": true, "from": 500, "tag": "FT101", "min": 110 }

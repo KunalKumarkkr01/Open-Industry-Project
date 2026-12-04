@@ -10,6 +10,27 @@
       "minFraction": 0.95
     },
     {
+      "name": "P-101 stays within the raw supply: FT101 <= 205 l/min in service (flow limit 200 + 2.5 %)",
+      "kind": "fractionOfTime",
+      "from": 600,
+      "tag": "FT101",
+      "op": "<=",
+      "value": 205,
+      "minFraction": 0.99,
+      "when": [
+        {
+          "tag": "P101_RUNNING",
+          "op": "==",
+          "value": true
+        },
+        {
+          "tag": "BACKWASH_ACTIVE",
+          "op": "==",
+          "value": false
+        }
+      ]
+    },
+    {
       "name": "T-101 mass balance (P2)",
       "kind": "massBalance",
       "skipIfMissing": true,

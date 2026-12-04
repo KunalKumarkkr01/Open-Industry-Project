@@ -26,7 +26,6 @@
     "tests/normal-24h-15ntu.test.json",
     "tests/normal-24h-5ntu.test.json",
     "tests/p302-wear-saturates.test.json",
-    "tests/skab-compare.test.json",
     "tests/t101-lt101-disconnect-inlet-closes.test.json",
     "tests/t101-xv101-stuck-open-overflow.test.json",
     "tests/temperature-step-viscosity.test.json",

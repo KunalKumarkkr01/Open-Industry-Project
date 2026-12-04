@@ -9,6 +9,7 @@
     "plc/program.st"
   ],
   "tests": [
-    "tests/skab-normal.test.json"
+    "tests/skab-normal.test.json",
+    "tests/skab-compare.test.json"
   ]
 }

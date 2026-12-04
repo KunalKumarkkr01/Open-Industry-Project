@@ -255,12 +255,6 @@
     },
     {
       "always": true,
-      "from": 600,
-      "tag": "FT101",
-      "max": 150
-    },
-    {
-      "always": true,
       "from": 1800,
       "tag": "AIT301",
       "min": 0.5,

@@ -42,6 +42,11 @@ terminal deposit (1.56 bar, 3.73 A). P1 asks for 1.3 × (130 l/min peak demand +
 - **LT301 PI:** Kp = 1.2 % speed per % level, Ti = 3600 s, output 40–100 %, anti-windup by clamping the integral.
   A faster loop (Kp 1.2, Ti 2400 s) drives P-101 to 100 % after every backwash (P101_SPEED_SP ≥ 95 % for 18 % of
   a 15 NTU day). A slower one (Kp 1, Ti 7200 s) lets LT301 fall to 43 %.
+  This is the stand-in controller the vibration limits and the sizing runs below were derived under. The program
+  itself now runs Kp 3, Ti 3600 s with a 200 l/min flow limit on P-101 (control-v2.md, "Control loops"): at Kp 1.2
+  the loop trails the filter's rising head loss by 3.7 % at 15 NTU and LT301 reached 45.0 %, and the flow limit
+  keeps the faster loop off full speed after a backwash. Its 24 h runs: LT301 46.4–62.3 % at 15 NTU and 50.1–63.1 %
+  at 5 NTU, P101_SPEED_SP under 95 % for 99.99 % of the time, no alarm.
 - **Filter-to-waste:** 30 min after the backwash and settle (two ripening time constants). AIT201 is then 0.30 NTU
   at 15 NTU raw and falls below that within a minute of returning to service.
 - **Backwash:** 8 min at 40 m/h (3.4 m³ from T-301) lifts 98 % of the deposit. DPT201 reads about −0.07 bar during a

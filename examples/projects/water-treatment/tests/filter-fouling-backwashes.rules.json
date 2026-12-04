@@ -1,14 +1,13 @@
 {
   "rules": [
     {
-      "name": "post-backwash DPT201 rises run to run (P13)",
+      "name": "post-backwash DPT201 at 200 l/min rises run to run, runs 2-4 (P13)",
       "kind": "risesAcross",
       "tag": "DPT201",
       "at": [
-        9000,
-        30600,
-        52200,
-        73800
+        26400,
+        48000,
+        69600
       ],
       "strictly": true,
       "window": 60

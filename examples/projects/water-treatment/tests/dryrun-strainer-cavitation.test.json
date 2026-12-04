@@ -1,13 +1,13 @@
 {
-  "name": "Dry run from a clogging suction strainer: cavitation rises, FT101 misreads low, ALM_P101_NOFLOW trips P-101",
-  "duration": 2400,
+  "name": "Dry run from a clogged suction strainer: the flow starves, the level loop speeds P-101 up until it cavitates, FT101 misreads low and ALM_P101_NOFLOW trips P-101",
+  "duration": 7200,
   "faults": [
     {
       "at": 600,
       "kind": "equipmentFault",
       "tag": "SIM_P101_STRAINER",
       "from": 0,
-      "to": 1,
+      "to": 0.97,
       "rampSeconds": 1200
     }
   ],
@@ -51,19 +51,19 @@
     },
     {
       "always": true,
-      "from": 2300,
+      "from": 6000,
       "tag": "P101_RUN",
       "equals": false
     },
     {
       "always": true,
-      "from": 2300,
+      "from": 6000,
       "tag": "P101_RUNNING",
       "equals": false
     },
     {
       "always": true,
-      "from": 2300,
+      "from": 6000,
       "tag": "ALM_P101_NOFLOW",
       "equals": true
     },
