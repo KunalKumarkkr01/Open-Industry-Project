@@ -12,6 +12,9 @@ const spec: TestSpec = {
   faults: [
     { at: 3, kind: 'commsLoss', statusTag: 'IoFault' },
     { at: 4, kind: 'actuatorDead', part: 'm1' },
+    { at: 5, kind: 'equipmentFault', tag: 'SIM_P101_BEARING', from: 0, to: 0.8, rampSeconds: 60 },
+    // an instrument fault corrupts a tag a part writes; it drives nothing new
+    { at: 5, kind: 'sensorDrift', tag: 'LT101', rate: 0.1 },
   ],
   checks: [
     { at: 5, tag: 'Running', equals: true },
@@ -25,8 +28,8 @@ describe('testTagUse', () => {
   it('reads every checked tag and right-hand tag operand, once each', () => {
     expect(testTagUse(spec).reads).toEqual(['Running', 'MainOut', 'SpawnedCount', 'Speed', 'Setpoint', 'Wanted'])
   })
-  it('drives every input tag and a commsLoss status tag, once each', () => {
-    expect(testTagUse(spec).writes).toEqual(['Start', 'Lane1Blocked', 'IoFault'])
+  it('drives every input tag, a commsLoss status tag and an equipmentFault SIM_ tag, once each', () => {
+    expect(testTagUse(spec).writes).toEqual(['Start', 'Lane1Blocked', 'IoFault', 'SIM_P101_BEARING'])
   })
 })
 
@@ -48,6 +51,11 @@ describe('coverByTests', () => {
       ['MainOut', ['tests/a.test.json', 'tests/b.test.json']],
       ['Lane1Blocked', ['tests/a.test.json', 'tests/b.test.json']],
     ])
+  })
+  it('answers an undriven SIM_ tag a part reads when a test ramps it with an equipmentFault', () => {
+    const r = coverByTests([{ kind: 'undriven', tag: 'SIM_P101_BEARING' }], [{ label: 'tests/wear.test.json', spec }])
+    expect(r.problems).toEqual([])
+    expect(r.covered.map((c) => [c.problem.tag, c.by])).toEqual([['SIM_P101_BEARING', ['tests/wear.test.json']]])
   })
   it('matches tag names exactly', () => {
     expect(coverByTests([{ kind: 'unread', tag: 'mainout' }], [{ label: 't', spec }]).covered).toEqual([])
