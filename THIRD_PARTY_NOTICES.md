@@ -95,7 +95,10 @@ same [LICENSE](LICENSE):
   shows the third-party tool it walks through (see the trademarks section below)
 
 The example parts and projects under `examples/` are code and project files, covered by the same
-license.
+license. One exception: the WTP-B water treatment example's part bundles four CC0 1.0 files from Poly Haven and
+ambientCG under `examples/projects/water-treatment/parts/wtp.plant/assets/` (two models and two textures);
+[examples/projects/water-treatment/ASSETS.md](examples/projects/water-treatment/ASSETS.md) lists each one's source
+and author and what was changed.
 
 The parts under `libraries/` (code, models and thumbnails) are first-party too, and in this repository
 they are under the same [LICENSE](LICENSE). When they are published through a part library, the listing

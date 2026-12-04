@@ -150,6 +150,11 @@ let pkg, part, footprint, sceneVersion, standHeight = 0
     const { partFootprint, surfaceBelowParam } = await vite.ssrLoadModule('/src/core/parts/partGeometry.ts')
     const { createSdkPart } = await vite.ssrLoadModule('/src/core/scene/scene.ts')
     ;({ SCENE_VERSION: sceneVersion } = await vite.ssrLoadModule('/src/core/types/base.ts'))
+    // the folder's assets/<sha256>.<ext> files, joined back into `data` as every folder reader does (core/parts/partAssets.ts)
+    const { joinAssetFiles, isPartAssetPath } = await vite.ssrLoadModule('/src/core/parts/partAssets.ts')
+    const joined = joinAssetFiles(JSON.stringify(manifest), (p) => (isPartAssetPath(p) && existsSync(join(folder, p)) ? new Uint8Array(readFileSync(join(folder, p))) : undefined))
+    if (joined.error !== undefined) usage(`${folder}: ${joined.error}`)
+    manifest = JSON.parse(joined.manifestJson)
     const result = validatePart(manifest, readFileSync(behaviorPath, 'utf8'))
     if (!result.ok || !result.package) {
       console.error(`✗ ${folder}: the part does not bake`)

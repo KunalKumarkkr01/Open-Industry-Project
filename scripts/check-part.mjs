@@ -69,6 +69,7 @@ try {
   const { compileRig } = await vite.ssrLoadModule('/src/core/rig/rigCompile.ts')
   const { hostFactWarnings } = await vite.ssrLoadModule('/src/core/parts/hostFacts.ts')
   const { PART_CATEGORIES, nearCategory } = await vite.ssrLoadModule('/src/core/parts/partCategory.ts')
+  const { joinAssetFiles, isPartAssetPath } = await vite.ssrLoadModule('/src/core/parts/partAssets.ts')
   // the categories a part's could be a misspelling of: the standard four, and those the folders checked before it name
   const knownCategories = [...PART_CATEGORIES]
 
@@ -118,6 +119,14 @@ try {
       }
       behaviorSource = readFileSync(behaviorPath, 'utf8')
     }
+    // a part folder keeps its models and textures as assets/<sha256>.<ext> files the manifest names, joined back into
+    // `data` as every host that reads a folder does (core/parts/partAssets.ts)
+    const joined = joinAssetFiles(JSON.stringify(manifest), (p) => (isPartAssetPath(p) && existsSync(join(target, p)) ? new Uint8Array(readFileSync(join(target, p))) : undefined))
+    if (joined.error !== undefined) {
+      problem('io', joined.error)
+      continue
+    }
+    manifest = JSON.parse(joined.manifestJson)
     for (const e of checkManifestSchema(manifest)) problem('schema', e.message, e.path)
 
     const result = validatePart(manifest, behaviorSource)
