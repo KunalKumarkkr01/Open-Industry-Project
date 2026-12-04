@@ -55,11 +55,23 @@ v2 operating point (normal mean + 3σ and + 6σ) in `physics-v2.md`; they are tw
 
 ## Control loops
 
-**Level (P-101 speed).** PI on LT301, setpoint 60 %, output 40–100 %. Kp = 2 %/% and Ti = 1200 s. LT301 integrates
-the speed at about 8·10⁻⁴ %/s per % of speed (1.5 l/min per % into 3000 L). For a PI loop on an integrating
-process the damping is 0.5·√(Kp·K·Ti), about 0.7 here. The integral moves only while P-101 is running, the filter
-is in service and LT301 is good. Otherwise the speed holds: the last good speed on an LT301 fault, and the normal
-filtration rate during filter-to-waste.
+**Level (P-101 speed).** PI on LT301, setpoint 60 %, output 40–100 %, starting from the normal point's 70 %. Kp = 3 %/%
+and Ti = 3600 s. LT301 integrates the speed at about 8·10⁻⁵ %/s per % of speed (about 3.5 l/min per % into 72 m³).
+For a PI loop on an integrating process the damping is 0.5·√(Kp·K·Ti), about 0.47 here. Over a filter run the speed
+has to climb as the bed's head loss grows (about 4 % an hour at 15 NTU), and the loop follows that ramp with an offset
+of rate · Ti / Kp: 3.7 % at Kp 1.2, which started 15 NTU backwashes from about 57 % and took LT301 to 45 %, and
+1.5 % at Kp 3. The integral moves only while P-101 is running, the filter is in service and LT301 is good. Otherwise
+the speed holds: the last good speed on an LT301 fault, and the speed P-101 had before the backwash during
+filter-to-waste.
+
+**Flow limit (P-101 speed limit).** After a backwash the level loop asks for full speed to refill T-301, and a clean
+bed passes up to 268 l/min, more than T-101's raw supply (220 l/min, 198 at its daily low). Unlimited, the refill
+drained T-101 to its 15 % low stop and P-101 cycled on it. The loop's upper limit is therefore an integrating
+override on FT101: each second it moves by 0.05 % per l/min that FT101 reads under (up) or over (down) 200 l/min,
+within 40–100 %. The PI clamps its integral to the limit, so it does not wind up while the override holds it. FT101
+over its range still counts (it saturates at 257.8 l/min); a lost FT101 (`_Q` false) releases the limit. A stuck
+FT101 with good quality would hold the limit wherever its reading puts it, down to 40 %. With the limit, the refill
+runs at 200 l/min and P101_SPEED_SP stays under 95 % on a normal day.
 
 **Chlorine (P302_SPEED_SP).** A compound loop (AWWA M20): `P302_SPEED_SP = ratio · flow`, and a PI on AIT301
 (setpoint 1.0 mg/L) trims the ratio, in % stroke per l/min. In ratio form the loop gain does not depend on flow, and
@@ -122,7 +134,7 @@ alarms act at once and latch until `RESET`.
 | ALM_P101_TRIP | vibration trip, no run feedback, or no flow | 3 s / 3 s / 10 s | `RESET` once clear | yes |
 | ALM_P101_VIB_HI | P101_VIB > `VIB_ALARM_G`, `_Q` good | 10 s | 0.015 g | no |
 | ALM_P101_NOFLOW | see the interlock table | 20 s ramp + 10 s | `RESET` | yes |
-| ALM_DPT201_HI | DPT201 > 0.6 bar, in service, P-101 running, DPT201 good | 15 s | 0.03 bar | no |
+| ALM_DPT201_HI | DPT201 > 0.6 bar, in service, P-101 running, DPT201 good, and a backwash request held off (the 4 h minimum interval, LT301 ≤ 40 % or faulted, or a valve or P-101 fault). Terminal head loss with a backwash free to start is the trigger, not an alarm; a backwash that does not restore the bed is `ALM_DPT201_FAULT` | 15 s | 0.03 bar | no |
 | ALM_DPT201_FAULT | DPT201 bad, or implausibly high after a backwash | none | `RESET` with DPT201 good | yes |
 | ALM_AIT201_HI | AIT201 > 0.3 NTU, in service, P-101 running, AIT201 good | 60 s | 0.05 NTU | no |
 | ALM_AIT301_LO | AIT301 < 0.2 mg/L (WHO minimum at delivery), AIT301 good | 60 s | 0.1 mg/L | no |

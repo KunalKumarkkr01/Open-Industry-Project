@@ -181,7 +181,7 @@ END_VAR
 VAR_OUTPUT
   XV101_OPEN : BOOL;
   P101_RUN : BOOL;
-  P101_SPEED_SP : REAL := 85.0;
+  P101_SPEED_SP : REAL := 70.0;
   XV201_OPEN : BOOL := TRUE;
   XV202_OPEN : BOOL;
   P202_RUN : BOOL;
@@ -236,14 +236,27 @@ VAR CONSTANT
   LEVEL_DB : REAL := 5.0;
   LEVEL_DELAY : TIME := T#60s;
 
-  (* level PI on LT301 driving P-101 speed. T-301 is a 72 m3 clear-well, so the loop is slow by design. Kp 1.2 and Ti 3600 s
-     come from the 24 h sizing runs in docs/wtp/physics-v2.md: a faster loop saturates P-101 after each backwash, a slower
-     one lets LT301 fall below 45 % *)
-  LEVEL_KP : REAL := 1.2;
+  (* level PI on LT301 driving P-101 speed. T-301 is a 72 m3 clear-well, so the loop is slow by design; Ti 3600 s is from
+     the 24 h sizing runs in docs/wtp/physics-v2.md. Over a 15 NTU filter run the speed must climb about 4 % an hour as
+     the bed's head loss grows, and a PI on an integrating tank follows such a ramp with an offset of rate * Ti / Kp:
+     3.7 % at Kp 1.2, which started backwashes from about 57 % and took LT301 to 45 %. Kp 3 makes it 1.5 % and raises
+     the damping 0.5 * sqrt(Kp * K * Ti) (K about 8e-5 %/s per % speed) from 0.3 to 0.47. The surge after a backwash,
+     for which physics-v2.md turned down a faster loop, is held by the flow limit below *)
+  LEVEL_KP : REAL := 3.0;
   LEVEL_TI : REAL := 3600.0;
   SPEED_MIN : REAL := 40.0;
   SPEED_MAX : REAL := 100.0;
-  SPEED_INIT : REAL := 85.0;
+  (* the speed the loop starts from: the normal point, 125 l/min on a mid-run bed (physics-v2.md, 69.9 %). At T-301's
+     setpoint the loop has no error to move it, so a higher start runs P-101 above demand for hours *)
+  SPEED_INIT : REAL := 70.0;
+  (* P-101 flow limit: T-101's raw supply is 220 l/min with a 10 % daily swing (physics-v2.md), so P-101 must not draw
+     more than its daily low for long, or a refill after a backwash empties T-101 down to the 15 % low stop. A clean
+     bed passes 200 l/min at about 82 % speed and up to 268 at full speed. While FT101 reads above the limit, the
+     speed limit falls by FLOW_LIMIT_GAIN % per second per l/min over it, and it rises back the same way, up to
+     SPEED_MAX. FT101 over its range still counts (it saturates at 257.8 l/min); a lost FT101 (_Q false) releases
+     the limit *)
+  FLOW_LIMIT_LPM : REAL := 200.0;
+  FLOW_LIMIT_GAIN : REAL := 0.05;
 
   (* P-101 protection *)
   (* the flow at 100 % speed; the expected flow at speed s is about FLOW_FULL_LPM * s (pump affinity) *)
@@ -354,6 +367,7 @@ VAR
   Lt301Hold : TON;
   Permissive : BOOL;
   LevelPi : PI_AW;
+  SpeedCap : REAL := 100.0;
 
   InletDemand : BOOL;
   P101Stopped : TON;
@@ -573,11 +587,22 @@ Permissive := NOT T101LowStop AND NOT T301HighStop AND NOT ALM_LT101_FAULT AND N
               AND NOT LSHH301 AND NOT Hh301Trip AND NOT (BwStep >= 1 AND BwStep <= 4);
 P101_RUN := Permissive AND NOT ALM_P101_TRIP;
 
+(* the flow limit: an integrating override on the speed limit, so P-101 settles at FLOW_LIMIT_LPM while the level
+   loop asks for more. The PI clamps its integral to the limit, so it does not wind up meanwhile *)
+IF Second THEN
+  IF FT101_Q THEN
+    SpeedCap := SpeedCap + FLOW_LIMIT_GAIN * (FLOW_LIMIT_LPM - FT101);
+  ELSE
+    SpeedCap := SPEED_MAX;
+  END_IF;
+  IF SpeedCap > SPEED_MAX THEN SpeedCap := SPEED_MAX; END_IF;
+  IF SpeedCap < SPEED_MIN THEN SpeedCap := SPEED_MIN; END_IF;
+END_IF;
 (* the level loop integrates only while P-101 fills T-301 on a good LT301; otherwise the speed holds, which is the
    last good speed on an LT301 fault and the normal filtration rate during filter-to-waste *)
 IF Second THEN
   LevelPi(SP := LT301_SP, PV := LT301, KP := LEVEL_KP, TI := LEVEL_TI, DT := 1.0,
-          OUT_MIN := SPEED_MIN, OUT_MAX := SPEED_MAX, I_INIT := SPEED_INIT,
+          OUT_MIN := SPEED_MIN, OUT_MAX := SpeedCap, I_INIT := SPEED_INIT,
           RUN := P101_RUNNING AND BwStep = 0 AND NOT ALM_LT301_FAULT);
   P101_SPEED_SP := LevelPi.OUT;
 END_IF;
@@ -637,6 +662,9 @@ ALM_AIT301_LO := Ait301Lo.Q;
 Ait301Hi(PV := AIT301, LIMIT := AIT301_HI_MGL, DEADBAND := AIT301_DB_MGL, HIGH := TRUE,
          ENABLE := NOT ALM_AIT301_FAULT, DELAY := ANALYSER_DELAY);
 ALM_AIT301_HI := Ait301Hi.Q;
+(* terminal head loss is the backwash trigger, not an alarm: DPT201 alarms only while a backwash request is held off
+   (the 4 h minimum interval, T-301 too low, a valve or P-101 fault). A request that starts its backwash is cleared in
+   section 7 before this runs, and a backwash that does not restore the bed is ALM_DPT201_FAULT *)
 DpHi(PV := DPT201, LIMIT := DP_BACKWASH_BAR, DEADBAND := DP_DB_BAR, HIGH := TRUE,
-     ENABLE := NOT ALM_DPT201_FAULT AND P101_RUNNING AND BwStep = 0, DELAY := DP_ALARM_DELAY);
+     ENABLE := NOT ALM_DPT201_FAULT AND P101_RUNNING AND BwStep = 0 AND BwRequest, DELAY := DP_ALARM_DELAY);
 ALM_DPT201_HI := DpHi.Q;
