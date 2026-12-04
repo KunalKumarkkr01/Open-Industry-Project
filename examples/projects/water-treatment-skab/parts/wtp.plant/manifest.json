@@ -266,6 +266,19 @@
         "roughness": 0.15
       },
       {
+        "name": "t101Tank",
+        "shape": {
+          "kind": "mesh",
+          "asset": "tankT101",
+          "material": "tankWhite"
+        },
+        "offset": [
+          -4.4,
+          0.3,
+          0
+        ]
+      },
+      {
         "name": "t301Plinth",
         "shape": {
           "kind": "cylinder",
@@ -753,7 +766,7 @@
         "name": "t302Plinth",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.4,
+          "radius": 0.42,
           "height": 0.12
         },
         "offset": [
@@ -767,12 +780,12 @@
         "name": "t302Shell",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.308,
-          "height": 0.7073553026306459
+          "radius": 0.328,
+          "height": 0.6216989964527161
         },
         "offset": [
           6.48788516,
-          0.47367765,
+          0.4308495,
           -2.38514598
         ],
         "color": [
@@ -783,7 +796,8 @@
         "opacity": 0.42,
         "collision": "none",
         "metalness": 0.1,
-        "roughness": 0.15
+        "roughness": 0.15,
+        "hidden": true
       },
       {
         "name": "t302Water1",
@@ -801,12 +815,12 @@
         "parent": "t302Water1",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.29,
-          "height": 0.11789255
+          "radius": 0.31,
+          "height": 0.1036165
         },
         "offset": [
           0,
-          -0.05894627,
+          -0.05180825,
           0
         ],
         "color": [
@@ -833,12 +847,12 @@
         "parent": "t302Water2",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.29,
-          "height": 0.11789255
+          "radius": 0.31,
+          "height": 0.1036165
         },
         "offset": [
           0,
-          -0.05894627,
+          -0.05180825,
           0
         ],
         "color": [
@@ -865,12 +879,12 @@
         "parent": "t302Water3",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.29,
-          "height": 0.11789255
+          "radius": 0.31,
+          "height": 0.1036165
         },
         "offset": [
           0,
-          -0.05894627,
+          -0.05180825,
           0
         ],
         "color": [
@@ -897,12 +911,12 @@
         "parent": "t302Water4",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.29,
-          "height": 0.11789255
+          "radius": 0.31,
+          "height": 0.1036165
         },
         "offset": [
           0,
-          -0.05894627,
+          -0.05180825,
           0
         ],
         "color": [
@@ -929,12 +943,12 @@
         "parent": "t302Water5",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.29,
-          "height": 0.11789255
+          "radius": 0.31,
+          "height": 0.1036165
         },
         "offset": [
           0,
-          -0.05894627,
+          -0.05180825,
           0
         ],
         "color": [
@@ -961,12 +975,12 @@
         "parent": "t302Water6",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.29,
-          "height": 0.11789255
+          "radius": 0.31,
+          "height": 0.1036165
         },
         "offset": [
           0,
-          -0.05894627,
+          -0.05180825,
           0
         ],
         "color": [
@@ -978,12 +992,41 @@
         "roughness": 0.15
       },
       {
+        "name": "t302Tank",
+        "shape": {
+          "kind": "mesh",
+          "asset": "tankT302"
+        },
+        "offset": [
+          6.48788516,
+          0.12,
+          -2.38514598
+        ]
+      },
+      {
+        "name": "P101Set",
+        "shape": {
+          "kind": "mesh",
+          "asset": "pumpSet"
+        },
+        "offset": [
+          -2.6,
+          0.1839,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
         "name": "P101Hub",
         "shape": {
           "kind": "frame"
         },
         "offset": [
-          -2.53,
+          -2.5525,
           0.4,
           0
         ]
@@ -999,7 +1042,7 @@
           ]
         },
         "offset": [
-          -2.53,
+          -2.5525,
           0.4,
           0
         ],
@@ -1050,17 +1093,35 @@
         "shape": {
           "kind": "box",
           "size": [
-            1.05,
+            1,
             0.62,
-            0.42
+            0.38
           ]
         },
         "offset": [
-          -2.53,
+          -2.6,
           0.31,
           0
         ],
         "hidden": true
+      },
+      {
+        "name": "P202Set",
+        "shape": {
+          "kind": "mesh",
+          "asset": "pumpSet",
+          "scale": 1.1
+        },
+        "offset": [
+          0.45,
+          0.20229,
+          1.35
+        ],
+        "rotation": [
+          0,
+          3.14159265,
+          0
+        ]
       },
       {
         "name": "P202Hub",
@@ -1068,7 +1129,7 @@
           "kind": "frame"
         },
         "offset": [
-          0.373,
+          0.39775,
           0.44,
           1.35
         ]
@@ -1084,7 +1145,7 @@
           ]
         },
         "offset": [
-          0.373,
+          0.39775,
           0.44,
           1.35
         ],
@@ -1135,17 +1196,34 @@
         "shape": {
           "kind": "box",
           "size": [
-            1.155,
+            1.1,
             0.682,
-            0.462
+            0.418
           ]
         },
         "offset": [
-          0.373,
+          0.45,
           0.341,
           1.35
         ],
         "hidden": true
+      },
+      {
+        "name": "P302Set",
+        "shape": {
+          "kind": "mesh",
+          "asset": "meteringPump"
+        },
+        "offset": [
+          7.18788516,
+          0.3,
+          -2.38514598
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       {
         "name": "P302Hub",
@@ -1153,38 +1231,33 @@
           "kind": "frame"
         },
         "offset": [
-          6.95288516,
-          0.55,
-          -2.38514598
+          7.14888516,
+          0.75,
+          -2.28814598
         ]
       },
       {
         "name": "P302Guard",
         "shape": {
           "kind": "cylinder",
-          "radius": 0.05,
-          "height": 0.045
+          "radius": 0.074,
+          "height": 0.1
         },
         "offset": [
-          6.95288516,
-          0.55,
-          -2.38514598
-        ],
-        "rotation": [
-          0,
-          0,
-          1.57079633
+          7.14888516,
+          0.75,
+          -2.28814598
         ],
         "color": [
-          0.95,
-          0.55,
-          0.05
+          0.1,
+          0.11,
+          0.13
         ],
-        "opacity": 0.32,
+        "opacity": 0.45,
         "outline": [
-          0.55,
           0.3,
-          0.02
+          0.32,
+          0.35
         ],
         "collision": "none"
       },
@@ -1196,12 +1269,12 @@
           "height": 0.02
         },
         "offset": [
-          7.18788516,
-          0.585,
-          -2.31914598
+          7.30588516,
+          0.853,
+          -2.40214598
         ],
         "rotation": [
-          1.57079633,
+          0,
           0,
           0
         ],
@@ -1222,14 +1295,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.3,
-            0.3
+            0.44,
+            0.85,
+            0.46
           ]
         },
         "offset": [
           7.18788516,
-          0.25,
+          0.425,
           -2.38514598
         ],
         "hidden": true
@@ -1280,95 +1353,135 @@
         "name": "hv101",
         "shape": {
           "kind": "mesh",
-          "asset": "valves",
-          "node": "pipe_valve_small_1_metal",
-          "scale": 0.9
+          "asset": "gateValve"
         },
         "offset": [
-          -3.76481042,
+          -3.60931042,
           0.4,
           0
         ],
         "rotation": [
-          -1.57079633,
           0,
-          -1.57079633
+          0,
+          0
         ]
       },
       {
         "name": "hv102",
         "shape": {
           "kind": "mesh",
-          "asset": "valves",
-          "node": "pipe_valve_small_2_metal",
-          "scale": 0.9
+          "asset": "gateValve"
         },
         "offset": [
-          -2.9,
-          0.665,
+          -2.958,
+          0.8798,
           0
         ],
         "rotation": [
           0,
-          0,
-          0
+          1.57079633,
+          1.57079633
         ]
       },
       {
         "name": "hv202",
         "shape": {
           "kind": "mesh",
-          "asset": "valves",
-          "node": "pipe_valve_small_2_metal",
-          "scale": 0.9
+          "asset": "gateValve",
+          "scale": 1.12
         },
         "offset": [
-          0.78,
-          0.7295,
+          0.8438,
+          0.97089,
           1.35
         ],
         "rotation": [
           0,
-          0,
-          0
+          1.57079633,
+          1.57079633
         ]
       },
       {
         "name": "hv203",
         "shape": {
           "kind": "mesh",
-          "asset": "valves",
-          "node": "pipe_valve_small_1_metal",
-          "scale": 0.9
+          "asset": "gateValve",
+          "scale": 1.12
         },
         "offset": [
-          1.414,
+          1.36029,
           0.44,
           1.35
         ],
         "rotation": [
-          -1.57079633,
           0,
-          1.57079633
+          0,
+          0
         ]
       },
       {
         "name": "hv301",
         "shape": {
           "kind": "mesh",
-          "asset": "valves",
-          "node": "pipe_valve_small_1_metal",
-          "scale": 0.9
+          "asset": "gateValve"
         },
         "offset": [
-          5.65547836,
+          5.81097836,
           0.4,
           0
         ],
         "rotation": [
-          -1.57079633,
           0,
-          -1.57079633
+          0,
+          0
+        ]
+      },
+      {
+        "name": "pi101",
+        "shape": {
+          "kind": "mesh",
+          "asset": "gauge"
+        },
+        "offset": [
+          -3.108,
+          0.6823,
+          0
+        ]
+      },
+      {
+        "name": "pi202",
+        "shape": {
+          "kind": "mesh",
+          "asset": "gauge"
+        },
+        "offset": [
+          1.0088,
+          0.75053,
+          1.35
+        ]
+      },
+      {
+        "name": "pi201",
+        "shape": {
+          "kind": "mesh",
+          "asset": "gauge"
+        },
+        "offset": [
+          -1.6,
+          2.0302,
+          0
+        ]
+      },
+      {
+        "name": "pi203",
+        "shape": {
+          "kind": "mesh",
+          "asset": "gauge"
+        },
+        "offset": [
+          -0.42,
+          0.9002,
+          0
         ]
       },
       {
@@ -1379,13 +1492,8 @@
         },
         "offset": [
           -2.4,
-          0.1,
-          -1.4
-        ],
-        "rotation": [
-          0,
-          0,
-          0
+          0.85,
+          -1.498
         ]
       },
       {
@@ -1393,15 +1501,15 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.52,
-            1.22,
-            0.43
+            0.64,
+            1.55,
+            0.3
           ]
         },
         "offset": [
           -2.4,
-          0.61,
-          -1.394
+          0.775,
+          -1.4
         ],
         "hidden": true
       },
@@ -1527,8 +1635,8 @@
         },
         "offset": [
           6.48788516,
-          0.9873553,
-          -2.06514598
+          0.62,
+          -2.04514598
         ]
       },
       {
@@ -1548,8 +1656,8 @@
         },
         "offset": [
           7.18788516,
-          0.75,
-          -2.31514598
+          0.25,
+          -2.13314598
         ]
       },
       {
@@ -1632,7 +1740,7 @@
         },
         "offset": [
           -4.15,
-          2.73,
+          2.63,
           0.075
         ]
       },
@@ -1674,7 +1782,7 @@
         },
         "offset": [
           6.60788516,
-          1.1873553,
+          1.1616,
           -2.30514598
         ]
       },
@@ -1715,7 +1823,7 @@
           ]
         },
         "offset": [
-          -2.88,
+          -2.938,
           1.45,
           0.16
         ]
@@ -1821,8 +1929,8 @@
         },
         "offset": [
           -2.4,
-          1.3,
-          -1.165
+          0.73,
+          -1.495
         ]
       }
     ],
@@ -2167,7 +2275,7 @@
           0
         ],
         "min": 0,
-        "max": 0.11789255,
+        "max": 0.1036165,
         "cosmetic": true,
         "mimic": {
           "joint": "t302Level"
@@ -2183,7 +2291,7 @@
           0
         ],
         "min": 0,
-        "max": 0.2357851,
+        "max": 0.207233,
         "cosmetic": true,
         "mimic": {
           "joint": "t302Level"
@@ -2199,7 +2307,7 @@
           0
         ],
         "min": 0,
-        "max": 0.35367765,
+        "max": 0.3108495,
         "cosmetic": true,
         "mimic": {
           "joint": "t302Level"
@@ -2215,7 +2323,7 @@
           0
         ],
         "min": 0,
-        "max": 0.4715702,
+        "max": 0.414466,
         "cosmetic": true,
         "mimic": {
           "joint": "t302Level"
@@ -2231,7 +2339,7 @@
           0
         ],
         "min": 0,
-        "max": 0.58946275,
+        "max": 0.5180825,
         "cosmetic": true,
         "mimic": {
           "joint": "t302Level"
@@ -2247,7 +2355,7 @@
           0
         ],
         "min": 0,
-        "max": 0.7073553026306459,
+        "max": 0.6216989964527161,
         "cosmetic": true
       },
       {
@@ -2281,8 +2389,8 @@
         "link": "P302Hub",
         "type": "revolute",
         "axis": [
-          1,
           0,
+          1,
           0
         ],
         "min": -3.141592653589793,
@@ -2319,6 +2427,22 @@
       },
       "metalness": 0,
       "roughness": 0.92
+    },
+    {
+      "id": "tankWhite",
+      "albedo": "texStainless",
+      "triplanar": {
+        "space": "object",
+        "scale": 1.2,
+        "boost": 1.35
+      },
+      "color": [
+        0.95,
+        0.95,
+        0.94
+      ],
+      "metalness": 0.05,
+      "roughness": 0.45
     },
     {
       "id": "concreteWall",
@@ -2504,14 +2628,39 @@
   ],
   "assets": [
     {
-      "id": "valves",
+      "id": "pumpSet",
       "mime": "model/gltf-binary",
-      "file": "assets/9d3d04d413dff0b48884664c5dfa13cca0f3a2870a44876b5d5ca546bf2c3e2a.glb"
+      "file": "assets/0c68faa89faf455da614c763f68dbe2d615ff47dfbe09315253cc876064f3424.glb"
+    },
+    {
+      "id": "meteringPump",
+      "mime": "model/gltf-binary",
+      "file": "assets/421c00f6947e30c428088fc36116f56f04fbe8ebd40e8259fccd6149339ad35b.glb"
+    },
+    {
+      "id": "tankT101",
+      "mime": "model/gltf-binary",
+      "file": "assets/c732937edccbd3d49d9d8a728494130893961b4565c4981aadcff4ea988f249f.glb"
+    },
+    {
+      "id": "tankT302",
+      "mime": "model/gltf-binary",
+      "file": "assets/921c694e063cb0cf8f2bd438787609ba16296b74b6fd73b24c69ea0568aa6586.glb"
+    },
+    {
+      "id": "gateValve",
+      "mime": "model/gltf-binary",
+      "file": "assets/69cc1703b3c6f390a9de01421c0a9538fd4622ff8c69c0a270377b7e490e8c3b.glb"
+    },
+    {
+      "id": "gauge",
+      "mime": "model/gltf-binary",
+      "file": "assets/f3cfcfeec6bf0ac34c693ac4f8c7d823b8d02e0442765e3d9296eb93e16d25d5.glb"
     },
     {
       "id": "lcp",
       "mime": "model/gltf-binary",
-      "file": "assets/cc63390afe8319bc0591a67f23b0ee5aae20e9e404163458500031fe06411818.glb"
+      "file": "assets/ce7942051428fdfd089537293cc4fdfbb9e3af15afec299f0d6fcd48ad1eb7fe.glb"
     },
     {
       "id": "texStainless",

@@ -95,10 +95,25 @@ same [LICENSE](LICENSE):
   shows the third-party tool it walks through (see the trademarks section below)
 
 The example parts and projects under `examples/` are code and project files, covered by the same
-license. One exception: the WTP-B water treatment example's part bundles four CC0 1.0 files from Poly Haven and
-ambientCG under `examples/projects/water-treatment/parts/wtp.plant/assets/` (two models and two textures);
-[examples/projects/water-treatment/ASSETS.md](examples/projects/water-treatment/ASSETS.md) lists each one's source
-and author and what was changed.
+license. One exception: the WTP-B water treatment example's part bundles third-party media under
+`examples/projects/water-treatment/parts/wtp.plant/assets/` (and the same files in its copy under
+`examples/projects/water-treatment-skab/`): seven models from Sketchfab under CC BY 4.0 and two CC0 1.0 textures
+from ambientCG. [examples/projects/water-treatment/ASSETS.md](examples/projects/water-treatment/ASSETS.md) lists
+each file's source and author and what was changed. The models are used under the Creative Commons Attribution 4.0
+International licence (<https://creativecommons.org/licenses/by/4.0/>), and each was modified (rescaled, cut,
+simplified and recompressed) as ASSETS.md describes:
+
+- "Centrifugal pump" by Chris Williams, <https://sketchfab.com/3d-models/none-153bc8b05b034865a23497b0d5a7c841>
+- "Motor-Driven Metering Pump Sigma X Control Type" by BRUNS Messe- und Ausstellungsgestaltung GmbH,
+  <https://sketchfab.com/3d-models/none-3c4ab9ab931340a8897759189f0a32af>
+- "fuel_tank_minecraft" by lenpartya, <https://sketchfab.com/3d-models/none-edcbc21afd074839a288bc034c973e15>
+- "Overhead Water tank" by Nodeaxis Interactive,
+  <https://sketchfab.com/3d-models/none-1745c92e50b441c6bf6588e11cdba538>
+- "Wedge gate valve" by Kozlov Maksim, <https://sketchfab.com/3d-models/none-dd989566c71b43a6a7ba44d2ab54146c>
+- "Pressure Gauge Animated" by Insane Ninja, <https://sketchfab.com/3d-models/none-47c5a905482e45f4a9ee5b5ba32e8613>
+- "Control Panel 2" by yuliya_yulya, <https://sketchfab.com/3d-models/none-f78add99c98f406e97f2f94699c57792>
+
+No licensor endorses this project or its use of their work.
 
 The parts under `libraries/` (code, models and thumbnails) are first-party too, and in this repository
 they are under the same [LICENSE](LICENSE). When they are published through a part library, the listing
@@ -375,6 +390,8 @@ and their names appear in this repository. None of them are ours:
 - **Modbus** - a trademark of Schneider Electric USA, Inc., licensed to the Modbus Organization.
 - **OpenPLC** - a project of Autonomy Logic.
 - **MATIEC, STruC++** - see the license sections above.
+- **ProMinent, Sigma** - names of ProMinent GmbH and its metering pumps. They appear only in the title of a CC BY
+  model credited above (the WTP-B example's metering pump), whose maker's colours are retinted to grey.
 
 We use these names only to identify the products: to say what a file format is, what a connection
 reaches, or which open-source tool a check runs. The PLC engine implements a subset of IEC 61131-3, a
