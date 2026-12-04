@@ -1,5 +1,5 @@
 {
-  "name": "Filter fouling (P13): SIM_F201_FOULING 0.5 over four backwashes; DPT201 sampled 2 h into each run at 9000 s, 30600 s, 52200 s, 73800 s must rise from run to run (compare the CSV with filter-clean-backwashes)",
+  "name": "Filter fouling (P13): SIM_F201_FOULING 0.5 over four backwashes; DPT201 sampled during each refill at 200 l/min, at 4800 s, 26400 s, 48000 s, 69600 s must rise from run to run (compare the CSV with filter-clean-backwashes)",
   "duration": 74400,
   "faults": [
     {
@@ -47,25 +47,25 @@
       "equals": true
     },
     {
-      "at": 9000,
+      "at": 4800,
       "tag": "BACKWASH_ACTIVE",
       "equals": false
     },
     {
-      "at": 9000,
+      "at": 4800,
       "tag": "P101_RUNNING",
       "equals": true
     },
     {
-      "at": 9000,
+      "at": 4800,
       "tag": "DPT201",
       "max": 0.6
     },
     {
-      "at": 9000,
+      "at": 4800,
       "tag": "FT101",
-      "min": 100,
-      "max": 150
+      "min": 190,
+      "max": 210
     },
     {
       "always": true,
@@ -82,25 +82,25 @@
       "equals": true
     },
     {
-      "at": 30600,
+      "at": 26400,
       "tag": "BACKWASH_ACTIVE",
       "equals": false
     },
     {
-      "at": 30600,
+      "at": 26400,
       "tag": "P101_RUNNING",
       "equals": true
     },
     {
-      "at": 30600,
+      "at": 26400,
       "tag": "DPT201",
       "max": 0.6
     },
     {
-      "at": 30600,
+      "at": 26400,
       "tag": "FT101",
-      "min": 100,
-      "max": 150
+      "min": 190,
+      "max": 210
     },
     {
       "always": true,
@@ -117,25 +117,25 @@
       "equals": true
     },
     {
-      "at": 52200,
+      "at": 48000,
       "tag": "BACKWASH_ACTIVE",
       "equals": false
     },
     {
-      "at": 52200,
+      "at": 48000,
       "tag": "P101_RUNNING",
       "equals": true
     },
     {
-      "at": 52200,
+      "at": 48000,
       "tag": "DPT201",
       "max": 0.6
     },
     {
-      "at": 52200,
+      "at": 48000,
       "tag": "FT101",
-      "min": 100,
-      "max": 150
+      "min": 190,
+      "max": 210
     },
     {
       "always": true,
@@ -152,25 +152,25 @@
       "equals": true
     },
     {
-      "at": 73800,
+      "at": 69600,
       "tag": "BACKWASH_ACTIVE",
       "equals": false
     },
     {
-      "at": 73800,
+      "at": 69600,
       "tag": "P101_RUNNING",
       "equals": true
     },
     {
-      "at": 73800,
+      "at": 69600,
       "tag": "DPT201",
       "max": 0.6
     },
     {
-      "at": 73800,
+      "at": 69600,
       "tag": "FT101",
-      "min": 100,
-      "max": 150
+      "min": 190,
+      "max": 210
     },
     {
       "always": true,

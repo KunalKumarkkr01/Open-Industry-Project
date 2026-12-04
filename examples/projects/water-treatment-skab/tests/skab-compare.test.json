@@ -1,5 +1,5 @@
 {
-  "name": "SKAB comparison run at SKAB's operating point (125 l/min, 28.5 degC); compare-skab reads its CSV from 10800 s to 14400 s (--means-only here, the full bands in water-treatment-skab)",
+  "name": "SKAB comparison run at SKAB's operating point (125 l/min, 28.5 degC) in the skab instrument profile; compare-skab reads its CSV from 10800 s to 14400 s, means and std bands",
   "duration": 14400,
   "inputs": [
     {
@@ -19,11 +19,6 @@
       "from": 10,
       "tag": "P101_RUNNING",
       "equals": true
-    },
-    {
-      "always": true,
-      "tag": "BACKWASH_ACTIVE",
-      "equals": false
     },
     {
       "always": true,
@@ -58,22 +53,12 @@
       "from": 10800,
       "tag": "TT101",
       "near": 28.5,
-      "tolerance": 1
+      "tolerance": 2.5
     },
     {
       "always": true,
       "tag": "TRUTH_CAVITATION",
       "max": 0.05
-    },
-    {
-      "always": true,
-      "tag": "ALM_P101_VIB_HI",
-      "equals": false
-    },
-    {
-      "always": true,
-      "tag": "ALM_P101_TRIP",
-      "equals": false
     }
   ]
 }

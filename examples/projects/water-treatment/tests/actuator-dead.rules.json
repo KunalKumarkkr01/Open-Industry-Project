@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "name": "T-301 draws down while P-101 is dead (312 L of 72 m3 in 150 s)",
+      "kind": "fallsBetween",
+      "tag": "LT301",
+      "t1": 270,
+      "t2": 420,
+      "window": 60,
+      "minDrop": 0.004
+    }
+  ]
+}
