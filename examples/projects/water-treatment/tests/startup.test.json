@@ -10,7 +10,7 @@
     { "always": true, "from": 1, "tag": "LT101", "min": 35, "max": 90 },
     { "eventually": true, "tag": "XV101_OPEN", "equals": true },
     { "eventually": true, "tag": "ZSO101", "equals": true },
-    { "always": true, "from": 30, "tag": "P101_SPEED_SP", "min": 80, "max": 100 },
+    { "always": true, "from": 30, "tag": "P101_SPEED_SP", "min": 40, "max": 95 },
     { "always": true, "tag": "ALM_P101_TRIP", "equals": false },
     { "always": true, "tag": "ALM_P101_VIB_HI", "equals": false },
     { "always": true, "tag": "ALM_LT101_FAULT", "equals": false },

@@ -1,0 +1,81 @@
+{
+  "name": "Dry run from a clogging suction strainer: cavitation rises, FT101 misreads low, ALM_P101_NOFLOW trips P-101",
+  "duration": 2400,
+  "faults": [
+    {
+      "at": 600,
+      "kind": "equipmentFault",
+      "tag": "SIM_P101_STRAINER",
+      "from": 0,
+      "to": 1,
+      "rampSeconds": 1200
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "until": 599,
+      "tag": "TRUTH_CAVITATION",
+      "max": 0.05
+    },
+    {
+      "always": true,
+      "until": 599,
+      "tag": "ALM_P101_NOFLOW",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 60,
+      "until": 599,
+      "tag": "FT101",
+      "min": 100
+    },
+    {
+      "eventually": true,
+      "from": 600,
+      "tag": "TRUTH_CAVITATION",
+      "min": 0.1
+    },
+    {
+      "eventually": true,
+      "from": 600,
+      "tag": "FT101",
+      "max": 25
+    },
+    {
+      "eventually": true,
+      "from": 600,
+      "tag": "ALM_P101_NOFLOW",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 2300,
+      "tag": "P101_RUN",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 2300,
+      "tag": "P101_RUNNING",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 2300,
+      "tag": "ALM_P101_NOFLOW",
+      "equals": true
+    },
+    {
+      "always": true,
+      "tag": "ALM_LT101_FAULT",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_T101_OVERFLOW",
+      "max": 0
+    }
+  ]
+}

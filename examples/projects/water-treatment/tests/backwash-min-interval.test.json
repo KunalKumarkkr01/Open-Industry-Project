@@ -1,0 +1,62 @@
+{
+  "name": "Backwash minimum interval: a second DPT201 trigger 2 h after a backwash raises ALM_DPT201_HI but starts no backwash before 4 h",
+  "duration": 16800,
+  "faults": [
+    {
+      "at": 1800,
+      "until": 1900,
+      "kind": "sensorStuck",
+      "tag": "DPT201",
+      "value": 0.8
+    },
+    {
+      "at": 9000,
+      "until": 9600,
+      "kind": "sensorStuck",
+      "tag": "DPT201",
+      "value": 0.8
+    }
+  ],
+  "checks": [
+    {
+      "eventually": true,
+      "from": 1800,
+      "until": 1900,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 7800,
+      "until": 16140,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "eventually": true,
+      "from": 9000,
+      "until": 9600,
+      "tag": "ALM_DPT201_HI",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 7800,
+      "until": 16140,
+      "tag": "P202_RUN",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 7800,
+      "until": 16140,
+      "tag": "XV201_OPEN",
+      "equals": true
+    },
+    {
+      "always": true,
+      "tag": "ALM_P101_TRIP",
+      "equals": false
+    }
+  ]
+}

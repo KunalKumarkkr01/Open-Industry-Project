@@ -1,0 +1,101 @@
+{
+  "name": "AIT301 wire break: ALM_AIT301_FAULT, P-302 keeps dosing flow-paced at the last good ratio, and the residual is back within 0.5-1.5 mg/L when the analyser returns",
+  "duration": 9000,
+  "inputs": [
+    {
+      "at": 7400,
+      "tag": "RESET",
+      "value": true
+    },
+    {
+      "at": 7401,
+      "tag": "RESET",
+      "value": false
+    }
+  ],
+  "faults": [
+    {
+      "at": 1800,
+      "until": 7200,
+      "kind": "sensorDisconnect",
+      "tag": "AIT301",
+      "lo": 0,
+      "hi": 5
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "until": 1799,
+      "tag": "ALM_AIT301_FAULT",
+      "equals": false
+    },
+    {
+      "eventually": true,
+      "from": 1800,
+      "until": 1802,
+      "tag": "ALM_AIT301_FAULT",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 1800.1,
+      "until": 7199,
+      "tag": "AIT301_Q",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 1200,
+      "until": 7399,
+      "tag": "P302_RUN",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 1802,
+      "until": 7199,
+      "tag": "P302_SPEED_SP",
+      "min": 5,
+      "max": 95
+    },
+    {
+      "always": true,
+      "from": 7300,
+      "until": 7399,
+      "tag": "AIT301",
+      "min": 0.5,
+      "max": 1.5
+    },
+    {
+      "always": true,
+      "from": 7200.1,
+      "until": 7399.9,
+      "tag": "ALM_AIT301_FAULT",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 7402,
+      "tag": "ALM_AIT301_FAULT",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_AIT301_LO",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_AIT301_HI",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 7402,
+      "tag": "AIT301",
+      "min": 0.5,
+      "max": 1.5
+    }
+  ]
+}

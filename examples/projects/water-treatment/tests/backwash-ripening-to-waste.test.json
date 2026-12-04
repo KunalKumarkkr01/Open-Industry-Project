@@ -1,0 +1,145 @@
+{
+  "name": "Backwash ripening (P12, XV-202): after P-202 the filter runs to waste through XV-202 with XV-201 shut while AIT201 is high, then XV-201 reopens",
+  "duration": 9000,
+  "inputs": [
+    {
+      "at": 0,
+      "tag": "SIM_RAW_TURBIDITY",
+      "value": 15
+    }
+  ],
+  "faults": [
+    {
+      "at": 1800,
+      "until": 1900,
+      "kind": "sensorStuck",
+      "tag": "DPT201",
+      "value": 0.8
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "until": 1799,
+      "tag": "XV202_OPEN",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 10,
+      "until": 1799,
+      "tag": "ZSC202",
+      "equals": true
+    },
+    {
+      "always": true,
+      "until": 1799,
+      "tag": "TRUTH_F201_TO_WASTE",
+      "max": 0
+    },
+    {
+      "eventually": true,
+      "from": 1800,
+      "until": 1900,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": true
+    },
+    {
+      "eventually": true,
+      "from": 1800,
+      "until": 2000,
+      "tag": "P202_RUN",
+      "equals": true
+    },
+    {
+      "eventually": true,
+      "from": 1800,
+      "until": 5400,
+      "tag": "XV202_OPEN",
+      "equals": true
+    },
+    {
+      "eventually": true,
+      "from": 1800,
+      "until": 5400,
+      "tag": "ZSC202",
+      "equals": false
+    },
+    {
+      "eventually": true,
+      "from": 1800,
+      "until": 5400,
+      "tag": "TRUTH_F201_TO_WASTE",
+      "min": 60
+    },
+    {
+      "eventually": true,
+      "from": 1800,
+      "until": 5400,
+      "tag": "AIT201",
+      "min": 0.3
+    },
+    {
+      "always": true,
+      "from": 7800,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 7800,
+      "tag": "XV202_OPEN",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 7810,
+      "tag": "ZSC202",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 7800,
+      "tag": "XV201_OPEN",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 7810,
+      "tag": "TRUTH_F201_TO_WASTE",
+      "max": 0
+    },
+    {
+      "always": true,
+      "from": 7800,
+      "tag": "AIT201",
+      "max": 0.3
+    },
+    {
+      "always": true,
+      "from": 7800,
+      "tag": "P101_RUNNING",
+      "equals": true
+    },
+    {
+      "always": true,
+      "tag": "ALM_XV202_FAIL",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_XV201_FAIL",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_T101_OVERFLOW",
+      "max": 0
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_T301_OVERFLOW",
+      "max": 0
+    }
+  ]
+}

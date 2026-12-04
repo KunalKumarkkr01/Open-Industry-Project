@@ -1,0 +1,270 @@
+{
+  "name": "Normal 24 h at 5 NTU (P1): LT301 within 45-75 %, no alarm, P-101 below 95 % speed, no cavitation, no overflow",
+  "duration": 86400,
+  "inputs": [
+    {
+      "at": 0,
+      "tag": "SIM_RAW_TURBIDITY",
+      "value": 5
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "from": 3600,
+      "tag": "LT301",
+      "min": 45,
+      "max": 75
+    },
+    {
+      "always": true,
+      "from": 600,
+      "tag": "LT101",
+      "min": 35,
+      "max": 90
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_CAVITATION",
+      "max": 0.05
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_AIR_ENTRAINMENT",
+      "max": 0.05
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_T101_OVERFLOW",
+      "max": 0
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_T301_OVERFLOW",
+      "max": 0
+    },
+    {
+      "always": true,
+      "tag": "LSHH101",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "LSHH301",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_LT101_FAULT",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_LT301_FAULT",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_LT101_LL",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_LT101_HH",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_LT301_LL",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_LT301_HH",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_P101_TRIP",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_P101_VIB_HI",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_P101_NOFLOW",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_DPT201_HI",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_DPT201_FAULT",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_AIT201_HI",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_AIT301_LO",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_AIT301_HI",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_AIT301_FAULT",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_XV201_FAIL",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_XV202_FAIL",
+      "equals": false
+    },
+    {
+      "at": 7200,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 10800,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 14400,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 18000,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 21600,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 25200,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 28800,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 32400,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 36000,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 39600,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 43200,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 46800,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 50400,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 54000,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 57600,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 61200,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 64800,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 68400,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 72000,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 75600,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 79200,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 82800,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "at": 86400,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "always": true,
+      "from": 600,
+      "tag": "FT101",
+      "max": 150
+    },
+    {
+      "always": true,
+      "from": 1800,
+      "tag": "AIT301",
+      "min": 0.5,
+      "max": 1.5
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "name": "SKAB comparison run on scene-skab (instrumentProfile skab) at SKAB's operating point (125 l/min, 28.5 degC); compare-skab reads its CSV from 10800 s to 14400 s",
+  "scene": "scene-skab",
+  "duration": 14400,
+  "inputs": [
+    {
+      "at": 0,
+      "tag": "SIM_WATER_TEMP",
+      "value": 28.5
+    },
+    {
+      "at": 0,
+      "tag": "SIM_RAW_TURBIDITY",
+      "value": 5
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "from": 10,
+      "tag": "P101_RUNNING",
+      "equals": true
+    },
+    {
+      "always": true,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 10800,
+      "tag": "TRUTH_FT101",
+      "near": 125,
+      "tolerance": 12.5
+    },
+    {
+      "always": true,
+      "from": 10800,
+      "tag": "FT101",
+      "min": 110,
+      "max": 140
+    },
+    {
+      "always": true,
+      "from": 10800,
+      "tag": "P101_TMOT",
+      "min": 80,
+      "max": 98
+    },
+    {
+      "always": true,
+      "from": 10800,
+      "tag": "P101_VIB",
+      "min": 0.18,
+      "max": 0.25
+    },
+    {
+      "always": true,
+      "from": 10800,
+      "tag": "TT101",
+      "near": 28.5,
+      "tolerance": 1
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_CAVITATION",
+      "max": 0.05
+    },
+    {
+      "always": true,
+      "tag": "ALM_P101_VIB_HI",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "ALM_P101_TRIP",
+      "equals": false
+    }
+  ]
+}
