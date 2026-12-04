@@ -210,8 +210,8 @@ VAR CONSTANT
   (* P-101 vibration (g RMS). These are the v1 values pooled over SKAB's normal baselines
      (docs/wtp/skab-calibration.json). The physics workstream re-derives them at the v2 operating point as the
      normal mean + 3 sigma (alarm) and + 6 sigma (trip), in docs/wtp/physics-v2.md; change them here only. *)
-  VIB_ALARM_G : REAL := 0.261;
-  VIB_TRIP_G : REAL := 0.301;
+  VIB_ALARM_G : REAL := 0.372;   (* normal mean + 3 sigma, pooled over seeds and filter runs (docs/wtp/physics-v2.md) *)
+  VIB_TRIP_G : REAL := 0.493;    (* normal mean + 6 sigma *)
   VIB_DEADBAND_G : REAL := 0.015;
 
   (* T-101 *)
@@ -236,25 +236,25 @@ VAR CONSTANT
   LEVEL_DB : REAL := 5.0;
   LEVEL_DELAY : TIME := T#60s;
 
-  (* level PI on LT301 driving P-101 speed. LT301 integrates the speed: about 8e-4 %/s per % of speed (1.5 l/min
-     per % into 3000 L). For a PI on an integrating process the damping is 0.5*sqrt(Kp*K*Ti); Kp 2 and Ti 1200 s
-     give about 0.7 *)
-  LEVEL_KP : REAL := 2.0;
-  LEVEL_TI : REAL := 1200.0;
+  (* level PI on LT301 driving P-101 speed. T-301 is a 72 m3 clear-well, so the loop is slow by design. Kp 1.2 and Ti 3600 s
+     come from the 24 h sizing runs in docs/wtp/physics-v2.md: a faster loop saturates P-101 after each backwash, a slower
+     one lets LT301 fall below 45 % *)
+  LEVEL_KP : REAL := 1.2;
+  LEVEL_TI : REAL := 3600.0;
   SPEED_MIN : REAL := 40.0;
   SPEED_MAX : REAL := 100.0;
   SPEED_INIT : REAL := 85.0;
 
   (* P-101 protection *)
   (* the flow at 100 % speed; the expected flow at speed s is about FLOW_FULL_LPM * s (pump affinity) *)
-  FLOW_FULL_LPM : REAL := 150.0;
+  FLOW_FULL_LPM : REAL := 190.0;   (* full-speed flow at the terminal filter deposit, the lowest it gets (physics-v2.md) *)
   NOFLOW_FRACTION : REAL := 0.2;
   NOFLOW_DELAY : TIME := T#10s;
   (* the VFD ramps 0 to full in 5-20 s; no-flow is not judged before the ramp ends *)
   RAMP_SETTLE : TIME := T#20s;
   NO_FEEDBACK_DELAY : TIME := T#3s;
   VIB_TRIP_DELAY : TIME := T#3s;
-  VIB_ALARM_DELAY : TIME := T#10s;
+  VIB_ALARM_DELAY : TIME := T#60s;   (* normal refills cross the alarm for at most 52 s (physics-v2.md) *)
   VALVE_CHECK_DELAY : TIME := T#10s;
 
   (* backwash triggers and permissives *)
