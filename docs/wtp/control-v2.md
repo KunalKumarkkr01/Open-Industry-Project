@@ -48,10 +48,13 @@ condition that is still present.
 | XV-201 position | `XV201_OPEN = ZSC201` (open command with the closed switch made, or a close command without it) for 10 s | `ALM_XV201_FAIL` latched; a backwash in its close step aborts; no backwash starts | Contract; command/position discrepancy |
 | XV-202 position | `XV202_OPEN = ZSC202` for 10 s | `ALM_XV202_FAIL` latched; filter-to-waste ends; no backwash starts | As above |
 
-`VIB_ALARM_G` (0.261 g) and `VIB_TRIP_G` (0.301 g) are the v1 values. The physics workstream re-derives them at the
-v2 operating point (normal mean + 3σ and + 6σ) in `physics-v2.md`; they are two constants at the top of the program.
+`VIB_ALARM_G` (0.372 g) and `VIB_TRIP_G` (0.493 g) are the v2 limits: normal mean + 3σ and + 6σ, pooled over the
+seeded baseline spread and filter runs (docs/wtp/physics-v2.md). The alarm has a 60 s on-delay, because normal
+refills cross it for at most 52 s.
 
-`FLOW_FULL_LPM` (150 l/min) is the flow at 100 % speed and should follow the v2 pump sizing.
+`FLOW_FULL_LPM` (190 l/min) is the full-speed flow at the terminal filter deposit, the lowest the pump delivers, so
+the no-flow check cannot trip on a clogged but healthy filter. P-101 also has a 200 l/min flow limit on FT101, so a
+refill after a backwash never draws more than T-101's raw supply (220 l/min, 198 at its daily low).
 
 ## Control loops
 

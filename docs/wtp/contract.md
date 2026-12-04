@@ -58,13 +58,13 @@ T-101 raw tank ──► [suction strainer] ──► P-101 intake pump (VFD) �
 
 | # | Requirement | From |
 |---|---|---|
-| P1 | **Sizing:** T-301 is a clear-well of about 72 m³ (18 m² × 4.0 m, about 9.6 h of demand; raw inflow 220 l/min), so backwashes stay inside the band. at 100 % speed and terminal filter ΔP, P-101 delivers ≥ 1.3 × (peak demand + average backwash draw). A no-fault 24 h run at 5 NTU and at 15 NTU keeps LT301 within 45–75 %, P101_SPEED_SP < 95 % for ≥ 95 % of the time, and cavitation < 0.05. The normal operating flow stays near SKAB's 125 l/min. | Q1 |
+| P1 | **Sizing:** T-301 is a clear-well of about 72 m³ (18 m² × 4.0 m, about 9.6 h of demand; raw inflow 220 l/min), so backwashes stay inside the band. at 100 % speed and terminal filter ΔP, P-101 delivers ≥ 1.3 × (peak demand + average backwash draw). A no-fault 24 h run at 5 NTU and at 15 NTU keeps LT301 within 45–75 %, P101_SPEED_SP < 95 % for ≥ 95 % of the time, and cavitation < 0.05. The steady-state operating flow is SKAB's 125 l/min. Refills after a start or a backwash run up to P-101's 200 l/min flow limit, which keeps the draw below T-101's raw supply. | Q1 |
 | P2 | **Mass balance:** for each tank, ΔV = ∫(Qin − Qout − Qoverflow) dt within 0.1 %. Overflow weirs drain the excess and report it as `TRUTH_T101_OVERFLOW` / `TRUTH_T301_OVERFLOW` (l/min). | H6, Q2, Q3 |
 | P3 | **Valves:** XV-201 at position 0 passes zero flow, and the pump runs dead-headed at its shut-off head H0·s². All pumped water reaches T-301. | H6, Q2 |
 | P4 | **One consistent operating point:** flow, head, discharge pressure, power and current all come from the same solved point on the pump curve against the system curve. Cavitation and air entrainment act by cutting the head and re-solving, never by scaling the flow afterwards. | H2 |
 | P5 | **Shaft power rises with flow** at a fixed speed (radial pump). Throttling or clogging lowers the current. Fit against SKAB's 125 / 77 / 32 l/min points (I ≈ 0.46 + 0.0153·Q A at full speed). | H3 |
 | P6 | **Dry running and submergence:** below the minimum submergence (ANSI/HI 9.8) the pump entrains air. Head and power fall toward no-load, the current falls to no-load, and temperature and vibration rise. A pump that drains T-101 does not look healthy. | H1 |
-| P7 | **NPSH:** realistic NPSHr for a small end-suction pump (about 1–2.5 m at duty), suction losses for a short flooded suction, and vapour pressure p_v(TT) from a steam-table fit. Cavitation comes from a suction restriction (`SIM_P101_STRAINER`), hot water, or low submergence, not from normal operation. | H5, Q12 |
+| P7 | **NPSH:** realistic NPSHr for a small end-suction pump (about 1–2.5 m at duty), suction losses for a short flooded suction, and vapour pressure p_v(TT) from a steam-table fit. Cavitation comes from low submergence, hot water, or a suction restriction (`SIM_P101_STRAINER`) at high speed (about 90 % and up). At the normal 70 % speed a clogged strainer starves the flow without cavitating, so the level loop speeds the pump up until it cavitates and the no-flow trip fires. | H5, Q12 |
 | P8 | **Cavitation signature:** a modest true flow drop (head cut 5–15 %) plus broadband vibration bursts. The large flow "collapse" SKAB shows is reproduced as a two-phase **flowmeter misreading** on FT101 (instrument effect), while the true flow stays physical. | H2 |
 | P9 | **Motor side of a VFD:** `P101_VOLT` = V_n·s (V/f). `P101_CUR` = √(I_mag² + I_torque²), with a magnetising floor of 30–50 % of rated, and √3·V·I·PF = P_el within 1 %. At the 125 l/min normal point (about 70 % speed, given P1's headroom) the current, motor temperature and vibration match SKAB. The voltage there is about 160 V under V/f, so voltage is compared only in the skab profile. The VFD ramps at a realistic 5–20 s from 0 to full. | H7 |
 | P10 | **Vibration:** imbalance acceleration ∝ s⁴ (velocity ∝ s³) below the first critical speed. Bearing defect content grows with the defect and with speed. Cavitation adds broadband bursts. Dry running adds vibration. Also publish `P101_VIB_VEL` (mm/s RMS, as ISO 10816 trends it). | H8 |
@@ -133,7 +133,7 @@ They are never PLC variables, and a missing value reads as 0):
 |---|---|---|
 | SIM_P101_BEARING | 0–1 | Bearing defect: speed-dependent vibration content, a small current rise, motor temperature rise |
 | SIM_P101_IMBALANCE | 0–1 | Rotor unbalance: 1× vibration ∝ s⁴ (acceleration) |
-| SIM_P101_STRAINER | 0–1 | Suction strainer clog: adds suction loss, NPSHa falls, cavitation |
+| SIM_P101_STRAINER | 0–1 | Suction strainer clog: adds suction loss and NPSHa falls. The flow starves, and cavitation follows once the speed rises to about 90 % |
 | SIM_F201_FOULING | 0–1 | Media fouling: a faster clogging rate plus an irrecoverable residual after each backwash |
 | SIM_P302_WEAR | 0–1 | The dosing pump delivers (1 − wear) of its command |
 | SIM_RAW_TURBIDITY | NTU | Overrides the raw turbidity (process change) |
