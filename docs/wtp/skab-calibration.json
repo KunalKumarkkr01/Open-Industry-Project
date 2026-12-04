@@ -1,0 +1,1038 @@
+{
+  "schema": "oip-wtp-skab-calibration/1",
+  "source": {
+    "name": "Skoltech Anomaly Benchmark (SKAB) v0.9",
+    "repository": "https://github.com/waico/SKAB",
+    "commit": "b2c0d46c2971dcbfe71e26087b6d231998bb91c2",
+    "citation": "Katser, I. D. and Kozitsin, V. O. (2020). Skoltech Anomaly Benchmark (SKAB). Kaggle. doi:10.34740/KAGGLE/DSV/1693952",
+    "licence": "GPL-3.0 (the SKAB repository, data included)",
+    "licenceNote": "This file holds only summary statistics computed from SKAB, with the source cited. No SKAB rows, files or code are in this repository."
+  },
+  "derivation": {
+    "normalFile": "data/anomaly-free/anomaly-free.csv",
+    "normalRows": 9405,
+    "normalDurationS": 9960,
+    "samplePeriodS": {
+      "median": 1,
+      "mean": 1.059,
+      "max": 2
+    },
+    "faultFiles": "data/valve1/*.csv, data/valve2/*.csv, data/other/*.csv (34 files)",
+    "faultMethod": "Per file, the anomaly=0 rows before the first anomaly=1 row are the baseline and the anomaly=1 rows are the fault. deltaMean = fault mean - baseline mean; stdRatio = fault std / baseline std; timeToShowS = seconds from the first anomaly=1 row until a trailing 10-sample mean leaves baseline mean +- 3 baseline std (null if it never does). Category values are medians over the files; shownIn counts the files where the channel showed.",
+    "std": "sample standard deviation (n - 1)"
+  },
+  "bandRule": {
+    "summary": "mean within +-max(10 % of the SKAB mean, 0.5 SKAB std) of the SKAB mean; std within 0.5x-2x of the SKAB std",
+    "mean": "meanMin = mean - tol, meanMax = mean + tol, tol = max(0.10 * |mean|, 0.5 * std)",
+    "std": "stdMin = 0.5 * std, stdMax = 2 * std",
+    "window": "compare-skab.mjs takes the rows in [--from, --to] whose label is normal and, when the column exists, where P101_RUNNING is true; at least minSamples rows",
+    "minSamples": 60
+  },
+  "channels": {
+    "P101_VIB": {
+      "skabColumn": "Accelerometer1RMS",
+      "unit": "g RMS",
+      "required": true,
+      "normal": {
+        "mean": 0.2126,
+        "std": 0.00474,
+        "min": 0.18822,
+        "max": 0.2272,
+        "p01": 0.2008,
+        "p99": 0.22224,
+        "lag1Autocorr": 0.927,
+        "excessKurtosis": 0.643
+      },
+      "band": {
+        "meanMin": 0.19134,
+        "meanMax": 0.23386,
+        "stdMin": 0.00237,
+        "stdMax": 0.009481
+      }
+    },
+    "P101_CUR": {
+      "skabColumn": "Current",
+      "unit": "A",
+      "required": true,
+      "normal": {
+        "mean": 2.403,
+        "std": 0.4865,
+        "min": 0.85528,
+        "max": 3.2415,
+        "p01": 0.94817,
+        "p99": 3.1265,
+        "lag1Autocorr": 0.0743,
+        "excessKurtosis": 0.887
+      },
+      "band": {
+        "meanMin": 2.1598,
+        "meanMax": 2.6462,
+        "stdMin": 0.2432,
+        "stdMax": 0.9729
+      }
+    },
+    "PT101": {
+      "skabColumn": "Pressure",
+      "unit": "bar",
+      "required": true,
+      "normal": {
+        "mean": 0.11127,
+        "std": 0.2533,
+        "min": -1.257,
+        "max": 1.3664,
+        "p01": -0.60114,
+        "p99": 0.71057,
+        "lag1Autocorr": 0.107,
+        "excessKurtosis": 0.783
+      },
+      "band": {
+        "meanMin": -0.0154,
+        "meanMax": 0.23793,
+        "stdMin": 0.1267,
+        "stdMax": 0.5067
+      }
+    },
+    "P101_TMOT": {
+      "skabColumn": "Temperature",
+      "unit": "°C",
+      "required": true,
+      "normal": {
+        "mean": 89.472,
+        "std": 0.6671,
+        "min": 88.171,
+        "max": 91.725,
+        "p01": 88.408,
+        "p99": 91.24,
+        "lag1Autocorr": 0.937,
+        "excessKurtosis": -0.0228
+      },
+      "band": {
+        "meanMin": 80.525,
+        "meanMax": 98.42,
+        "stdMin": 0.3336,
+        "stdMax": 1.334
+      }
+    },
+    "TT101": {
+      "skabColumn": "Thermocouple",
+      "unit": "°C",
+      "required": false,
+      "normal": {
+        "mean": 28.474,
+        "std": 0.7307,
+        "min": 26.851,
+        "max": 29.522,
+        "p01": 26.905,
+        "p99": 29.392,
+        "lag1Autocorr": 1,
+        "excessKurtosis": -0.831
+      },
+      "band": {
+        "meanMin": 25.627,
+        "meanMax": 31.322,
+        "stdMin": 0.3654,
+        "stdMax": 1.461
+      }
+    },
+    "P101_VOLT": {
+      "skabColumn": "Voltage",
+      "unit": "V",
+      "required": false,
+      "normal": {
+        "mean": 228.65,
+        "std": 10.98,
+        "min": 201.37,
+        "max": 252.81,
+        "p01": 203.71,
+        "p99": 251.6,
+        "lag1Autocorr": 0.0092,
+        "excessKurtosis": -0.0829
+      },
+      "band": {
+        "meanMin": 205.78,
+        "meanMax": 251.51,
+        "stdMin": 5.49,
+        "stdMax": 21.96
+      }
+    },
+    "FT101": {
+      "skabColumn": "Volume Flow RateRMS",
+      "unit": "l/min",
+      "required": true,
+      "normal": {
+        "mean": 125.24,
+        "std": 1.605,
+        "min": 118,
+        "max": 128.35,
+        "p01": 121,
+        "p99": 127.67,
+        "lag1Autocorr": 0.949,
+        "excessKurtosis": 0.303
+      },
+      "band": {
+        "meanMin": 112.71,
+        "meanMax": 137.76,
+        "stdMin": 0.8027,
+        "stdMax": 3.211
+      }
+    }
+  },
+  "unmappedColumns": {
+    "Accelerometer2RMS": "second accelerometer on the pump; no contract tag"
+  },
+  "vibrationLimits": {
+    "tag": "P101_VIB",
+    "unit": "g RMS",
+    "rule": "alarm = mean + 3 std, trip = mean + 6 std, from the anomaly-free file",
+    "alarm": 0.2268,
+    "trip": 0.241,
+    "normalSamplesAboveAlarm": 1,
+    "normalSamplesAboveTrip": 0,
+    "caution": "The SKAB rig drifts more between runs than within one. The anomaly=0 baselines of the ten other runs recorded the same day at the same flow range from 0.212 to 0.248 g, six of them sit above the alarm limit and three above the trip limit. The limits suit a simulated pump whose normal level is fixed at the anomaly-free mean; a real deployment would need limits from more than one run.",
+    "pooledAlternative": {
+      "basis": "every anomaly=0 row with flow > 100 l/min in the 2020-02-08 files (11 files)",
+      "n": 16431,
+      "mean": 0.2203,
+      "std": 0.01347,
+      "alarm": 0.2607,
+      "trip": 0.3011
+    }
+  },
+  "spans": {
+    "rule": "covers every SKAB reading of the channel (all 35 files) with margin, kept to round numbers",
+    "P101_VIB": {
+      "lo": 0,
+      "hi": 1,
+      "contractInitial": [
+        0,
+        1
+      ],
+      "skabRange": [
+        0.01575,
+        0.7227
+      ]
+    },
+    "P101_CUR": {
+      "lo": 0,
+      "hi": 5,
+      "contractInitial": [
+        0,
+        10
+      ],
+      "skabRange": [
+        0.1498,
+        3.318
+      ]
+    },
+    "PT101": {
+      "lo": -1.5,
+      "hi": 2,
+      "contractInitial": [
+        0,
+        6
+      ],
+      "skabRange": [
+        -1.257,
+        1.694
+      ]
+    },
+    "FT101": {
+      "lo": 0,
+      "hi": 200,
+      "contractInitial": [
+        0,
+        200
+      ],
+      "skabRange": [
+        0.5555,
+        133.7
+      ]
+    },
+    "P101_VOLT": {
+      "lo": 0,
+      "hi": 300,
+      "contractInitial": [
+        0,
+        400
+      ],
+      "skabRange": [
+        200.7,
+        255.3
+      ]
+    },
+    "P101_TMOT": {
+      "lo": 0,
+      "hi": 120,
+      "contractInitial": [
+        0,
+        120
+      ],
+      "skabRange": [
+        65.09,
+        95.01
+      ]
+    },
+    "TT101": {
+      "lo": 0,
+      "hi": 50,
+      "contractInitial": [
+        0,
+        50
+      ],
+      "skabRange": [
+        22.02,
+        33.42
+      ]
+    }
+  },
+  "operatingPoints": [
+    {
+      "files": "anomaly-free, other/5-14 (2020-02-08)",
+      "flowLpm": 125,
+      "vibG": 0.21,
+      "currentA": 2.4,
+      "motorTempC": 86
+    },
+    {
+      "files": "other/1-4 (2020-03-01)",
+      "flowLpm": 77,
+      "vibG": 0.081,
+      "currentA": 1.57,
+      "motorTempC": 88
+    },
+    {
+      "files": "valve1, valve2 (2020-03-09)",
+      "flowLpm": 32,
+      "vibG": 0.027,
+      "currentA": 0.98,
+      "motorTempC": 70
+    }
+  ],
+  "sensorCharacter": {
+    "PT101": "quantised in steps of about 0.328 bar; the anomaly-free file holds 9 distinct values and 15 % of its readings are below zero",
+    "P101_CUR": "close to white noise (lag-1 autocorrelation 0.07), std about 20 % of the mean",
+    "P101_VOLT": "white noise (lag-1 autocorrelation 0.01) around 229 V",
+    "P101_VIB": "slow wander (lag-1 autocorrelation 0.93) of about +-0.01 g over minutes; the 60-sample mean ranges 0.202-0.223 g",
+    "FT101": "whole l/min at about 125 with slow wander (lag-1 autocorrelation 0.95)",
+    "P101_TMOT": "slow drift; the first 100 samples average 91.1 degC and the last 100 average 88.8 degC",
+    "TT101": "very slow (lag-1 autocorrelation 0.9996)"
+  },
+  "faultSignatures": {
+    "rotorImbalance": {
+      "skab": "other/5-9: sharp, linear, step, Dirac and exponential rotor imbalance",
+      "contractTag": "SIM_P101_IMBALANCE",
+      "summary": "P101_VIB steps from about 0.22 to a plateau of 0.632-0.639 g (about 2.9x); the plateau std is 0.009-0.019 g. Current, pressure, motor temperature and voltage do not move; flow drops 0-2 %.",
+      "vibPlateauG": [
+        0.6318,
+        0.6385
+      ],
+      "vibPlateauStdG": [
+        0.0088,
+        0.0192
+      ],
+      "vibMaxG": 0.7227,
+      "riseSeconds": {
+        "sharp": 1,
+        "linear": 50,
+        "step": 115,
+        "exponential": 43
+      },
+      "dirac": "other/8: single-sample spikes to 0.59-0.61 g at the start and the end of the window; between them vibration sits 0.005 g below baseline",
+      "channels": {
+        "P101_VIB": {
+          "baseMean": 0.2172,
+          "deltaMean": 0.3559,
+          "deltaMeanPct": 155,
+          "deltaMeanPctRange": [
+            -1.12,
+            191
+          ],
+          "deltaMeanInBaseSigma": 97.9,
+          "stdRatio": 30.4,
+          "shownIn": "5/5",
+          "timeToShowS": 4
+        },
+        "P101_CUR": {
+          "baseMean": 2.409,
+          "deltaMean": 0.03404,
+          "deltaMeanPct": 1.42,
+          "deltaMeanPctRange": [
+            -0.152,
+            2.26
+          ],
+          "deltaMeanInBaseSigma": 0.0661,
+          "stdRatio": 0.991,
+          "shownIn": "0/5",
+          "timeToShowS": null
+        },
+        "PT101": {
+          "baseMean": 0.1195,
+          "deltaMean": 0.00137,
+          "deltaMeanPct": 1.15,
+          "deltaMeanPctRange": [
+            -34.8,
+            16.7
+          ],
+          "deltaMeanInBaseSigma": 0.00499,
+          "stdRatio": 0.989,
+          "shownIn": "0/5",
+          "timeToShowS": null
+        },
+        "P101_TMOT": {
+          "baseMean": 88.59,
+          "deltaMean": -0.3034,
+          "deltaMeanPct": -0.342,
+          "deltaMeanPctRange": [
+            -1.05,
+            -0.0453
+          ],
+          "deltaMeanInBaseSigma": -1.06,
+          "stdRatio": 1.07,
+          "shownIn": "1/5",
+          "timeToShowS": 229
+        },
+        "TT101": {
+          "baseMean": 29.73,
+          "deltaMean": 0.0492,
+          "deltaMeanPct": 0.168,
+          "deltaMeanPctRange": [
+            -1.01,
+            0.279
+          ],
+          "deltaMeanInBaseSigma": 1.93,
+          "stdRatio": 1.85,
+          "shownIn": "4/5",
+          "timeToShowS": 152
+        },
+        "P101_VOLT": {
+          "baseMean": 228,
+          "deltaMean": 0.1026,
+          "deltaMeanPct": 0.045,
+          "deltaMeanPctRange": [
+            -0.453,
+            0.472
+          ],
+          "deltaMeanInBaseSigma": 0.00909,
+          "stdRatio": 1.05,
+          "shownIn": "0/5",
+          "timeToShowS": null
+        },
+        "FT101": {
+          "baseMean": 127.2,
+          "deltaMean": -0.5557,
+          "deltaMeanPct": -0.437,
+          "deltaMeanPctRange": [
+            -1.82,
+            0.051
+          ],
+          "deltaMeanInBaseSigma": -0.704,
+          "stdRatio": 1.06,
+          "shownIn": "2/5",
+          "timeToShowS": 141.5
+        }
+      }
+    },
+    "cavitation": {
+      "skab": "other/12 (tank drained until cavitation), other/13 (two-phase flow at the pump inlet)",
+      "contractTag": "automatic in wtp-plant (low T-101 level and high flow)",
+      "summary": "FT101 collapses from about 125 to 20-23 l/min within about 40 s and stays there; P101_VIB rises about 0.015 g (+6 %, about 3 baseline std) with 40 s bursts of 2-4x std at each transition. Current dips about 4 %; quantised pressure shows nothing.",
+      "flowCollapseLpm": {
+        "from": 125,
+        "to": [
+          20.6,
+          23.3
+        ]
+      },
+      "vibRiseG": 0.015,
+      "labelNote": "other/13 starts in the collapsed state of other/12, and its anomaly window covers mostly recovered flow; its brief flow dips (to 80-100 l/min, with vib std up to 0.009 g) at the window edges are the visible events",
+      "channels": {
+        "P101_VIB": {
+          "baseMean": 0.2474,
+          "deltaMean": 0.003551,
+          "deltaMeanPct": 1.46,
+          "deltaMeanPctRange": [
+            -1.36,
+            4.29
+          ],
+          "deltaMeanInBaseSigma": 1.03,
+          "stdRatio": 1.33,
+          "shownIn": "1/2",
+          "timeToShowS": 95
+        },
+        "P101_CUR": {
+          "baseMean": 2.429,
+          "deltaMean": -0.02439,
+          "deltaMeanPct": -0.923,
+          "deltaMeanPctRange": [
+            -4.37,
+            2.52
+          ],
+          "deltaMeanInBaseSigma": -0.0611,
+          "stdRatio": 1.02,
+          "shownIn": "0/2",
+          "timeToShowS": null
+        },
+        "PT101": {
+          "baseMean": 0.1019,
+          "deltaMean": -0.004739,
+          "deltaMeanPct": -4.69,
+          "deltaMeanPctRange": [
+            -5.43,
+            -3.94
+          ],
+          "deltaMeanInBaseSigma": -0.0189,
+          "stdRatio": 0.977,
+          "shownIn": "0/2",
+          "timeToShowS": null
+        },
+        "P101_TMOT": {
+          "baseMean": 85.25,
+          "deltaMean": 0.2964,
+          "deltaMeanPct": 0.348,
+          "deltaMeanPctRange": [
+            0.171,
+            0.526
+          ],
+          "deltaMeanInBaseSigma": 0.95,
+          "stdRatio": 0.954,
+          "shownIn": "0/2",
+          "timeToShowS": null
+        },
+        "TT101": {
+          "baseMean": 29.32,
+          "deltaMean": -0.2142,
+          "deltaMeanPct": -0.731,
+          "deltaMeanPctRange": [
+            -0.746,
+            -0.715
+          ],
+          "deltaMeanInBaseSigma": -2,
+          "stdRatio": 0.554,
+          "shownIn": "1/2",
+          "timeToShowS": 161
+        },
+        "P101_VOLT": {
+          "baseMean": 228.3,
+          "deltaMean": -0.4089,
+          "deltaMeanPct": -0.177,
+          "deltaMeanPctRange": [
+            -0.649,
+            0.294
+          ],
+          "deltaMeanInBaseSigma": -0.0391,
+          "stdRatio": 1.03,
+          "shownIn": "0/2",
+          "timeToShowS": null
+        },
+        "FT101": {
+          "baseMean": 107.9,
+          "deltaMean": -25.24,
+          "deltaMeanPct": -16,
+          "deltaMeanPctRange": [
+            -59.6,
+            27.6
+          ],
+          "deltaMeanInBaseSigma": -41.1,
+          "stdRatio": 26.6,
+          "shownIn": "1/2",
+          "timeToShowS": 74
+        }
+      }
+    },
+    "valveInlet": {
+      "skab": "valve1/0-15: valve at the pump inlet closed",
+      "contractTag": "none; nearest is a suction restriction",
+      "summary": "At the 32 l/min operating point, FT101 falls a median 6 % (1-23 %) with std up 2.2x, seen within about 60 s in 13 of 16 runs. Motor temperature falls in a few runs. No vibration, current or pressure change.",
+      "channels": {
+        "P101_VIB": {
+          "baseMean": 0.02741,
+          "deltaMean": 0.00008867,
+          "deltaMeanPct": 0.323,
+          "deltaMeanPctRange": [
+            -0.644,
+            0.991
+          ],
+          "deltaMeanInBaseSigma": 0.232,
+          "stdRatio": 0.955,
+          "shownIn": "0/16",
+          "timeToShowS": null
+        },
+        "P101_CUR": {
+          "baseMean": 0.9776,
+          "deltaMean": -0.01194,
+          "deltaMeanPct": -1.2,
+          "deltaMeanPctRange": [
+            -7.21,
+            6.26
+          ],
+          "deltaMeanInBaseSigma": -0.0438,
+          "stdRatio": 0.993,
+          "shownIn": "0/16",
+          "timeToShowS": null
+        },
+        "PT101": {
+          "baseMean": 0.0613,
+          "deltaMean": 0.006136,
+          "deltaMeanPct": 12.4,
+          "deltaMeanPctRange": [
+            -93.1,
+            68.8
+          ],
+          "deltaMeanInBaseSigma": 0.0241,
+          "stdRatio": 0.983,
+          "shownIn": "0/16",
+          "timeToShowS": null
+        },
+        "P101_TMOT": {
+          "baseMean": 69.92,
+          "deltaMean": -0.1848,
+          "deltaMeanPct": -0.264,
+          "deltaMeanPctRange": [
+            -3.83,
+            1.77
+          ],
+          "deltaMeanInBaseSigma": -0.237,
+          "stdRatio": 0.71,
+          "shownIn": "4/16",
+          "timeToShowS": 35
+        },
+        "TT101": {
+          "baseMean": 24.89,
+          "deltaMean": -0.03084,
+          "deltaMeanPct": -0.123,
+          "deltaMeanPctRange": [
+            -0.426,
+            -0.0117
+          ],
+          "deltaMeanInBaseSigma": -1.53,
+          "stdRatio": 0.758,
+          "shownIn": "6/16",
+          "timeToShowS": 224.5
+        },
+        "P101_VOLT": {
+          "baseMean": 230.7,
+          "deltaMean": 0.03889,
+          "deltaMeanPct": 0.0168,
+          "deltaMeanPctRange": [
+            -0.582,
+            0.49
+          ],
+          "deltaMeanInBaseSigma": 0.0036,
+          "stdRatio": 0.999,
+          "shownIn": "0/16",
+          "timeToShowS": null
+        },
+        "FT101": {
+          "baseMean": 32.17,
+          "deltaMean": -1.916,
+          "deltaMeanPct": -5.97,
+          "deltaMeanPctRange": [
+            -22.9,
+            -0.985
+          ],
+          "deltaMeanInBaseSigma": -4.52,
+          "stdRatio": 2.18,
+          "shownIn": "13/16",
+          "timeToShowS": 59
+        }
+      }
+    },
+    "valveOutlet": {
+      "skab": "valve2/0-3: valve at the pump outlet closed",
+      "contractTag": "none; nearest is a rise in filter dP",
+      "summary": "FT101 falls a median 5 % (2-8 %) with std up 2.2x, seen within about 60 s in 3 of 4 runs. Water temperature falls slightly (-2.4 baseline std). Nothing else moves.",
+      "channels": {
+        "P101_VIB": {
+          "baseMean": 0.02758,
+          "deltaMean": 0.00002926,
+          "deltaMeanPct": 0.106,
+          "deltaMeanPctRange": [
+            -0.251,
+            0.327
+          ],
+          "deltaMeanInBaseSigma": 0.0854,
+          "stdRatio": 1.04,
+          "shownIn": "0/4",
+          "timeToShowS": null
+        },
+        "P101_CUR": {
+          "baseMean": 0.9689,
+          "deltaMean": -0.006621,
+          "deltaMeanPct": -0.699,
+          "deltaMeanPctRange": [
+            -3.77,
+            6.08
+          ],
+          "deltaMeanInBaseSigma": -0.0246,
+          "stdRatio": 0.992,
+          "shownIn": "0/4",
+          "timeToShowS": null
+        },
+        "PT101": {
+          "baseMean": 0.04975,
+          "deltaMean": -0.01502,
+          "deltaMeanPct": -29.3,
+          "deltaMeanPctRange": [
+            -33.9,
+            52.5
+          ],
+          "deltaMeanInBaseSigma": -0.0568,
+          "stdRatio": 1.04,
+          "shownIn": "0/4",
+          "timeToShowS": null
+        },
+        "P101_TMOT": {
+          "baseMean": 67.99,
+          "deltaMean": -0.03684,
+          "deltaMeanPct": -0.0541,
+          "deltaMeanPctRange": [
+            -1.45,
+            2.08
+          ],
+          "deltaMeanInBaseSigma": 0.00279,
+          "stdRatio": 0.666,
+          "shownIn": "1/4",
+          "timeToShowS": 254
+        },
+        "TT101": {
+          "baseMean": 24.25,
+          "deltaMean": -0.03569,
+          "deltaMeanPct": -0.147,
+          "deltaMeanPctRange": [
+            -0.177,
+            -0.0659
+          ],
+          "deltaMeanInBaseSigma": -2.39,
+          "stdRatio": 0.88,
+          "shownIn": "3/4",
+          "timeToShowS": 196
+        },
+        "P101_VOLT": {
+          "baseMean": 230.6,
+          "deltaMean": -0.2772,
+          "deltaMeanPct": -0.12,
+          "deltaMeanPctRange": [
+            -0.492,
+            0.234
+          ],
+          "deltaMeanInBaseSigma": -0.0254,
+          "stdRatio": 1.01,
+          "shownIn": "0/4",
+          "timeToShowS": null
+        },
+        "FT101": {
+          "baseMean": 32.14,
+          "deltaMean": -1.74,
+          "deltaMeanPct": -5.42,
+          "deltaMeanPctRange": [
+            -8,
+            -2.22
+          ],
+          "deltaMeanInBaseSigma": -3.86,
+          "stdRatio": 2.16,
+          "shownIn": "3/4",
+          "timeToShowS": 59
+        }
+      }
+    },
+    "fluidLeak": {
+      "skab": "other/1-4: fluid leaks and additions",
+      "contractTag": "none",
+      "summary": "At the 77 l/min operating point, FT101 falls a median 2.5 % (1.4-5.4 %) within about 50 s with std up 1.6x. Motor temperature falls in 2 of 4 runs. Nothing else moves.",
+      "channels": {
+        "P101_VIB": {
+          "baseMean": 0.08103,
+          "deltaMean": -0.000405,
+          "deltaMeanPct": -0.5,
+          "deltaMeanPctRange": [
+            -1.32,
+            0.11
+          ],
+          "deltaMeanInBaseSigma": -0.409,
+          "stdRatio": 0.975,
+          "shownIn": "1/4",
+          "timeToShowS": 13
+        },
+        "P101_CUR": {
+          "baseMean": 1.57,
+          "deltaMean": 0.02878,
+          "deltaMeanPct": 1.83,
+          "deltaMeanPctRange": [
+            -2.43,
+            5.86
+          ],
+          "deltaMeanInBaseSigma": 0.0749,
+          "stdRatio": 0.979,
+          "shownIn": "0/4",
+          "timeToShowS": null
+        },
+        "PT101": {
+          "baseMean": 0.03789,
+          "deltaMean": -0.01109,
+          "deltaMeanPct": -29.7,
+          "deltaMeanPctRange": [
+            -152,
+            556
+          ],
+          "deltaMeanInBaseSigma": -0.0395,
+          "stdRatio": 1.02,
+          "shownIn": "0/4",
+          "timeToShowS": null
+        },
+        "P101_TMOT": {
+          "baseMean": 88.18,
+          "deltaMean": -1.117,
+          "deltaMeanPct": -1.27,
+          "deltaMeanPctRange": [
+            -4.08,
+            0.606
+          ],
+          "deltaMeanInBaseSigma": -2.5,
+          "stdRatio": 0.668,
+          "shownIn": "2/4",
+          "timeToShowS": 4.5
+        },
+        "TT101": {
+          "baseMean": 22.11,
+          "deltaMean": -0.01471,
+          "deltaMeanPct": -0.0663,
+          "deltaMeanPctRange": [
+            -0.111,
+            0.128
+          ],
+          "deltaMeanInBaseSigma": -0.88,
+          "stdRatio": 1.13,
+          "shownIn": "2/4",
+          "timeToShowS": 191.5
+        },
+        "P101_VOLT": {
+          "baseMean": 230.2,
+          "deltaMean": 0.02191,
+          "deltaMeanPct": 0.00959,
+          "deltaMeanPctRange": [
+            -0.313,
+            0.331
+          ],
+          "deltaMeanInBaseSigma": 0.00154,
+          "stdRatio": 0.942,
+          "shownIn": "0/4",
+          "timeToShowS": null
+        },
+        "FT101": {
+          "baseMean": 76.56,
+          "deltaMean": -1.944,
+          "deltaMeanPct": -2.54,
+          "deltaMeanPctRange": [
+            -5.38,
+            -1.44
+          ],
+          "deltaMeanInBaseSigma": -3.69,
+          "stdRatio": 1.63,
+          "shownIn": "4/4",
+          "timeToShowS": 52
+        }
+      }
+    },
+    "waterAddition": {
+      "skab": "other/10 (slow) and other/11 (sudden) increase of water in the circuit",
+      "contractTag": "process change, no SIM_ tag",
+      "summary": "TT101 moves several degrees within 1-2 min (other/10: +2.3 degC, std 5.5x; other/11: -0.8 degC). FT101 rises 0.4-2.6 %. P101_VIB falls about 1.5 %.",
+      "channels": {
+        "P101_VIB": {
+          "baseMean": 0.2377,
+          "deltaMean": -0.003717,
+          "deltaMeanPct": -1.56,
+          "deltaMeanPctRange": [
+            -1.68,
+            -1.44
+          ],
+          "deltaMeanInBaseSigma": -1.03,
+          "stdRatio": 1.78,
+          "shownIn": "2/2",
+          "timeToShowS": 311.5
+        },
+        "P101_CUR": {
+          "baseMean": 2.44,
+          "deltaMean": 0.006264,
+          "deltaMeanPct": 0.27,
+          "deltaMeanPctRange": [
+            -0.6,
+            1.14
+          ],
+          "deltaMeanInBaseSigma": 0.0123,
+          "stdRatio": 1.04,
+          "shownIn": "0/2",
+          "timeToShowS": null
+        },
+        "PT101": {
+          "baseMean": 0.1036,
+          "deltaMean": -0.01444,
+          "deltaMeanPct": -13.9,
+          "deltaMeanPctRange": [
+            -17.7,
+            -10.1
+          ],
+          "deltaMeanInBaseSigma": -0.0544,
+          "stdRatio": 0.97,
+          "shownIn": "0/2",
+          "timeToShowS": null
+        },
+        "P101_TMOT": {
+          "baseMean": 85.71,
+          "deltaMean": -0.3843,
+          "deltaMeanPct": -0.448,
+          "deltaMeanPctRange": [
+            -0.557,
+            -0.339
+          ],
+          "deltaMeanInBaseSigma": -1.23,
+          "stdRatio": 0.94,
+          "shownIn": "1/2",
+          "timeToShowS": 477
+        },
+        "TT101": {
+          "baseMean": 30.05,
+          "deltaMean": 0.7505,
+          "deltaMeanPct": 2.66,
+          "deltaMeanPctRange": [
+            -2.63,
+            7.94
+          ],
+          "deltaMeanInBaseSigma": 6.38,
+          "stdRatio": 3,
+          "shownIn": "2/2",
+          "timeToShowS": 98
+        },
+        "P101_VOLT": {
+          "baseMean": 227.4,
+          "deltaMean": -0.3157,
+          "deltaMeanPct": -0.139,
+          "deltaMeanPctRange": [
+            -0.162,
+            -0.116
+          ],
+          "deltaMeanInBaseSigma": -0.0292,
+          "stdRatio": 1,
+          "shownIn": "0/2",
+          "timeToShowS": null
+        },
+        "FT101": {
+          "baseMean": 127.3,
+          "deltaMean": 1.889,
+          "deltaMeanPct": 1.49,
+          "deltaMeanPctRange": [
+            0.419,
+            2.56
+          ],
+          "deltaMeanInBaseSigma": 3.77,
+          "stdRatio": 2.63,
+          "shownIn": "2/2",
+          "timeToShowS": 132
+        }
+      }
+    },
+    "hotWater": {
+      "skab": "other/14: water supply of increased temperature",
+      "contractTag": "process change, no SIM_ tag",
+      "summary": "TT101 steps +4.1 degC within 18 s; FT101 rises 2.6 % within 13 s. Pump values unchanged.",
+      "channels": {
+        "P101_VIB": {
+          "baseMean": 0.2486,
+          "deltaMean": -0.002209,
+          "deltaMeanPct": -0.889,
+          "deltaMeanPctRange": [
+            -0.889,
+            -0.889
+          ],
+          "deltaMeanInBaseSigma": -0.874,
+          "stdRatio": 1.54,
+          "shownIn": "1/1",
+          "timeToShowS": 52
+        },
+        "P101_CUR": {
+          "baseMean": 2.423,
+          "deltaMean": -0.02439,
+          "deltaMeanPct": -1.01,
+          "deltaMeanPctRange": [
+            -1.01,
+            -1.01
+          ],
+          "deltaMeanInBaseSigma": -0.0486,
+          "stdRatio": 0.971,
+          "shownIn": "0/1",
+          "timeToShowS": null
+        },
+        "PT101": {
+          "baseMean": 0.1133,
+          "deltaMean": 0.007658,
+          "deltaMeanPct": 6.76,
+          "deltaMeanPctRange": [
+            6.76,
+            6.76
+          ],
+          "deltaMeanInBaseSigma": 0.0302,
+          "stdRatio": 1.03,
+          "shownIn": "0/1",
+          "timeToShowS": null
+        },
+        "P101_TMOT": {
+          "baseMean": 86.14,
+          "deltaMean": 0.1938,
+          "deltaMeanPct": 0.225,
+          "deltaMeanPctRange": [
+            0.225,
+            0.225
+          ],
+          "deltaMeanInBaseSigma": 0.682,
+          "stdRatio": 1.04,
+          "shownIn": "0/1",
+          "timeToShowS": null
+        },
+        "TT101": {
+          "baseMean": 28.75,
+          "deltaMean": 4.098,
+          "deltaMeanPct": 14.3,
+          "deltaMeanPctRange": [
+            14.3,
+            14.3
+          ],
+          "deltaMeanInBaseSigma": 174,
+          "stdRatio": 51.6,
+          "shownIn": "1/1",
+          "timeToShowS": 18
+        },
+        "P101_VOLT": {
+          "baseMean": 227.2,
+          "deltaMean": 0.556,
+          "deltaMeanPct": 0.245,
+          "deltaMeanPctRange": [
+            0.245,
+            0.245
+          ],
+          "deltaMeanInBaseSigma": 0.0515,
+          "stdRatio": 0.936,
+          "shownIn": "0/1",
+          "timeToShowS": null
+        },
+        "FT101": {
+          "baseMean": 126.3,
+          "deltaMean": 3.322,
+          "deltaMeanPct": 2.63,
+          "deltaMeanPctRange": [
+            2.63,
+            2.63
+          ],
+          "deltaMeanInBaseSigma": 5.09,
+          "stdRatio": 1.07,
+          "shownIn": "1/1",
+          "timeToShowS": 13
+        }
+      }
+    },
+    "bearingWear": {
+      "skab": "not in SKAB v0.9",
+      "contractTag": "SIM_P101_BEARING",
+      "summary": "SKAB has no bearing fault, so the bearing signature is not calibrated. Only the normal level and the vibration limits constrain it."
+    }
+  }
+}
