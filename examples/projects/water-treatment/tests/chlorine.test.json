@@ -1,0 +1,17 @@
+{
+  "name": "Chlorine: the PI loop holds AIT301 at 1.0 ± 0.2 mg/L while the dosing pump wears",
+  "duration": 3600,
+  "faults": [
+    { "at": 600, "kind": "equipmentFault", "tag": "SIM_P302_WEAR", "from": 0, "to": 0.4, "rampSeconds": 600 }
+  ],
+  "checks": [
+    { "always": true, "from": 1, "tag": "AIT301", "near": 1.0, "tolerance": 0.2 },
+    { "always": true, "from": 1, "tag": "P302_RUN", "equals": true },
+    { "always": true, "from": 60, "until": 600, "tag": "P302_SPEED_SP", "max": 45 },
+    { "eventually": true, "from": 1500, "tag": "P302_SPEED_SP", "min": 45 },
+    { "always": true, "from": 1, "tag": "AIT302", "min": 6.5, "max": 8.5 },
+    { "always": true, "tag": "ALM_AIT301_LO", "equals": false },
+    { "always": true, "tag": "ALM_AIT301_HI", "equals": false },
+    { "always": true, "from": 1, "tag": "LT302", "min": 60 }
+  ]
+}

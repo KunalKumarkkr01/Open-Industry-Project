@@ -1,0 +1,24 @@
+{
+  "name": "Startup: P-101 runs, T-101 cycles on its valve and T-301 settles at 60 %",
+  "duration": 1800,
+  "checks": [
+    { "eventually": true, "until": 10, "tag": "P101_RUN", "equals": true },
+    { "eventually": true, "until": 10, "tag": "P101_RUNNING", "equals": true },
+    { "always": true, "from": 10, "tag": "P101_RUNNING", "equals": true },
+    { "always": true, "from": 30, "tag": "FT101", "min": 110, "max": 140 },
+    { "always": true, "from": 300, "tag": "LT301", "near": 60, "tolerance": 5 },
+    { "always": true, "from": 1, "tag": "LT101", "min": 35, "max": 90 },
+    { "eventually": true, "tag": "XV101_OPEN", "equals": true },
+    { "eventually": true, "tag": "ZSO101", "equals": true },
+    { "always": true, "from": 30, "tag": "P101_SPEED_SP", "min": 80, "max": 100 },
+    { "always": true, "tag": "ALM_P101_TRIP", "equals": false },
+    { "always": true, "tag": "ALM_P101_VIB_HI", "equals": false },
+    { "always": true, "tag": "ALM_LT101_FAULT", "equals": false },
+    { "always": true, "tag": "ALM_LT101_LL", "equals": false },
+    { "always": true, "tag": "ALM_LT301_HH", "equals": false },
+    { "always": true, "tag": "BACKWASH_ACTIVE", "equals": false },
+    { "always": true, "from": 1, "tag": "LT101_Q", "equals": true },
+    { "always": true, "from": 30, "tag": "P101_TMOT", "min": 85, "max": 95 },
+    { "always": true, "from": 30, "tag": "P101_VIB", "min": 0.18, "max": 0.261 }
+  ]
+}

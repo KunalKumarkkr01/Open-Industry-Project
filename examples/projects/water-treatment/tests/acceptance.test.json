@@ -1,0 +1,33 @@
+{
+  "name": "Acceptance (WTP-B phase 1): normal run, LT101 wire break with fault latch and reset, then P-101 bearing wear raising the vibration alarm",
+  "duration": 2400,
+  "inputs": [
+    { "at": 662, "tag": "RESET", "value": true },
+    { "at": 663, "tag": "RESET", "value": false }
+  ],
+  "faults": [
+    { "at": 600, "until": 660, "kind": "sensorDisconnect", "tag": "LT101", "lo": 0, "hi": 100 },
+    { "at": 900, "kind": "equipmentFault", "tag": "SIM_P101_BEARING", "from": 0, "to": 0.8, "rampSeconds": 1200 }
+  ],
+  "checks": [
+    { "always": true, "from": 10, "until": 599, "tag": "P101_RUNNING", "equals": true },
+    { "always": true, "from": 300, "until": 599, "tag": "LT301", "near": 60, "tolerance": 5 },
+    { "always": true, "from": 30, "until": 599, "tag": "FT101", "min": 110, "max": 140 },
+    { "always": true, "until": 599, "tag": "ALM_LT101_FAULT", "equals": false },
+    { "always": true, "until": 899, "tag": "ALM_P101_VIB_HI", "equals": false },
+
+    { "eventually": true, "from": 600, "until": 602, "tag": "ALM_LT101_FAULT", "equals": true },
+    { "eventually": true, "from": 600, "until": 602, "tag": "P101_RUN", "equals": false },
+    { "always": true, "from": 602, "until": 661, "tag": "P101_RUN", "equals": false },
+    { "always": true, "from": 600.1, "until": 659, "tag": "LT101_Q", "equals": false },
+    { "always": true, "from": 600.1, "until": 659, "tag": "LT101", "max": -20 },
+
+    { "always": true, "from": 660.1, "until": 661.9, "tag": "ALM_LT101_FAULT", "equals": true },
+    { "always": true, "from": 664, "tag": "ALM_LT101_FAULT", "equals": false },
+    { "eventually": true, "from": 662, "until": 675, "tag": "P101_RUNNING", "equals": true },
+    { "always": true, "from": 675, "until": 899, "tag": "P101_RUNNING", "equals": true },
+
+    { "eventually": true, "from": 900, "tag": "ALM_P101_VIB_HI", "equals": true },
+    { "always": true, "tag": "ALM_LT101_LL", "equals": false }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": 4,
+  "parts": [
+    {
+      "id": "plant",
+      "type": "part",
+      "packageId": "wtp.plant",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "seed": 3
+      }
+    }
+  ]
+}
