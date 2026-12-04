@@ -118,11 +118,13 @@ Discrete feedbacks and switches (part → PLC):
 | P101_RUNNING | P-101 run feedback |
 | ZSO101 | XV-101 open limit switch |
 | ZSC201 | XV-201 closed limit switch |
+| ZSC202 | XV-202 (filter-to-waste) closed limit switch |
 | LSHH101 | T-101 high-high level switch, independent of LT101 (trips at 95 %) |
 | LSHH301 | T-301 high-high level switch, independent of LT301 (trips at 95 %) |
 
-Commands (PLC → part): XV101_OPEN, P101_RUN, P101_SPEED_SP (REAL %), XV201_OPEN, P202_RUN, P302_RUN,
-P302_SPEED_SP (REAL %).
+Commands (PLC → part): XV101_OPEN, P101_RUN, P101_SPEED_SP (REAL %), XV201_OPEN, XV202_OPEN (filter-to-waste
+valve to drain, open only during ripening with XV-201 shut), P202_RUN, P302_RUN, P302_SPEED_SP (REAL %).
+Filtered water that goes through XV-202 leaves the plant, and the part reports it as TRUTH_F201_TO_WASTE (l/min).
 
 Equipment degradation and process inputs (`SIM_` tags, written only by the test runner toward the parts.
 They are never PLC variables, and a missing value reads as 0):
@@ -143,7 +145,7 @@ TRUTH_AIR_ENTRAINMENT (0–1).
 
 Alarms and status (PLC internal, also exposed for the dataset): ALM_LT101_FAULT, ALM_LT301_FAULT, ALM_LT101_LL,
 ALM_LT101_HH, ALM_LT301_LL, ALM_LT301_HH, ALM_P101_TRIP, ALM_P101_VIB_HI, ALM_P101_NOFLOW, ALM_DPT201_HI,
-ALM_DPT201_FAULT, ALM_AIT201_HI, ALM_AIT301_LO, ALM_AIT301_HI, ALM_AIT301_FAULT, ALM_XV201_FAIL, BACKWASH_ACTIVE
+ALM_DPT201_FAULT, ALM_AIT201_HI, ALM_AIT301_LO, ALM_AIT301_HI, ALM_AIT301_FAULT, ALM_XV201_FAIL, ALM_XV202_FAIL, BACKWASH_ACTIVE
 (all BOOL). RESET is a BOOL input that clears the latches.
 
 ## Instrument fault semantics (test runner, PLC side, after the part computed the true value)
