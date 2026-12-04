@@ -53,12 +53,12 @@ Transmitters (part → PLC; faults can hit these):
 | Tag | Type | Unit | Range (span for the 4–20 mA mapping) | Meaning |
 |---|---|---|---|---|
 | LT101 | REAL | % | 0–100 | T-101 level |
-| FT101 | REAL | l/min | 0–200 *initial* | P-101 discharge flow |
-| PT101 | REAL | bar | 0–6 *initial* | P-101 discharge pressure |
-| TT101 | REAL | °C | 0–50 | Water temperature |
-| P101_VIB | REAL | g RMS | 0–1 *initial* | P-101 accelerometer RMS (SKAB "Accelerometer1RMS") |
-| P101_CUR | REAL | A | 0–10 *initial* | P-101 motor current |
-| P101_VOLT | REAL | V | 0–400 *initial* | P-101 motor voltage |
+| FT101 | REAL | l/min | 0–200 | P-101 discharge flow (SKAB normal: 125.2 ± 1.6 at full speed) |
+| PT101 | REAL | bar | −1.5 to 2 | P-101 discharge pressure, gauge as SKAB reports it (normal mean 0.11, std 0.25, can read below 0) |
+| TT101 | REAL | °C | 0–50 | Water temperature (SKAB normal 28.5 ± 0.7) |
+| P101_VIB | REAL | g RMS | 0–1 | P-101 accelerometer RMS (SKAB "Accelerometer1RMS"; normal 0.213 ± 0.005) |
+| P101_CUR | REAL | A | 0–5 | P-101 motor current (SKAB normal 2.40 ± 0.49) |
+| P101_VOLT | REAL | V | 0–300 | P-101 motor voltage (SKAB normal 228.6 ± 11) |
 | P101_TMOT | REAL | °C | 0–120 | P-101 motor body temperature |
 | DPT201 | REAL | bar | 0–1.5 | F-201 differential pressure |
 | AIT201 | REAL | NTU | 0–20 | Filtered water turbidity |
@@ -125,9 +125,17 @@ rate. The columns are:
 - **Sensor-fault handling:** LT101 under or over range (< −2 % or > 102 %), or LT101_Q false, sets ALM_LT101_FAULT
   and trips P-101 (fail-safe for dry running). It latches until reset after LT101 is healthy again.
 - **P-101 speed:** a PI loop holds LT301 near 60 %, within 40–100 % speed.
-- **Protection:** P101_VIB above the alarm limit sets ALM_P101_VIB_HI (alarm only). Above the trip limit it
-  trips P-101. Both limits are *initial* and come from SKAB normal statistics (mean + 3σ for the alarm,
-  mean + 6σ for the trip).
+- **Protection:** P101_VIB above 0.261 g sets ALM_P101_VIB_HI (alarm only). Above 0.301 g it trips P-101.
+  These limits are pooled over SKAB's normal baselines from all its runs, not just one file, so normal
+  run-to-run variation doesn't raise false alarms.
+- **Normal variation:** each simulated run draws its own P-101 baseline vibration, seeded and deterministic,
+  in SKAB's run-to-run range of 0.212–0.248 g. A single run's noise matches SKAB's within-run std.
+- **Calibrated fault shapes** (from `docs/wtp/skab-calibration.json`):
+  - rotor imbalance: a plateau of about 3× the baseline vibration, with no other channel moving
+  - cavitation: flow collapses to about 20 % within about 40 s, with vibration bursts at the transitions
+  - valve restriction: flow −5 % over about 60 s, with flow std ×2
+  SKAB has no bearing fault, so SIM_P101_BEARING follows a textbook shape: slow vibration rise, then a
+  current rise of a few %, then motor temperature.
 - **Backwash:** when DPT201 is above 0.6 bar, or 4 h of filter run time has passed, stop P-101, close XV-201,
   run P-202 for 120 s, then return to service.
 - **Chlorine:** a PI loop on AIT301 with a 1.0 mg/L setpoint drives P302_SPEED_SP. AIT301 below 0.2 mg/L
