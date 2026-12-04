@@ -38,8 +38,22 @@ export interface TestInput {
  *    (pinned, as the Use key pins one), and everything behind it backs up against it under real physics.
  *    `until` clears the jam: the body is released and rides on. A physical fault, not a signal one: no tag is
  *    touched, so the program can only learn of it the way a real one does, from its sensors.
+ *
+ * Instrument faults on a REAL transmitter name the tag (`tag`), not a device, and corrupt what the PLC reads after the
+ * part has computed the true value:
+ *  - `sensorStuck` with `tag`: the value holds at what it read when the fault began, or at `value`.
+ *  - `sensorDrift`: adds `rate * (t - at)`, in engineering units per second.
+ *  - `sensorNoise`: adds Gaussian noise of standard deviation `sigma`, drawn from a seeded generator, so a run is
+ *    repeatable.
+ *  - `sensorDisconnect`: a broken wire. The value goes under range to `lo - 0.25 * (hi - lo)` (0 mA on a 4-20 mA
+ *    loop), and the quality tag `<tag>_Q` reads false when the run has one.
+ *  - `equipmentFault`: degrades a machine. It writes a `SIM_` tag toward the parts, ramping from `from` to `to` over
+ *    `rampSeconds`, and a part reads it with `ctx.readNumber`. The tag is absent before and after the fault.
  */
-export type FaultKind = 'sensorStuck' | 'actuatorDead' | 'commsLoss' | 'jam'
+export type FaultKind = 'sensorStuck' | 'actuatorDead' | 'commsLoss' | 'jam' | 'sensorDrift' | 'sensorNoise' | 'sensorDisconnect' | 'equipmentFault'
+
+/** The fault kinds that corrupt one REAL tag's value toward the PLC. */
+export type SignalFaultKind = 'sensorStuck' | 'sensorDrift' | 'sensorNoise' | 'sensorDisconnect'
 
 /**
  * What a signal reads while its connection is down: `off` (false / 0), or `hold` (the last value it had
@@ -62,6 +76,11 @@ interface FaultWindow {
 export type TestFault =
   | (FaultWindow & { kind: 'actuatorDead'; part: string })
   | (FaultWindow & { kind: 'sensorStuck'; part: string; value: boolean })
+  | (FaultWindow & { kind: 'sensorStuck'; tag: string; value?: number })
+  | (FaultWindow & { kind: 'sensorDrift'; tag: string; rate: number })
+  | (FaultWindow & { kind: 'sensorNoise'; tag: string; sigma: number; seed?: number })
+  | (FaultWindow & { kind: 'sensorDisconnect'; tag: string; lo: number; hi: number })
+  | (FaultWindow & { kind: 'equipmentFault'; tag: string; from: number; to: number; rampSeconds: number })
   | (FaultWindow & {
       kind: 'commsLoss'
       /** the one device whose connection drops; omitted = every device (the network itself) */
@@ -80,10 +99,21 @@ export type TestFault =
       zone: Zone
     })
 
-/** A fault's name in messages and traces: `actuatorDead(m1)`, `commsLoss(all)`, `jam([4, 0, -0.5]..[5, 1, 0.5])`. */
+/** A fault's name in messages and traces: `actuatorDead(m1)`, `commsLoss(all)`, `sensorDrift(LT101)`,
+ *  `jam([4, 0, -0.5]..[5, 1, 0.5])`. */
 export function describeFault(f: TestFault): string {
   if (f.kind === 'jam') return `jam(${fmtVec(f.zone.min)}..${fmtVec(f.zone.max)})`
-  return `${f.kind}(${f.part ?? 'all'})`
+  return `${f.kind}(${faultTarget(f)})`
+}
+
+/**
+ * What a fault acts on, as one word: the tag it names, else the part, else `all` (a network loss), and for a jam its
+ * zone as `x y z..x y z`. Used in a dataset's label column name, `fault:sensorDrift:LT101`.
+ */
+export function faultTarget(f: TestFault): string {
+  if (f.kind === 'jam') return `${f.zone.min.join(' ')}..${f.zone.max.join(' ')}`
+  if ('tag' in f) return f.tag
+  return f.part ?? 'all'
 }
 
 /** A fault resolved against a scene: the global tag keys it forces and what to, on which side of the PLC. One fault
@@ -99,6 +129,12 @@ export interface ResolvedFault {
   hold?: boolean
   /** the values forced while the fault is not in effect (a status bit reading false before and after) */
   idle?: Readonly<Record<string, TestValue>>
+  /** A value fault: the one tag key whose value the injector works out each step from the live value and the time
+   *  (a signal fault toward the PLC, or an equipment fault's `SIM_` tag toward the parts). `forced` is then empty. */
+  tag?: string
+  /** a disconnect's quality tag, forced false while the fault is in effect. `always`: the program declares it, so it
+   *  is forced whether or not a part writes it; otherwise only when the live table holds it */
+  quality?: { key: string; always: boolean }
 }
 
 /** Is a fault in effect at `time`? From `at` (inclusive) to `until` (exclusive), the window `inputs` use. */
@@ -107,20 +143,30 @@ export function faultActive(f: TestFault, time: number): boolean {
 }
 
 /**
- * The faults of one run, stepped forward in time. Stateful only for `hold`: a held key keeps what it read the
- * moment its fault began, which only the live table at that moment can say. One instance per run; ask each side
- * once per step, in time order.
+ * The faults of one run, stepped forward in time. Stateful for `hold` (a held key keeps what it read the moment its
+ * fault began, which only the live table at that moment can say), for a REAL `sensorStuck` (its value at onset), and
+ * for `sensorNoise` (its generator). One instance per run; ask each side once per step, in time order, so the noise
+ * drawn is the same on every run.
  */
 export class FaultInjector {
   private readonly held: (Record<string, TestValue> | null)[]
+  /** a REAL stuck fault's value at onset, by fault; null while it is not in effect */
+  private readonly onset: (number | null)[]
+  /** a noise fault's generator, by fault */
+  private readonly rng: ((() => number) | null)[]
+  /** whether a value fault found its tag in the live table while it was in effect */
+  private readonly seen: boolean[]
 
   constructor(private readonly faults: readonly ResolvedFault[]) {
     this.held = faults.map(() => null)
+    this.onset = faults.map(() => null)
+    this.rng = faults.map((r) => (r.fault.kind === 'sensorNoise' ? gaussian(noiseSeed(r.fault.seed, r.fault.tag)) : null))
+    this.seen = faults.map(() => false)
   }
 
   /** The tag values the faults force on one `side` at `time`. `live` is what that side would read without them (for
-   *  `hold`). Idle values first, so a fault in effect outranks them. When two faults force one
-   *  key, the later fault's value is used. */
+   *  `hold` and the value faults). Idle values first, so a fault in effect outranks them. When two faults force one
+   *  key, the later fault's value is used, applied to the value the earlier one left. */
   overrides(side: ResolvedFault['side'], time: number, live: Readonly<Record<string, TestValue>>): Record<string, TestValue> {
     const out: Record<string, TestValue> = {}
     this.faults.forEach((r) => {
@@ -130,6 +176,11 @@ export class FaultInjector {
       if (r.side !== side) return
       if (!faultActive(r.fault, time)) {
         this.held[i] = null
+        this.onset[i] = null
+        return
+      }
+      if (r.tag !== undefined) {
+        this.applyValue(r, i, time, live, out)
         return
       }
       if (!r.hold) {
@@ -146,9 +197,89 @@ export class FaultInjector {
     })
     return out
   }
+
+  /**
+   * The value faults that were in effect and never found their tag in the live table: they corrupted nothing, so a
+   * run that has them proves nothing about them. The runner refuses the run with them, as it refuses a jam that
+   * caught nothing. Equipment faults are not listed: whether a part reads their tag cannot be seen from here.
+   */
+  untouched(): ResolvedFault[] {
+    return this.faults.filter((r, i) => r.tag !== undefined && r.fault.kind !== 'equipmentFault' && !this.seen[i])
+  }
+
+  /** One value fault in effect at `time`: write its value (and a disconnect's quality bit) into `out`. */
+  private applyValue(r: ResolvedFault, i: number, time: number, live: Readonly<Record<string, TestValue>>, out: Record<string, TestValue>): void {
+    const f = r.fault
+    const key = r.tag!
+    if (f.kind === 'equipmentFault') {
+      out[key] = rampValue(f.from, f.to, f.rampSeconds, time - f.at)
+      return
+    }
+    // an earlier fault on the same tag has already changed it: this one acts on what that one left
+    const v = Object.hasOwn(out, key) ? out[key] : live[key]
+    if (v === undefined) return
+    if (typeof v !== 'number') throw new Error(`${describeFault(f)}: "${key}" reads ${String(v)}, not a number; a ${f.kind} fault acts on a REAL tag (a BOOL sensor is stuck with "part" and a true or false "value")`)
+    this.seen[i] = true
+    if (f.kind === 'sensorStuck') {
+      if (this.onset[i] === null) this.onset[i] = typeof f.value === 'number' ? f.value : v
+      out[key] = this.onset[i]!
+    } else if (f.kind === 'sensorDrift') out[key] = v + f.rate * (time - f.at)
+    else if (f.kind === 'sensorNoise') out[key] = v + f.sigma * this.rng[i]!()
+    else if (f.kind === 'sensorDisconnect') {
+      out[key] = disconnectValue(f.lo, f.hi)
+      const q = r.quality
+      if (q && (q.always || Object.hasOwn(live, q.key))) out[q.key] = false
+    }
+  }
 }
 
-/** An axis-aligned world-space box in metres. Bounds are inclusive on every axis. */
+/** The value a broken 4-20 mA loop reads: 0 mA, a quarter span below `lo`. disconnectValue(0, 100) is -25. */
+export function disconnectValue(lo: number, hi: number): number {
+  return lo - 0.25 * (hi - lo)
+}
+
+/** A linear ramp from `from` to `to` over `seconds`, `elapsed` seconds in; it holds `to` after. A ramp of 0 s is a
+ *  step. rampValue(0, 0.8, 1200, 600) is 0.4. */
+export function rampValue(from: number, to: number, seconds: number, elapsed: number): number {
+  if (!(seconds > 0)) return to
+  return from + (to - from) * Math.min(1, Math.max(0, elapsed / seconds))
+}
+
+/** A noise fault's seed: its own `seed` (0 when unset) mixed with its tag's name, so two noise faults on different
+ *  tags with the same seed draw different noise. */
+function noiseSeed(seed: number | undefined, tag: string): number {
+  let h = 0x811c9dc5 ^ (seed ?? 0)
+  for (let k = 0; k < tag.length; k++) h = Math.imul(h ^ tag.charCodeAt(k), 0x01000193)
+  return h >>> 0
+}
+
+/**
+ * A generator of standard normal draws (mean 0, sigma 1) from a 32-bit seed: mulberry32 for the uniforms and the
+ * Box-Muller transform. Deterministic: the same seed gives the same sequence on every machine. A sensorNoise fault
+ * draws one value per step from it.
+ */
+export function gaussian(seed: number): () => number {
+  let a = seed >>> 0
+  const uniform = (): number => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  let spare: number | null = null
+  return () => {
+    const s = spare
+    spare = null
+    if (s !== null) return s
+    // 1 - u keeps the logarithm's argument in (0, 1]
+    const r = Math.sqrt(-2 * Math.log(1 - uniform()))
+    const th = 2 * Math.PI * uniform()
+    spare = r * Math.sin(th)
+    return r * Math.cos(th)
+  }
+}
+
 export interface Zone {
   min: [number, number, number]
   max: [number, number, number]
@@ -319,11 +450,15 @@ const PREDICATE_KEYS = ['equals', 'min', 'max', 'near', 'notEquals'] as const
 type PredicateKey = (typeof PREDICATE_KEYS)[number]
 const SOURCE_KEYS = ['tag', 'probe'] as const
 const PROBE_KINDS = ['count', 'pose', 'joint', 'lamp', 'passed', 'square'] as const
-const FAULT_KINDS: readonly FaultKind[] = ['sensorStuck', 'actuatorDead', 'commsLoss', 'jam']
+const FAULT_KINDS: readonly FaultKind[] = ['sensorStuck', 'actuatorDead', 'commsLoss', 'jam', 'sensorDrift', 'sensorNoise', 'sensorDisconnect', 'equipmentFault']
+/** the kinds that name a tag, not a part (a REAL sensorStuck names one too) */
+const TAG_FAULT_KINDS: readonly FaultKind[] = ['sensorDrift', 'sensorNoise', 'sensorDisconnect', 'equipmentFault']
+/** each value fault's own number fields, and which kinds may have them */
+const FAULT_NUMBER_KEYS = { rate: ['sensorDrift'], sigma: ['sensorNoise'], seed: ['sensorNoise'], lo: ['sensorDisconnect'], hi: ['sensorDisconnect'], from: ['equipmentFault'], to: ['equipmentFault'], rampSeconds: ['equipmentFault'] } as const
 const POSE_AXES: readonly PoseAxis[] = ['x', 'y', 'z', 'yaw']
 const SPEC_KEYS = ['name', 'duration', 'scanMs', 'scene', 'inputs', 'faults', 'checks'] as const
 const INPUT_KEYS = ['at', 'tag', 'value'] as const
-const FAULT_KEYS = ['at', 'until', 'kind', 'part', 'zone', 'value', 'inputs', 'outputs', 'statusTag'] as const
+const FAULT_KEYS = ['at', 'until', 'kind', 'part', 'tag', 'zone', 'value', 'inputs', 'outputs', 'statusTag', ...Object.keys(FAULT_NUMBER_KEYS)] as const
 const CHECK_KEYS = [...SOURCE_KEYS, ...TEMPORAL_KEYS, 'from', 'until', 'within', ...PREDICATE_KEYS, 'tolerance'] as const
 
 /**
@@ -698,18 +833,38 @@ export function validateTestSpec(data: unknown): { ok: true; spec: TestSpec } | 
         }
         const comms = r.kind === 'commsLoss'
         const jam = r.kind === 'jam'
+        // a REAL transmitter's faults name its tag; a BOOL sensorStuck names its device
+        const byTag = TAG_FAULT_KINDS.includes(r.kind as FaultKind) || (r.kind === 'sensorStuck' && r.tag !== undefined)
         // a device fault names its device; a comms loss may (one device's connection) or not (the network); a jam
-        // is a place, not a device
+        // is a place, not a device; a value fault names a tag
         if (jam) {
           if (r.part !== undefined) errors.push(`${at}.part is not for a jam: it catches whatever enters its zone`)
+        } else if (byTag) {
+          if (r.part !== undefined) errors.push(r.kind === 'sensorStuck' ? `${at}: a sensorStuck takes "part" (a BOOL sensor) or "tag" (a REAL transmitter), not both` : `${at}.part is not for ${String(r.kind)}: it names a tag ("tag")`)
+          if (typeof r.tag !== 'string' || r.tag === '') errors.push(`${at}.tag must be a tag name`)
+          else if (r.kind === 'equipmentFault' && !r.tag.startsWith('SIM_')) errors.push(`${at}.tag must be a SIM_ tag (equipment degradation a part reads), not "${r.tag}"`)
         } else if (r.part !== undefined || !comms) {
           if (typeof r.part !== 'string' || r.part === '') errors.push(`${at}.part must be a part id`)
         }
+        if (!byTag && r.tag !== undefined) errors.push(`${at}.tag is only for a REAL sensorStuck, sensorDrift, sensorNoise, sensorDisconnect and equipmentFault`)
         const zone = jam ? validateZone(r.zone, `${at}.zone`, errors) : undefined
         if (!jam && r.zone !== undefined) errors.push(`${at}.zone is only for jam`)
-        // a stuck sensor reads a value, and which way it sticks is what the test is about; nothing else has a value
-        if (r.kind === 'sensorStuck' && typeof r.value !== 'boolean') errors.push(`${at}.value must be true or false: what the stuck sensor reads`)
+        // a stuck sensor reads a value, and which way it sticks is what the test is about; nothing else has a value.
+        // A REAL stuck transmitter may say what it reads, or hold what it read at onset
+        if (r.kind === 'sensorStuck' && !byTag && typeof r.value !== 'boolean') errors.push(`${at}.value must be true or false: what the stuck sensor reads`)
+        if (r.kind === 'sensorStuck' && byTag && r.value !== undefined && (typeof r.value !== 'number' || !Number.isFinite(r.value))) errors.push(`${at}.value must be a number: what the stuck transmitter reads (leave it out to hold the value at onset)`)
         if (r.kind !== 'sensorStuck' && r.value !== undefined) errors.push(`${at}.value is only for sensorStuck`)
+        for (const [k, kinds] of Object.entries(FAULT_NUMBER_KEYS)) {
+          const own = (kinds as readonly string[]).includes(r.kind as string)
+          if (r[k] === undefined) {
+            if (own && k !== 'seed') errors.push(`${at}.${k} is required for ${String(r.kind)}`)
+          } else if (!own) errors.push(`${at}.${k} is only for ${kinds.join('/')}`)
+          else if (typeof r[k] !== 'number' || !Number.isFinite(r[k])) errors.push(`${at}.${k} must be a finite number`)
+        }
+        if (r.kind === 'sensorNoise' && typeof r.sigma === 'number' && !(r.sigma > 0)) errors.push(`${at}.sigma must be above 0: the noise's standard deviation`)
+        if (r.kind === 'sensorNoise' && typeof r.seed === 'number' && !Number.isInteger(r.seed)) errors.push(`${at}.seed must be a whole number`)
+        if (r.kind === 'sensorDisconnect' && typeof r.lo === 'number' && typeof r.hi === 'number' && !(r.hi > r.lo)) errors.push(`${at}: hi (${r.hi}) must be above lo (${r.lo}): the transmitter's range`)
+        if (r.kind === 'equipmentFault' && typeof r.rampSeconds === 'number' && !(r.rampSeconds >= 0)) errors.push(`${at}.rampSeconds must be a time ≥ 0`)
         for (const k of ['inputs', 'outputs'] as const) {
           if (r[k] === undefined) continue
           if (!comms) errors.push(`${at}.${k} is only for commsLoss`)
@@ -721,7 +876,14 @@ export function validateTestSpec(data: unknown): { ok: true; spec: TestSpec } | 
         }
         if (errors.length > before) return
         const window = { at: r.at as number, ...(r.until !== undefined ? { until: r.until as number } : {}) }
-        if (r.kind === 'sensorStuck') faults.push({ ...window, kind: 'sensorStuck', part: r.part as string, value: r.value as boolean })
+        const tag = r.tag as string
+        const num = (k: keyof typeof FAULT_NUMBER_KEYS): number => r[k] as number
+        if (r.kind === 'sensorStuck' && byTag) faults.push({ ...window, kind: 'sensorStuck', tag, ...(r.value !== undefined ? { value: r.value as number } : {}) })
+        else if (r.kind === 'sensorStuck') faults.push({ ...window, kind: 'sensorStuck', part: r.part as string, value: r.value as boolean })
+        else if (r.kind === 'sensorDrift') faults.push({ ...window, kind: 'sensorDrift', tag, rate: num('rate') })
+        else if (r.kind === 'sensorNoise') faults.push({ ...window, kind: 'sensorNoise', tag, sigma: num('sigma'), ...(r.seed !== undefined ? { seed: num('seed') } : {}) })
+        else if (r.kind === 'sensorDisconnect') faults.push({ ...window, kind: 'sensorDisconnect', tag, lo: num('lo'), hi: num('hi') })
+        else if (r.kind === 'equipmentFault') faults.push({ ...window, kind: 'equipmentFault', tag, from: num('from'), to: num('to'), rampSeconds: num('rampSeconds') })
         else if (r.kind === 'actuatorDead') faults.push({ ...window, kind: 'actuatorDead', part: r.part as string })
         else if (jam) faults.push({ ...window, kind: 'jam', zone: zone! })
         else
@@ -1222,4 +1384,116 @@ export function formatTrace(traces: readonly TagTrace[], maxChanges = 8): string
     const shown = cs.length <= maxChanges ? cs.map(at) : [...cs.slice(0, maxChanges / 2).map(at), `... ${cs.length - maxChanges} more ...`, ...cs.slice(-maxChanges / 2).map(at)]
     return `${t.tag.padEnd(width)}  ${[head, ...shown].join(' -> ')}`
   })
+}
+
+// ---------------------------------------------------------------------------
+// Datasets: a run sampled at a fixed rate, for a tool that learns from it
+// ---------------------------------------------------------------------------
+//
+// A trace keeps changes only. A dataset needs a row at every sample time, a column per tag, the value each faulted
+// tag really had, and which faults were in effect, so a model can be trained and scored on it.
+
+/** One step's fault state, as the runner hands it to {@link DatasetSampler.sample}. */
+export interface DatasetStep {
+  /** what the PLC read: the same table the checks see */
+  tags: Readonly<Record<string, SampleValue>>
+  /** the true values of the tags faults touch, before any fault (the part's own reading) */
+  truth: Readonly<Record<string, SampleValue>>
+  /** whether each of the spec's faults is in effect, in the spec's order */
+  active: readonly boolean[]
+}
+
+type DatasetRow = DatasetStep & { t: number }
+
+/**
+ * Samples a run at a fixed rate and writes it as CSV. `hz`: samples per simulated second. `tags`: the tag columns, in
+ * this order, or `'all'` for every tag the run published (sorted by name). `faults`: the spec's faults, one label
+ * column each. The runner calls {@link sample} after every step; a row is kept at each time `k / hz`, from the first
+ * step at or after it (several rows from one step when the step is longer than the sample period).
+ * Used by `test-project --sample-hz <n> --csv <dir>`.
+ */
+export class DatasetSampler {
+  /** The tags it keeps, or null for every one: what the runner has to put in a sample. */
+  readonly tags: ReadonlySet<string> | null
+  private readonly order: readonly string[] | null
+  private readonly rows: DatasetRow[] = []
+  private next = 0
+
+  constructor(
+    private readonly hz: number,
+    tags: readonly string[] | 'all',
+    private readonly faults: readonly TestFault[],
+  ) {
+    if (!(hz > 0) || !Number.isFinite(hz)) throw new Error(`a sample rate must be a positive number of samples a second, not ${hz}`)
+    this.tags = tags === 'all' ? null : new Set(tags)
+    this.order = tags === 'all' ? null : [...new Set(tags)]
+  }
+
+  /** Feed one step, sampled at simulated time `time`. Keeps a row for every sample time it has reached. */
+  sample(time: number, step: DatasetStep): void {
+    while (this.next / this.hz <= time + EPS) {
+      const keep: Record<string, SampleValue> = {}
+      for (const k of Object.keys(step.tags)) {
+        if (k.charCodeAt(0) === 0) continue // probe bookkeeping, not a tag anyone can name
+        if (this.tags && !this.tags.has(k)) continue
+        keep[k] = step.tags[k]!
+      }
+      this.rows.push({ t: this.next / this.hz, tags: keep, truth: { ...step.truth }, active: [...step.active] })
+      this.next++
+    }
+  }
+
+  /** How many rows it holds. */
+  get length(): number { return this.rows.length }
+
+  /**
+   * The column names: `t`, the tags, `<TAG>__true` for each tag a fault touched that had a value, one
+   * `fault:<kind>:<target>` per fault (a second fault of the same kind on the same target gets `#2`), and `label`.
+   */
+  columns(): string[] {
+    const { tags, truth } = this.layout()
+    return ['t', ...tags, ...truth.map((t) => `${t}__true`), ...this.faultColumns(), 'label']
+  }
+
+  /** The dataset as CSV text, a header line then one line per row, each ending in a newline. */
+  csv(): string {
+    const { tags, truth } = this.layout()
+    const value = (v: SampleValue | undefined): string => (v === undefined ? '' : csvCell(typeof v === 'boolean' ? (v ? '1' : '0') : String(v)))
+    const lines = [this.columns().map(csvCell).join(',')]
+    for (const r of this.rows) {
+      const cells: string[] = [String(Number(r.t.toFixed(9)))]
+      for (const c of tags) cells.push(value(r.tags[c]))
+      for (const c of truth) cells.push(value(r.truth[c]))
+      for (const on of r.active) cells.push(on ? '1' : '0')
+      const kinds = [...new Set(this.faults.filter((_, i) => r.active[i]).map((f) => f.kind))]
+      cells.push(kinds.length === 0 ? 'normal' : kinds.join('+'))
+      lines.push(cells.join(','))
+    }
+    return lines.join('\n') + '\n'
+  }
+
+  /** The tag columns and the tags with a true column. The true columns follow the tag order where the tag is a
+   *  column, then the rest by name. */
+  private layout(): { tags: string[]; truth: string[] } {
+    const byName = (a: string, b: string): number => a.localeCompare(b)
+    const tags = this.order ? [...this.order] : [...new Set(this.rows.flatMap((r) => Object.keys(r.tags)))].sort(byName)
+    const truthKeys = new Set(this.rows.flatMap((r) => Object.keys(r.truth)))
+    const truth = [...tags.filter((t) => truthKeys.has(t)), ...[...truthKeys].filter((t) => !tags.includes(t)).sort(byName)]
+    return { tags, truth }
+  }
+
+  private faultColumns(): string[] {
+    const count = new Map<string, number>()
+    return this.faults.map((f) => {
+      const base = `fault:${f.kind}:${faultTarget(f)}`
+      const n = (count.get(base) ?? 0) + 1
+      count.set(base, n)
+      return n === 1 ? base : `${base}#${n}`
+    })
+  }
+}
+
+/** One CSV cell: quoted when it holds a comma, a quote or a line break. */
+function csvCell(s: string): string {
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }

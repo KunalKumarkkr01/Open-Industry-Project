@@ -20,7 +20,7 @@ import type { FlowFact } from '../../core/flow/flowFacts'
 import { cargoInZone, ProbeSampler } from '../../core/project/projectProbe'
 import type { FrameExtras } from '../../core/project/projectProbe'
 import { describeFault, faultActive, FaultInjector, probePartErrors, TestEvaluator } from '../../core/project/projectTest'
-import type { ResolvedFault, SampleValue, TestFault, TestResult, TestSpec, TestValue, TraceRecorder } from '../../core/project/projectTest'
+import type { DatasetSampler, ResolvedFault, SampleValue, TestFault, TestResult, TestSpec, TestValue, TraceRecorder } from '../../core/project/projectTest'
 import { packageParamSpecs } from '../../core/packageParams'
 import { getPackage } from '../../core/parts/partRegistry'
 import type { PartInstance } from '../../core/types'
@@ -86,12 +86,23 @@ const offValue = (type: string | null): TestValue => (type === 'BOOL' ? false : 
  * Anything that would make the fault touch nothing is an error, not a quiet no-op: a fault that silently does
  * nothing makes every check after it pass for the wrong reason. `programInputs` (the attached program's inputs)
  * lets a comms loss's status bit be checked the same way: a bit the program never reads is a typo.
+ * A fault that names a tag (a REAL transmitter's, or a `SIM_` tag) resolves to that tag as it is spelled, since the
+ * tag bus matches names exactly; whether the run ever had it is checked as it runs (FaultInjector.untouched).
  */
 export function resolveFaults(parts: readonly PartInstance[], faults: readonly TestFault[], programInputs?: readonly string[]): ResolvedFault[] {
   if (faults.length === 0) return []
   return faults.flatMap((fault, i): ResolvedFault[] => {
     // a jam is physical: it touches no tag, and the runner applies it to the world itself
     if (fault.kind === 'jam') return []
+    if ('tag' in fault) {
+      if (fault.kind === 'equipmentFault') return [{ fault, side: 'toPart', forced: {}, tag: fault.tag }]
+      if (fault.kind !== 'sensorDisconnect') return [{ fault, side: 'toPlc', forced: {}, tag: fault.tag }]
+      // the quality bit: the program's own spelling of <TAG>_Q when it declares one, forced whether a part writes it
+      // or not; else forced only when a part does
+      const want = `${fault.tag}_Q`.toUpperCase()
+      const declared = programInputs?.find((n) => n.toUpperCase() === want)
+      return [{ fault, side: 'toPlc', forced: {}, tag: fault.tag, quality: { key: declared ?? `${fault.tag}_Q`, always: declared !== undefined } }]
+    }
     const at = `faults[${i}] (${describeFault(fault)})`
     // the devices it acts on: the named one (which must exist and speak tags), or for a network loss every one that does
     let fields: NonNullable<ReturnType<typeof wiredFields>>
@@ -185,12 +196,14 @@ export interface RunTiming {
  *  `timing`: filled in with where the run's wall time went.
  *  `module`: a program compiled outside the app, run on the default controller in place of the project's. It may never
  *  return from a scan, so the caller is on a thread that can be ended. `onStep` is called as each step begins, by which
- *  whoever would end it can tell. */
+ *  whoever would end it can tell.
+ *  `dataset`: a sampler fed every step's sample, the true values of the tags the faults touch, and which faults are in
+ *  effect (`--sample-hz` / `--csv`). */
 export function runProjectTest(
   Jolt: JoltModule,
   project: ProjectJSON,
   spec: TestSpec,
-  opts?: { lockstep?: Lockstep; trace?: TraceRecorder; onFrame?: (frame: Readonly<BoxFrame>, extras: FrameExtras) => void; flowFacts?: boolean; wakeAllParts?: boolean; kept?: Map<string, LocalPlcLink>; timing?: RunTiming; module?: PlcModule; onStep?: () => void },
+  opts?: { lockstep?: Lockstep; trace?: TraceRecorder; dataset?: DatasetSampler; onFrame?: (frame: Readonly<BoxFrame>, extras: FrameExtras) => void; flowFacts?: boolean; wakeAllParts?: boolean; kept?: Map<string, LocalPlcLink>; timing?: RunTiming; module?: PlcModule; onStep?: () => void },
 ): ProjectTestOutcome {
   const tStart = performance.now()
   // what runs the project's own module says so (opts.module), since it has to be able to end a scan that never returns
@@ -261,14 +274,19 @@ export function runProjectTest(
   // on a large line, and the checks read a few of them. So once every checked tag has appeared (TestEvaluator.needsNames) a
   // sample holds the tags the checks and the trace read, each looked up where it is. `wanted` is null for a trace of
   // every tag, and `narrow` false for a program that can only hand over its whole table (the walker).
-  const traced = opts?.trace ? opts.trace.tags : undefined
-  const wanted = traced === null ? null : [...new Set([...evaluator.reads, ...(traced ?? [])])].filter((k) => k.charCodeAt(0) !== 0)
+  const recorders = [opts?.trace, opts?.dataset].filter((r) => r !== undefined)
+  const wanted = recorders.some((r) => r.tags === null) ? null : [...new Set([...evaluator.reads, ...recorders.flatMap((r) => [...r.tags!])])].filter((k) => k.charCodeAt(0) !== 0)
   const plcRead = wanted && plc ? plc.tagReader(wanted) : null
   // another controller's tags are spelled with its name in front (controllerTag)
   const otherReads = others.map((o) => (wanted ? o.link.tagReader(wanted.map((k) => (k.startsWith(o.name + CONTROLLER_SEP) ? k.slice(o.name.length + CONTROLLER_SEP.length) : ''))) : null))
   const narrow = wanted !== null && (!plc || plcRead !== null) && otherReads.every((r) => r !== null)
   const faults = resolveFaults(scene.parts, spec.faults ?? [], plc?.inputs)
   const injector = new FaultInjector(faults)
+  // the SIM_ tags equipment faults write toward the parts: also in the sample, reading 0 when not in effect (what a
+  // part reads for a missing tag), so a check or a dataset can see the degradation
+  const equipmentTags = [...new Set(faults.flatMap((r) => (r.fault.kind === 'equipmentFault' ? [r.tag!] : [])))]
+  // the tags faults touch on the PLC side, whose true values a dataset keeps
+  const touched = [...new Set(faults.flatMap((r) => (r.side !== 'toPlc' ? [] : [...Object.keys(r.forced), ...(r.tag !== undefined ? [r.tag] : []), ...(r.quality ? [r.quality.key] : [])])))]
   // jams, each with the body it caught (null until it catches one, and again once released)
   const jams = (spec.faults ?? []).flatMap((fault, index) => (fault.kind === 'jam' ? [{ fault, index, body: null as number | null, caught: false }] : []))
 
@@ -319,7 +337,9 @@ export function runProjectTest(
       // faults in effect this step, each side handed what it would read without them (a `hold` fault keeps that).
       // They are applied last on their side: a fault is the wire itself failing, so it outranks both what the device does
       // and what the test pokes
-      const faultToPlc = faults.length === 0 ? NO_FAULT : injector.overrides('toPlc', time, { ...worldTags, ...overlay })
+      // what the PLC side reads before the faults: a dataset's true values come from the same table
+      const liveToPlc = faults.length === 0 ? NO_FAULT : { ...worldTags, ...overlay }
+      const faultToPlc = faults.length === 0 ? NO_FAULT : injector.overrides('toPlc', time, liveToPlc)
       const faultToPart = faults.length === 0 ? NO_FAULT : injector.overrides('toPart', time, { ...plcOut, ...overlay })
 
       // PLC scan (part→PLC inputs = the parts' tags of the last step + the test overlay); outputs hold between scans.
@@ -410,7 +430,14 @@ export function runProjectTest(
         }
         Object.assign(sample, probed)
       }
+      for (const k of equipmentTags) if (!Object.hasOwn(sample, k)) sample[k] = Object.hasOwn(faultToPart, k) ? faultToPart[k]! : 0
       evaluator.sample(simTime, sample)
+      if (opts?.dataset) {
+        // the true value is the part's reading this step's faults were applied to, the one the PLC read without them
+        const truth: Record<string, SampleValue> = {}
+        for (const k of touched) if (Object.hasOwn(liveToPlc, k)) truth[k] = liveToPlc[k]!
+        opts.dataset.sample(simTime, { tags: sample, truth, active: (spec.faults ?? []).map((f) => faultActive(f, time)) })
+      }
       if (frame) opts?.onFrame?.(frame, frameExtras)
       // the trace also shows each fault coming and going (`actuatorDead(m1)  FALSE -> 1.000s TRUE`), so a failure's
       // lead-up names its cause beside its effects. Trace only: no check can name a fault row
@@ -430,6 +457,12 @@ export function runProjectTest(
     }
     // A jam that caught nothing tested nothing: every check after it held on a line that never jammed. Refused like
     // a fault that resolves to no tag, only here, because only the run can say whether cargo ever reached the zone.
+    // A value fault whose tag the run never had corrupted nothing, for the same reason: refused, with the tag named
+    const missed = injector.untouched()[0]
+    if (missed) {
+      const index = (spec.faults ?? []).indexOf(missed.fault)
+      throw new Error(`faults[${index}] (${describeFault(missed.fault)}): no part wrote "${missed.tag}" while the fault was in effect, so it corrupted nothing - check the tag's spelling (names match exactly)`)
+    }
     const idle = jams.find((j) => !j.caught)
     if (idle) {
       throw new Error(`faults[${idle.index}] (${describeFault(idle.fault)}): no loose cargo was in the zone while the jam was in effect, so it jammed nothing - move the zone onto the cargo's path, or start it later`)
