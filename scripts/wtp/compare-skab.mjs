@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 // Checks a WTP-B plant CSV against the SKAB calibration bands (docs/wtp/skab-calibration.json).
 //
-//   node scripts/wtp/compare-skab.mjs <csv> [--from <t>] [--to <t>] [--calibration <json>] [--include-stopped] [--all-labels]
+//   node scripts/wtp/compare-skab.mjs <csv> [--means-only] [--from <t>] [--to <t>] [--calibration <json>] [--include-stopped] [--all-labels]
 //
 // It takes the rows with --from <= t <= --to whose `label` is `normal` and, when the column exists, where
 // P101_RUNNING is true, because the SKAB statistics describe a running pump with no fault. For each mapped tag it
-// prints the window's mean and std beside the band. Exit 0 when every band holds, 1 when one fails or a required
-// tag is missing, 2 on a usage error.
+// prints the window's mean and std beside the band. SKAB calibrates only the pump's physical operating point, so a
+// mean is checked only for the calibration's `bandRule.physicalMeans` (flow, current, motor temperature,
+// vibration). The full check adds every channel's std band, which only the skab instrument profile reproduces;
+// --means-only checks the physical means alone, which the industrial profile passes. Exit 0 when every check holds,
+// 1 when one fails or a required tag is missing, 2 on a usage error.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -81,12 +84,27 @@ export function columnStats(rows, column) {
 }
 
 /**
+ * Which checks a tag gets in a mode.
+ * In: the tag, the calibration, meansOnly. Out: { mean, std, required }. A mean is checked only for a physical
+ * channel (bandRule.physicalMeans); a std only outside means-only. A tag is required when one of its checks is and
+ * the calibration marks it required (means-only requires every physical channel).
+ * Example: checksFor('P101_VOLT', cal, false) is { mean: false, std: true, required: false }.
+ */
+export function checksFor(tag, calibration, meansOnly) {
+  const physical = calibration.bandRule?.physicalMeans ?? Object.keys(calibration.channels)
+  const mean = physical.includes(tag)
+  const std = !meansOnly
+  const required = meansOnly ? mean : !!calibration.channels[tag]?.required
+  return { mean, std, required }
+}
+
+/**
  * Compares a window of a plant CSV with the calibration bands.
- * In: the parsed CSV ({ columns, rows }), the calibration object and the window options of selectWindow.
- * Out: { windowRows, results, pass }. Each result is { tag, required, status, n, mean, std, band, reasons }, where
- * status is 'pass', 'fail' or 'skipped' (an optional tag the CSV lacks). A required tag that is missing, too few
- * rows, or a mean or std outside its band fails.
- * Example: compareWithBands(parseCsv(text), calibration, { from: 60 }).pass decides the acceptance check.
+ * In: the parsed CSV ({ columns, rows }), the calibration object, and the window options of selectWindow plus
+ * meansOnly. Out: { windowRows, results, pass }. Each result is { tag, required, status, n, mean, std, band, reasons,
+ * checked }, where status is 'pass', 'fail' or 'skipped' (an optional tag the CSV lacks, or a tag with nothing to
+ * check in this mode). A required tag that is missing, too few rows, or a checked mean or std outside its band fails.
+ * Example: compareWithBands(parseCsv(text), calibration, { from: 60, meansOnly: true }).pass is the industrial check.
  */
 export function compareWithBands(csv, calibration, options = {}) {
   const window = selectWindow(csv.rows, csv.columns, options)
@@ -94,18 +112,24 @@ export function compareWithBands(csv, calibration, options = {}) {
   const results = []
   for (const [tag, ch] of Object.entries(calibration.channels)) {
     const band = ch.band
+    const checked = checksFor(tag, calibration, !!options.meansOnly)
+    const required = checked.required
+    if (!checked.mean && !checked.std) {
+      results.push({ tag, required, status: 'skipped', n: 0, mean: NaN, std: NaN, band, reasons: ['not checked in this mode'], checked })
+      continue
+    }
     if (!csv.columns.includes(tag)) {
-      results.push({ tag, required: ch.required, status: ch.required ? 'fail' : 'skipped', n: 0, mean: NaN, std: NaN, band, reasons: ['column missing'] })
+      results.push({ tag, required, status: required ? 'fail' : 'skipped', n: 0, mean: NaN, std: NaN, band, reasons: ['column missing'], checked })
       continue
     }
     const { n, mean, std } = columnStats(window, tag)
     const reasons = []
     if (n < minSamples) reasons.push(`${n} samples, need ${minSamples}`)
     else {
-      if (!(mean >= band.meanMin && mean <= band.meanMax)) reasons.push('mean outside band')
-      if (!(std >= band.stdMin && std <= band.stdMax)) reasons.push('std outside band')
+      if (checked.mean && !(mean >= band.meanMin && mean <= band.meanMax)) reasons.push('mean outside band')
+      if (checked.std && !(std >= band.stdMin && std <= band.stdMax)) reasons.push('std outside band')
     }
-    results.push({ tag, required: ch.required, status: reasons.length ? 'fail' : 'pass', n, mean, std, band, reasons })
+    results.push({ tag, required, status: reasons.length ? 'fail' : 'pass', n, mean, std, band, reasons, checked })
   }
   return { windowRows: window.length, results, pass: results.every((r) => r.status !== 'fail') }
 }
@@ -118,9 +142,11 @@ export function compareWithBands(csv, calibration, options = {}) {
 export function formatTable(results) {
   const num = (v) => (Number.isFinite(v) ? v.toPrecision(5) : '-')
   const head = ['tag', 'req', 'n', 'mean', 'mean band', 'std', 'std band', 'result']
+  // a band this mode does not check is shown in brackets
+  const shown = (on, text) => (on === false ? `(${text})` : text)
   const body = results.map((r) => [
-    r.tag, r.required ? 'yes' : 'no', String(r.n), num(r.mean), `${num(r.band.meanMin)} .. ${num(r.band.meanMax)}`,
-    num(r.std), `${num(r.band.stdMin)} .. ${num(r.band.stdMax)}`,
+    r.tag, r.required ? 'yes' : 'no', String(r.n), num(r.mean), shown(r.checked?.mean, `${num(r.band.meanMin)} .. ${num(r.band.meanMax)}`),
+    num(r.std), shown(r.checked?.std, `${num(r.band.stdMin)} .. ${num(r.band.stdMax)}`),
     r.status.toUpperCase() + (r.reasons.length ? ` (${r.reasons.join('; ')})` : ''),
   ])
   const widths = head.map((h, i) => Math.max(h.length, ...body.map((row) => row[i].length)))
@@ -130,12 +156,12 @@ export function formatTable(results) {
 
 /**
  * Reads the command line.
- * In: process.argv without node and the script. Out: { csv, calibration, from, to, includeStopped, allLabels } or
- * { error }.
+ * In: process.argv without node and the script. Out: { csv, calibration, from, to, includeStopped, allLabels,
+ * meansOnly } or { error }.
  * Example: parseArgs(['run.csv', '--from', '60']) gives { csv: 'run.csv', from: 60, ... }.
  */
 export function parseArgs(argv) {
-  const out = { csv: undefined, calibration: DEFAULT_CALIBRATION, from: -Infinity, to: Infinity, includeStopped: false, allLabels: false }
+  const out = { csv: undefined, calibration: DEFAULT_CALIBRATION, from: -Infinity, to: Infinity, includeStopped: false, allLabels: false, meansOnly: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--from' || a === '--to') {
@@ -147,6 +173,7 @@ export function parseArgs(argv) {
       if (!out.calibration) return { error: '--calibration needs a path' }
     } else if (a === '--include-stopped') out.includeStopped = true
     else if (a === '--all-labels') out.allLabels = true
+    else if (a === '--means-only') out.meansOnly = true
     else if (a.startsWith('--')) return { error: `unknown option ${a}` }
     else if (out.csv === undefined) out.csv = a
     else return { error: `unexpected argument ${a}` }
@@ -158,13 +185,14 @@ export function parseArgs(argv) {
 /**
  * Runs the check from the command line.
  * In: argv as parseArgs takes it. Out: the exit code (0 pass, 1 a band failed, 2 usage error), after printing.
- * Example: `node scripts/wtp/compare-skab.mjs out/acceptance.csv --from 60 --to 600` in the acceptance scenario.
+ * Example: `node scripts/wtp/compare-skab.mjs out/skab-normal.csv --from 120` for the skab-profile scene, and the
+ * same with --means-only for an industrial-profile run.
  */
 export function main(argv) {
   const args = parseArgs(argv)
   if (args.error) {
     console.error(`compare-skab: ${args.error}`)
-    console.error('usage: node scripts/wtp/compare-skab.mjs <csv> [--from <t>] [--to <t>] [--calibration <json>] [--include-stopped] [--all-labels]')
+    console.error('usage: node scripts/wtp/compare-skab.mjs <csv> [--means-only] [--from <t>] [--to <t>] [--calibration <json>] [--include-stopped] [--all-labels]')
     return 2
   }
   let csv, calibration
@@ -177,9 +205,10 @@ export function main(argv) {
   }
   const { windowRows, results, pass } = compareWithBands(csv, calibration, args)
   const span = `t ${Number.isFinite(args.from) ? args.from : 'start'} .. ${Number.isFinite(args.to) ? args.to : 'end'}`
-  console.log(`${args.csv}: ${windowRows} rows in the window (${span})`)
+  const mode = args.meansOnly ? 'means only: the physical channels' : 'full: physical means and every std band'
+  console.log(`${args.csv}: ${windowRows} rows in the window (${span}), ${mode}`)
   console.log(formatTable(results))
-  console.log(pass ? 'PASS: every band holds' : 'FAIL: at least one band fails')
+  console.log(pass ? 'PASS: every checked band holds' : 'FAIL: at least one checked band fails')
   return pass ? 0 : 1
 }
 

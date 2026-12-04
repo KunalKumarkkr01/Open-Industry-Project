@@ -10,7 +10,7 @@
 // water is a column on a prismatic joint whose top is the true level; each pump's impeller turns on a revolute
 // joint at its true speed.
 
-import { WTP, createPlantState, stepPlant, transmitterValues, wtpClamp } from '../_shared/wtpPhysics.js'
+import { START_SIGMA, WTP, createPlantState, seededRng, stepPlant, transmitterValues, wtpClamp } from '../_shared/wtpPhysics.js'
 
 // rig colours, linear r,g,b
 const STEEL = [0.55, 0.57, 0.6]
@@ -46,9 +46,10 @@ const TRANSMITTERS = [
   ['FT101', 'l/min', 'P-101 discharge flow'],
   ['PT101', 'bar', 'P-101 discharge pressure'],
   ['TT101', '°C', 'Water temperature'],
-  ['P101_VIB', 'g', 'P-101 accelerometer RMS'],
-  ['P101_CUR', 'A', 'P-101 motor current'],
-  ['P101_VOLT', 'V', 'P-101 motor voltage'],
+  ['P101_VIB', 'g', 'P-101 acceleration RMS'],
+  ['P101_VIB_VEL', 'mm/s', 'P-101 velocity RMS (ISO 10816)'],
+  ['P101_CUR', 'A', 'P-101 motor-side RMS current (from the VFD)'],
+  ['P101_VOLT', 'V', 'P-101 motor-side RMS voltage (from the VFD, V/f)'],
   ['P101_TMOT', '°C', 'P-101 motor body temperature'],
   ['DPT201', 'bar', 'F-201 differential pressure'],
   ['AIT201', 'NTU', 'Filtered water turbidity'],
@@ -60,23 +61,46 @@ const TRANSMITTERS = [
 const FEEDBACKS = [
   ['P101_RUNNING', 'P-101 run feedback'],
   ['ZSO101', 'XV-101 open limit switch'],
+  ['ZSC201', 'XV-201 closed limit switch'],
+  ['ZSC202', 'XV-202 (filter-to-waste) closed limit switch'],
+  ['LSHH101', 'T-101 high-high level switch, independent of LT101 (trips at 95 %)'],
+  ['LSHH301', 'T-301 high-high level switch, independent of LT301 (trips at 95 %)'],
+]
+// Truth-only diagnostics for dataset labels and tests. The PLC must never read them (contract, "The one rule").
+const TRUTHS = [
+  ['TRUTH_T101_OVERFLOW', 'l/min', 'T-101 overflow over its weir'],
+  ['TRUTH_T301_OVERFLOW', 'l/min', 'T-301 overflow over its weir'],
+  ['TRUTH_FT101', 'l/min', 'P-101 true flow'],
+  ['TRUTH_CAVITATION', '0-1', 'P-101 cavitation intensity'],
+  ['TRUTH_AIR_ENTRAINMENT', '0-1', 'P-101 air entrainment fraction'],
+  ['TRUTH_F201_TO_WASTE', 'l/min', 'Filtered water sent to drain through XV-202'],
 ]
 const COMMANDS = [
   ['XV101_OPEN', 'BOOL', 'Inlet valve open'],
   ['P101_RUN', 'BOOL', 'Intake pump run'],
   ['P101_SPEED_SP', 'REAL', 'Intake pump VFD speed setpoint, %'],
   ['XV201_OPEN', 'BOOL', 'Filter outlet valve open (closed during backwash)'],
+  ['XV202_OPEN', 'BOOL', 'Filter-to-waste valve open (only during ripening, with XV-201 shut)'],
   ['P202_RUN', 'BOOL', 'Backwash pump run'],
   ['P302_RUN', 'BOOL', 'Dosing pump run'],
   ['P302_SPEED_SP', 'REAL', 'Dosing pump stroke-rate setpoint, %'],
 ]
 // Equipment degradation, written by a test's equipment faults toward the parts. They are fixed names, never PLC
 // variables, so they are not tag params; a missing one reads 0.
-const SIM_TAGS = { bearing: 'SIM_P101_BEARING', imbalance: 'SIM_P101_IMBALANCE', fouling: 'SIM_F201_FOULING', p302Wear: 'SIM_P302_WEAR', rawTurbidity: 'SIM_RAW_TURBIDITY' }
+const SIM_TAGS = {
+  bearing: 'SIM_P101_BEARING',
+  imbalance: 'SIM_P101_IMBALANCE',
+  strainer: 'SIM_P101_STRAINER',
+  fouling: 'SIM_F201_FOULING',
+  p302Wear: 'SIM_P302_WEAR',
+  rawTurbidity: 'SIM_RAW_TURBIDITY',
+  waterTemp: 'SIM_WATER_TEMP',
+}
 
 /**
  * The part's tag params, one per contract tag, each defaulting to the contract's name.
- * In: nothing. Out: the params object entries for the transmitters, their quality tags, feedbacks and commands.
+ * In: nothing. Out: the params object entries for the transmitters, their quality tags, feedbacks, truth tags and
+ * commands.
  * Used once, to build `params` below.
  */
 function tagParams() {
@@ -86,6 +110,9 @@ function tagParams() {
     out[`${tag}_Q`] = { type: 'tag', dir: 'out', stType: 'BOOL', default: `${tag}_Q`, label: `${tag}_Q`, group: 'Comms/Quality', desc: `${tag} quality: true while the transmitter's signal is good.` }
   }
   for (const [tag, what] of FEEDBACKS) out[tag] = { type: 'tag', dir: 'out', stType: 'BOOL', default: tag, label: tag, group: 'Comms', desc: `${what}.` }
+  for (const [tag, unit, what] of TRUTHS) {
+    out[tag] = { type: 'tag', dir: 'out', stType: 'REAL', default: tag, unit, label: tag, group: 'Truth', desc: `${what} (${unit}). For dataset labels and tests only; the PLC never reads it.` }
+  }
   for (const [tag, type, what] of COMMANDS) {
     out[tag] = { type: 'tag', dir: 'in', stType: type, default: tag, label: tag, group: 'Comms', desc: `${what}.`, ...(type === 'REAL' ? { unit: '%' } : {}) }
   }
@@ -178,8 +205,11 @@ function label(name, text, at) {
   return { name, shape: { kind: 'label', text, size: [0.5, 0.14], color: LABEL_INK }, offset: at }
 }
 
-// the plant's state: one per placed part, made on the first tick from the start params
+// the plant's state: one per placed part, made on the first tick from the start params. Its two random streams come
+// from the seed param alone (ctx.rng is seeded from every param, so a profile change would reseed the physics).
 let plant = null
+let physicsRng = null
+let instrumentRng = null
 
 definePart({
   manifest: {
@@ -198,8 +228,18 @@ definePart({
     t301StartPct: { type: 'number', default: 60, min: 0, max: 100, step: 1, label: 'T-301 start level (%)', group: 'Start state', desc: 'T-301 level when the run starts.' },
     t302StartPct: { type: 'number', default: 80, min: 0, max: 100, step: 1, label: 'T-302 start level (%)', group: 'Start state', desc: 'Hypochlorite tank level when the run starts.' },
     chlorineStart: { type: 'number', default: 1.0, min: 0, max: 5, step: 0.05, label: 'Start chlorine (mg/L)', group: 'Start state', desc: 'Free chlorine in T-301 when the run starts.' },
-    clogStart: { type: 'number', default: 0.1, min: 0, max: 1.5, step: 0.01, label: 'Start filter clogging', group: 'Start state', desc: 'F-201 clogging when the run starts: 0 is a clean bed, about 0.6 reaches the 0.6 bar backwash point.' },
-    seed: { type: 'number', default: 1, min: 0, max: 1000000, step: 1, label: 'Noise seed', group: 'Process', desc: 'Change it to get another noise stream with the same process.' },
+    depositStart: { type: 'number', default: START_SIGMA, min: 0, max: 6000, step: 50, unit: 'g/m²', label: 'Start filter deposit', group: 'Start state', desc: 'Solids held in F-201 when the run starts. 0 is a clean bed; about 2850 g/m² reaches the 0.6 bar backwash point at 125 l/min, about 33 h of 5 NTU water.' },
+    backwashRateMh: { type: 'number', default: WTP.BACKWASH_RATE_M_H, min: 20, max: 60, step: 1, unit: 'm/h', label: 'Backwash rate', group: 'Process', desc: 'P-202 backwash rate over the filter area. 40 m/h lifts 0.55 mm sand by 20-30 %.' },
+    alkalinityMg: { type: 'number', default: WTP.ALKALINITY_MG, min: 5, max: 400, step: 5, unit: 'mg/L CaCO3', label: 'Alkalinity', group: 'Process', desc: 'Raw water alkalinity. It buffers the pH rise the hypochlorite causes.' },
+    instrumentProfile: {
+      type: 'enum',
+      default: 'industrial',
+      options: [{ value: 'industrial', label: 'Industrial (datasheet transmitters)' }, { value: 'skab', label: 'SKAB channel artefacts' }],
+      label: 'Instrument profile',
+      group: 'Process',
+      desc: 'How the transmitters report the same physics. skab adds the SKAB rig\'s PT101 zero error and steps and its noisy current and voltage, for the SKAB comparison only.',
+    },
+    seed: { type: 'number', default: 1, min: 0, max: 1000000, step: 1, label: 'Noise seed', group: 'Process', desc: 'Picks the run: its healthy vibration baseline, its instruments\' calibration errors and its noise. The process is the same for every seed.' },
     ...tagParams(),
   },
   rig() {
@@ -244,9 +284,10 @@ definePart({
   },
   step(ctx) {
     const p = ctx.params
-    const rng = () => ctx.rng()
     if (!plant) {
-      plant = createPlantState({ t101Pct: p.t101StartPct, t301Pct: p.t301StartPct, t302Pct: p.t302StartPct, chlorine: p.chlorineStart, clog: p.clogStart }, rng)
+      physicsRng = seededRng(p.seed * 2 + 1)
+      instrumentRng = seededRng(p.seed * 2 + 2)
+      plant = createPlantState({ t101Pct: p.t101StartPct, t301Pct: p.t301StartPct, t302Pct: p.t302StartPct, chlorine: p.chlorineStart, sigma: p.depositStart, alkalinity: p.alkalinityMg }, physicsRng)
     }
     const bool = (name) => (name ? ctx.readTag(name) : false)
     const num = (name) => (name ? ctx.readNumber(name) : 0)
@@ -255,6 +296,7 @@ definePart({
       p101Run: bool(p.P101_RUN),
       p101SpeedPct: num(p.P101_SPEED_SP),
       xv201: bool(p.XV201_OPEN),
+      xv202: bool(p.XV202_OPEN),
       p202Run: bool(p.P202_RUN),
       p302Run: bool(p.P302_RUN),
       p302SpeedPct: num(p.P302_SPEED_SP),
@@ -262,12 +304,16 @@ definePart({
     const sim = {
       bearing: wtpClamp(ctx.readNumber(SIM_TAGS.bearing), 0, 1),
       imbalance: wtpClamp(ctx.readNumber(SIM_TAGS.imbalance), 0, 1),
+      strainer: wtpClamp(ctx.readNumber(SIM_TAGS.strainer), 0, 1),
       fouling: wtpClamp(ctx.readNumber(SIM_TAGS.fouling), 0, 1),
       p302Wear: wtpClamp(ctx.readNumber(SIM_TAGS.p302Wear), 0, 1),
       rawTurbidity: ctx.readNumber(SIM_TAGS.rawTurbidity) > 0 ? ctx.readNumber(SIM_TAGS.rawTurbidity) : p.rawTurbidityNtu,
+      // 0 (the tag absent) means no override; water at 0 °C is outside this plant's range anyway
+      waterTemp: ctx.readNumber(SIM_TAGS.waterTemp),
     }
-    const out = stepPlant(plant, cmd, sim, { rawInflowLpm: p.rawInflowLpm, demandLpm: p.demandLpm, dayS: p.dayLengthS }, ctx.dt, rng)
-    const tx = transmitterValues(plant, rng)
+    const env = { rawInflowLpm: p.rawInflowLpm, demandLpm: p.demandLpm, dayS: p.dayLengthS, backwashRateMh: p.backwashRateMh }
+    const out = stepPlant(plant, cmd, sim, env, ctx.dt, physicsRng)
+    const tx = transmitterValues(plant, instrumentRng, p.instrumentProfile, ctx.dt)
 
     // what the transmitters report, each with a good quality bit; faults act on these after the part
     for (const [tag] of TRANSMITTERS) {
@@ -278,6 +324,19 @@ definePart({
     }
     if (p.P101_RUNNING) ctx.writeTag(p.P101_RUNNING, out.p101Running)
     if (p.ZSO101) ctx.writeTag(p.ZSO101, out.xv101Open)
+    if (p.ZSC201) ctx.writeTag(p.ZSC201, out.xv201Closed)
+    if (p.ZSC202) ctx.writeTag(p.ZSC202, out.xv202Closed)
+    if (p.LSHH101) ctx.writeTag(p.LSHH101, out.lshh101)
+    if (p.LSHH301) ctx.writeTag(p.LSHH301, out.lshh301)
+    const truth = {
+      TRUTH_T101_OVERFLOW: out.overflow101,
+      TRUTH_T301_OVERFLOW: out.overflow301,
+      TRUTH_FT101: out.flow,
+      TRUTH_CAVITATION: out.cavitation,
+      TRUTH_AIR_ENTRAINMENT: out.air,
+      TRUTH_F201_TO_WASTE: out.toWaste,
+    }
+    for (const [tag] of TRUTHS) if (p[tag]) ctx.writeNumber(p[tag], truth[tag])
 
     // the visuals follow the true state
     ctx.joints.t101Level = out.level101M

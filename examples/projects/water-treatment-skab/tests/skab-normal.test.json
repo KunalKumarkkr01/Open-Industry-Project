@@ -1,0 +1,10 @@
+{
+  "name": "SKAB comparison: P-101 at the SKAB operating point in the skab instrument profile, no faults",
+  "duration": 1800,
+  "checks": [
+    { "always": true, "from": 30, "tag": "P101_RUNNING", "equals": true },
+    { "always": true, "from": 30, "tag": "TRUTH_FT101", "min": 115, "max": 135 },
+    { "always": true, "tag": "TRUTH_CAVITATION", "max": 0.01 },
+    { "always": true, "tag": "TRUTH_AIR_ENTRAINMENT", "max": 0.01 }
+  ]
+}
