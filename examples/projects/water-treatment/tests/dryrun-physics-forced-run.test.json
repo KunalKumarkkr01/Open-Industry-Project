@@ -1,0 +1,80 @@
+{
+  "name": "Dry-running physics (P6): with P-101 forced to run on an empty T-101, true flow and current fall to no-load and vibration rises",
+  "duration": 3600,
+  "inputs": [
+    {
+      "at": 600,
+      "tag": "XV101_OPEN",
+      "value": false
+    },
+    {
+      "at": 600,
+      "tag": "P101_RUN",
+      "value": true
+    }
+  ],
+  "faults": [
+    {
+      "at": 600,
+      "kind": "sensorStuck",
+      "tag": "LT101",
+      "value": 90
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "from": 10,
+      "tag": "P101_RUNNING",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 60,
+      "until": 599,
+      "tag": "P101_VIB",
+      "max": 0.24
+    },
+    {
+      "eventually": true,
+      "from": 600,
+      "tag": "TRUTH_AIR_ENTRAINMENT",
+      "min": 0.8
+    },
+    {
+      "always": true,
+      "from": 3000,
+      "tag": "TRUTH_FT101",
+      "max": 5
+    },
+    {
+      "always": true,
+      "from": 3000,
+      "tag": "FT101",
+      "max": 10
+    },
+    {
+      "always": true,
+      "from": 3000,
+      "tag": "P101_CUR",
+      "max": 1.35
+    },
+    {
+      "always": true,
+      "from": 3000,
+      "tag": "P101_CUR",
+      "min": 0.5
+    },
+    {
+      "eventually": true,
+      "from": 1800,
+      "tag": "P101_VIB",
+      "min": 0.25
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_T101_OVERFLOW",
+      "max": 0
+    }
+  ]
+}

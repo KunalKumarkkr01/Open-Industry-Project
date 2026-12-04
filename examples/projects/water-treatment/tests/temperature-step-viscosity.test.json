@@ -1,0 +1,72 @@
+{
+  "name": "Water temperature step 10 to 30 degC (P11, P15): TT101 follows, the flow stays put and DPT201 falls with viscosity (compare DPT201 at 3500 s and 7100 s in the CSV)",
+  "duration": 7200,
+  "inputs": [
+    {
+      "at": 0,
+      "tag": "SIM_WATER_TEMP",
+      "value": 10
+    },
+    {
+      "at": 3600,
+      "tag": "SIM_WATER_TEMP",
+      "value": 30
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "from": 600,
+      "until": 3599,
+      "tag": "TT101",
+      "near": 10,
+      "tolerance": 0.5
+    },
+    {
+      "always": true,
+      "from": 4200,
+      "tag": "TT101",
+      "near": 30,
+      "tolerance": 0.5
+    },
+    {
+      "always": true,
+      "from": 1800,
+      "tag": "FT101",
+      "min": 100,
+      "max": 150
+    },
+    {
+      "always": true,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 1800,
+      "tag": "DPT201",
+      "max": 0.6
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_CAVITATION",
+      "max": 0.05
+    },
+    {
+      "always": true,
+      "from": 10,
+      "tag": "P101_RUNNING",
+      "equals": true
+    },
+    {
+      "at": 3500,
+      "tag": "DPT201",
+      "min": 0.01
+    },
+    {
+      "at": 7100,
+      "tag": "DPT201",
+      "min": 0.01
+    }
+  ]
+}

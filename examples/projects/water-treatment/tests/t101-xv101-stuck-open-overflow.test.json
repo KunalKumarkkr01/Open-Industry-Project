@@ -1,0 +1,83 @@
+{
+  "name": "T-101 overflow is reported: XV-101 forced open with P-101 forced off fills T-101, LSHH101 trips and TRUTH_T101_OVERFLOW shows the spill",
+  "duration": 2400,
+  "inputs": [
+    {
+      "at": 600,
+      "tag": "XV101_OPEN",
+      "value": true
+    },
+    {
+      "at": 600,
+      "tag": "P101_RUN",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "until": 599,
+      "tag": "TRUTH_T101_OVERFLOW",
+      "max": 0
+    },
+    {
+      "always": true,
+      "until": 599,
+      "tag": "LSHH101",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 610,
+      "tag": "ZSO101",
+      "equals": true
+    },
+    {
+      "eventually": true,
+      "from": 600,
+      "tag": "LSHH101",
+      "equals": true
+    },
+    {
+      "eventually": true,
+      "from": 600,
+      "tag": "ALM_LT101_HH",
+      "equals": true
+    },
+    {
+      "eventually": true,
+      "from": 600,
+      "tag": "LT101",
+      "min": 98
+    },
+    {
+      "eventually": true,
+      "from": 600,
+      "tag": "TRUTH_T101_OVERFLOW",
+      "min": 20
+    },
+    {
+      "always": true,
+      "from": 2000,
+      "tag": "LT101",
+      "max": 102
+    },
+    {
+      "always": true,
+      "from": 2000,
+      "tag": "TRUTH_T101_OVERFLOW",
+      "min": 20
+    },
+    {
+      "always": true,
+      "from": 2000,
+      "tag": "LSHH101",
+      "equals": true
+    },
+    {
+      "always": true,
+      "tag": "ALM_LT101_FAULT",
+      "equals": false
+    }
+  ]
+}

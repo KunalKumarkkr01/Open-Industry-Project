@@ -1,0 +1,60 @@
+{
+  "name": "Dosing pump wear: SIM_P302_WEAR ramps 0 to 1; the chlorine PI holds AIT301 until P302_SPEED_SP saturates, then ALM_AIT301_LO",
+  "duration": 40000,
+  "faults": [
+    {
+      "at": 1800,
+      "kind": "equipmentFault",
+      "tag": "SIM_P302_WEAR",
+      "from": 0,
+      "to": 1,
+      "rampSeconds": 3600
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "from": 1200,
+      "until": 3300,
+      "tag": "AIT301",
+      "near": 1.0,
+      "tolerance": 0.25
+    },
+    {
+      "always": true,
+      "until": 3300,
+      "tag": "ALM_AIT301_LO",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 1200,
+      "until": 1799,
+      "tag": "P302_SPEED_SP",
+      "max": 60
+    },
+    {
+      "eventually": true,
+      "from": 1800,
+      "tag": "P302_SPEED_SP",
+      "min": 99
+    },
+    {
+      "eventually": true,
+      "from": 3300,
+      "tag": "ALM_AIT301_LO",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 1200,
+      "tag": "P302_RUN",
+      "equals": true
+    },
+    {
+      "always": true,
+      "tag": "ALM_AIT301_FAULT",
+      "equals": false
+    }
+  ]
+}

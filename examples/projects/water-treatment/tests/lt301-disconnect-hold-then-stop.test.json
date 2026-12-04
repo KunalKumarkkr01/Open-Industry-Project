@@ -1,0 +1,113 @@
+{
+  "name": "LT301 wire break: ALM_LT301_FAULT, P-101 holds its speed for at most 60 s then stops, and T-301 never overflows",
+  "duration": 2400,
+  "inputs": [
+    {
+      "at": 1560,
+      "tag": "RESET",
+      "value": true
+    },
+    {
+      "at": 1561,
+      "tag": "RESET",
+      "value": false
+    }
+  ],
+  "faults": [
+    {
+      "at": 600,
+      "until": 1500,
+      "kind": "sensorDisconnect",
+      "tag": "LT301",
+      "lo": 0,
+      "hi": 100
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "until": 599,
+      "tag": "ALM_LT301_FAULT",
+      "equals": false
+    },
+    {
+      "eventually": true,
+      "from": 600,
+      "until": 602,
+      "tag": "ALM_LT301_FAULT",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 600.1,
+      "until": 1499,
+      "tag": "LT301_Q",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 602,
+      "until": 655,
+      "tag": "P101_RUNNING",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 602,
+      "until": 655,
+      "tag": "P101_SPEED_SP",
+      "max": 95
+    },
+    {
+      "eventually": true,
+      "from": 600,
+      "until": 662,
+      "tag": "P101_RUN",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 662,
+      "until": 1559,
+      "tag": "P101_RUN",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 690,
+      "until": 1559,
+      "tag": "P101_RUNNING",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_T301_OVERFLOW",
+      "max": 0
+    },
+    {
+      "always": true,
+      "tag": "LSHH301",
+      "equals": false
+    },
+    {
+      "always": true,
+      "from": 1500.1,
+      "until": 1559.9,
+      "tag": "ALM_LT301_FAULT",
+      "equals": true
+    },
+    {
+      "always": true,
+      "from": 1562,
+      "tag": "ALM_LT301_FAULT",
+      "equals": false
+    },
+    {
+      "eventually": true,
+      "from": 1561,
+      "until": 1600,
+      "tag": "P101_RUNNING",
+      "equals": true
+    }
+  ]
+}

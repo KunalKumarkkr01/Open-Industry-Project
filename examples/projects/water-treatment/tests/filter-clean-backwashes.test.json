@@ -1,0 +1,196 @@
+{
+  "name": "Filter baseline for fouling: the same four backwashes with no fouling; DPT201 at 9000 s, 30600 s, 52200 s, 73800 s returns within 5 % of the first run's value",
+  "duration": 74400,
+  "faults": [
+    {
+      "at": 1800,
+      "until": 1900,
+      "kind": "sensorStuck",
+      "tag": "DPT201",
+      "value": 0.8
+    },
+    {
+      "at": 23400,
+      "until": 23500,
+      "kind": "sensorStuck",
+      "tag": "DPT201",
+      "value": 0.8
+    },
+    {
+      "at": 45000,
+      "until": 45100,
+      "kind": "sensorStuck",
+      "tag": "DPT201",
+      "value": 0.8
+    },
+    {
+      "at": 66600,
+      "until": 66700,
+      "kind": "sensorStuck",
+      "tag": "DPT201",
+      "value": 0.8
+    }
+  ],
+  "checks": [
+    {
+      "always": true,
+      "from": 1200,
+      "until": 1799,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "eventually": true,
+      "from": 1800,
+      "until": 1900,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": true
+    },
+    {
+      "at": 9000,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "at": 9000,
+      "tag": "P101_RUNNING",
+      "equals": true
+    },
+    {
+      "at": 9000,
+      "tag": "DPT201",
+      "max": 0.6
+    },
+    {
+      "at": 9000,
+      "tag": "FT101",
+      "min": 100,
+      "max": 150
+    },
+    {
+      "always": true,
+      "from": 22800,
+      "until": 23399,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "eventually": true,
+      "from": 23400,
+      "until": 23500,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": true
+    },
+    {
+      "at": 30600,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "at": 30600,
+      "tag": "P101_RUNNING",
+      "equals": true
+    },
+    {
+      "at": 30600,
+      "tag": "DPT201",
+      "max": 0.6
+    },
+    {
+      "at": 30600,
+      "tag": "FT101",
+      "min": 100,
+      "max": 150
+    },
+    {
+      "always": true,
+      "from": 44400,
+      "until": 44999,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "eventually": true,
+      "from": 45000,
+      "until": 45100,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": true
+    },
+    {
+      "at": 52200,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "at": 52200,
+      "tag": "P101_RUNNING",
+      "equals": true
+    },
+    {
+      "at": 52200,
+      "tag": "DPT201",
+      "max": 0.6
+    },
+    {
+      "at": 52200,
+      "tag": "FT101",
+      "min": 100,
+      "max": 150
+    },
+    {
+      "always": true,
+      "from": 66000,
+      "until": 66599,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "eventually": true,
+      "from": 66600,
+      "until": 66700,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": true
+    },
+    {
+      "at": 73800,
+      "tag": "BACKWASH_ACTIVE",
+      "equals": false
+    },
+    {
+      "at": 73800,
+      "tag": "P101_RUNNING",
+      "equals": true
+    },
+    {
+      "at": 73800,
+      "tag": "DPT201",
+      "max": 0.6
+    },
+    {
+      "at": 73800,
+      "tag": "FT101",
+      "min": 100,
+      "max": 150
+    },
+    {
+      "always": true,
+      "tag": "ALM_P101_TRIP",
+      "equals": false
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_T101_OVERFLOW",
+      "max": 0
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_T301_OVERFLOW",
+      "max": 0
+    },
+    {
+      "always": true,
+      "tag": "TRUTH_CAVITATION",
+      "max": 0.05
+    }
+  ]
+}
