@@ -106,8 +106,13 @@ definePart({
     materials: PLANT_MATERIALS,
     // the downloaded models and textures (examples/projects/water-treatment/ASSETS.md says where each came from)
     assets: [
-      { id: 'valves', mime: 'model/gltf-binary', file: 'assets/9d3d04d413dff0b48884664c5dfa13cca0f3a2870a44876b5d5ca546bf2c3e2a.glb' },
-      { id: 'lcp', mime: 'model/gltf-binary', file: 'assets/cc63390afe8319bc0591a67f23b0ee5aae20e9e404163458500031fe06411818.glb' },
+      { id: 'pumpSet', mime: 'model/gltf-binary', file: 'assets/0c68faa89faf455da614c763f68dbe2d615ff47dfbe09315253cc876064f3424.glb' },
+      { id: 'meteringPump', mime: 'model/gltf-binary', file: 'assets/421c00f6947e30c428088fc36116f56f04fbe8ebd40e8259fccd6149339ad35b.glb' },
+      { id: 'tankT101', mime: 'model/gltf-binary', file: 'assets/c732937edccbd3d49d9d8a728494130893961b4565c4981aadcff4ea988f249f.glb' },
+      { id: 'tankT302', mime: 'model/gltf-binary', file: 'assets/921c694e063cb0cf8f2bd438787609ba16296b74b6fd73b24c69ea0568aa6586.glb' },
+      { id: 'gateValve', mime: 'model/gltf-binary', file: 'assets/69cc1703b3c6f390a9de01421c0a9538fd4622ff8c69c0a270377b7e490e8c3b.glb' },
+      { id: 'gauge', mime: 'model/gltf-binary', file: 'assets/f3cfcfeec6bf0ac34c693ac4f8c7d823b8d02e0442765e3d9296eb93e16d25d5.glb' },
+      { id: 'lcp', mime: 'model/gltf-binary', file: 'assets/ce7942051428fdfd089537293cc4fdfbb9e3af15afec299f0d6fcd48ad1eb7fe.glb' },
       { id: 'texStainless', mime: 'image/webp', file: 'assets/bc54b4db0869ee6de35e2b0f1bb7fbdc5f326d0eabee713d106325b3f2dc4d4f.webp' },
       { id: 'texConcrete', mime: 'image/webp', file: 'assets/831e3ac59665567e144e9669f8922e3acb41198f83797d83d7a40c0ca22cab1b.webp' },
     ],
