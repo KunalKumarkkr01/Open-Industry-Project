@@ -2,7 +2,8 @@
 // run one of them. The worker that runs tests beside the main thread (projectTestWorker.mjs) opens the folder through
 // this too, so both read the folder and run a test the same way, and a test's record is the same wherever it ran.
 
-import { dirname, resolve } from 'node:path'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { declareBuiltIns } from './builtIns.mjs'
@@ -16,14 +17,15 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
  *
  * `only`: the `--only` filter. `traceTags`: tags to follow through each whole run, `'all'` of them, or null.
  * `cargoTimes`: sim times at which to list the live cargo, or null. `context`: how many seconds before a failed check
- * to record every tag that changed in (0: none).
+ * to record every tag that changed in (0: none). `dataset`: `{ hz, dir }` from `--sample-hz` and `--csv`, to write each
+ * test's run sampled at `hz` to `<dir>/<test>.csv` (its tag columns are `traceTags`, or every tag), or absent.
  *
  * Answers `{ loadErrors, close }` for a folder that does not load. Otherwise the folder's projects and tests as
  * scripts/lib/projectTests.mjs sorts them, `runOne(i)` and `close()`. `runOne(i)` runs `specs[i]` and answers its
  * record: `report`, the test's entry in `--json`, and `cargoMissed`, the asked-for cargo times the run ended before.
  * A record is plain data, so a worker can post it.
  */
-export async function openProjectTests({ target, only, traceTags, cargoTimes, context }) {
+export async function openProjectTests({ target, only, traceTags, cargoTimes, context, dataset }) {
   const vite = await createServer({
     configFile: false,
     root: repo,
@@ -39,7 +41,7 @@ export async function openProjectTests({ target, only, traceTags, cargoTimes, co
     // the app's built-in parts: a format-3 project names them by id and keeps no copy (scripts/lib/builtIns.mjs)
     await declareBuiltIns(vite)
     const { folderFilesToProject } = await vite.ssrLoadModule('/src/core/project/projectFolder.ts')
-    const { validateTestSpec, TraceRecorder, formatTrace } = await vite.ssrLoadModule('/src/core/project/projectTest.ts')
+    const { validateTestSpec, TraceRecorder, DatasetSampler, formatTrace } = await vite.ssrLoadModule('/src/core/project/projectTest.ts')
     const { CargoSnapshots } = await vite.ssrLoadModule('/src/core/project/projectProbe.ts')
     const { moduleOf } = await vite.ssrLoadModule('/src/plc/moduleProgram.ts')
     const { runProjectTest } = await vite.ssrLoadModule('/src/editor/project/projectTestRunner.ts')
@@ -88,16 +90,26 @@ export async function openProjectTests({ target, only, traceTags, cargoTimes, co
       // where the run's wall time went (projectTestRunner.ts RunTiming)
       const timing = { setupMs: 0, simMs: 0, checkMs: 0 }
       let result
+      let sampler = null
       try {
+        sampler = dataset ? new DatasetSampler(dataset.hz, traceTags ?? 'all', spec.faults ?? []) : null
         // (a compiled program that never returns is ended with the command)
         const module = project.module ? { module: moduleOf(project.module) } : {}
-        result = runProjectTest(Jolt, project, spec, { timing, ...module, ...(trace ? { trace } : {}), ...(onFrame ? { onFrame } : {}) })
+        result = runProjectTest(Jolt, project, spec, { timing, ...module, ...(trace ? { trace } : {}), ...(sampler ? { dataset: sampler } : {}), ...(onFrame ? { onFrame } : {}) })
       } catch (e) {
         // the test could not run (a fault the scene cannot apply, a jam that caught nothing): not a verdict on the program
         return { report: { name, ok: false, error: e instanceof Error ? e.message : String(e) }, cargoMissed: [] }
       }
       // Why each failed check failed is in the OTHER tags just before it: run the test again, recording every tag that
       // changes in the `context` seconds before each failure. Same project, same spec, same seed-free sim: same run.
+      // the dataset: <dir>/<test file without .test.json>.csv
+      let csv = null
+      if (sampler) {
+        mkdirSync(dataset.dir, { recursive: true })
+        const path = join(dataset.dir, `${name.replace(/\.test\.json$/, '').replace(/[^\w.-]+/g, '_')}.csv`)
+        writeFileSync(path, sampler.csv())
+        csv = { path, rows: sampler.length, columns: sampler.columns().length }
+      }
       const failedChecks = result.checks.filter((c) => !c.ok && c.failedAt !== undefined)
       let lead = null
       if (context > 0 && failedChecks.length > 0) {
@@ -129,6 +141,7 @@ export async function openProjectTests({ target, only, traceTags, cargoTimes, co
           ...(result.factsOverflow > 0 ? { factsOverflow: result.factsOverflow } : {}),
           ...(trace ? { trace: trace.result() } : {}),
           ...(snaps ? { cargo: snaps.snapshots } : {}),
+          ...(csv ? { csv } : {}),
           timing: { setupMs: Math.round(timing.setupMs), simMs: Math.round(timing.simMs), checkMs: Math.round(timing.checkMs) },
         },
         cargoMissed: snaps ? snaps.missed() : [],

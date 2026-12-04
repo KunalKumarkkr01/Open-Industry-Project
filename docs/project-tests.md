@@ -258,7 +258,17 @@ everything works. Nobody can rehearse that half on site without breaking real eq
   // the I/O network drops from 6 s to 7 s; the program's IoFault input reads true meanwhile
   { "at": 6, "until": 7, "kind": "commsLoss", "statusTag": "IoFault" },
   // the first box to reach the eye from 8 s stops dead there until 12 s
-  { "at": 8, "until": 12, "kind": "jam", "zone": { "min": [2.4, 0.8, -0.7], "max": [2.8, 1.4, 0.7] } }
+  { "at": 8, "until": 12, "kind": "jam", "zone": { "min": [2.4, 0.8, -0.7], "max": [2.8, 1.4, 0.7] } },
+  // a level transmitter's wire breaks: LT101 reads -25 (0 mA on a 0-100 span) and LT101_Q false from 20 s to 30 s
+  { "at": 20, "until": 30, "kind": "sensorDisconnect", "tag": "LT101", "lo": 0, "hi": 100 },
+  // a pressure transmitter freezes at what it read at 40 s (or at "value", when given)
+  { "at": 40, "kind": "sensorStuck", "tag": "PT101" },
+  // a flow transmitter drifts up 0.01 l/min every second from 50 s
+  { "at": 50, "kind": "sensorDrift", "tag": "FT101", "rate": 0.01 },
+  // a temperature transmitter gets Gaussian noise of sigma 0.5 from 60 s to 90 s, the same noise on every run
+  { "at": 60, "until": 90, "kind": "sensorNoise", "tag": "TT101", "sigma": 0.5, "seed": 1 },
+  // a pump bearing wears: SIM_P101_BEARING ramps from 0 to 0.8 over 1200 s from 100 s, toward the parts
+  { "at": 100, "kind": "equipmentFault", "tag": "SIM_P101_BEARING", "from": 0, "to": 0.8, "rampSeconds": 1200 }
 ]
 ```
 
@@ -271,6 +281,11 @@ an input uses. The checks are the ordinary ones: a fault is a stimulus, not a ne
 | `sensorStuck` + `value` | a failed photo eye, a broken wire | part → PLC: the device's BOOL `dir: 'out'` tag params read `value` | the stuck value |
 | `jam` + `zone` | a box caught at a merge, a transfer, a guide | the world: the first loose body whose centre is in `zone` stops dead where it stands; at `until` it is let go and moves on | nothing directly - only what its sensors see, as on a real line |
 | `commsLoss` | a remote I/O node or the network dropping | both ways, for one device (`part`) or every device (no `part`): what the PLC reads per `inputs`, what the devices receive per `outputs` | its inputs per `inputs`, and the `statusTag` bit if one is named |
+| `sensorStuck` + `tag` (+ `value`) | a frozen transmitter | part → PLC: the REAL tag holds what it read at onset, or `value` | the frozen value; the quality tag stays good |
+| `sensorDrift` + `tag`, `rate` | a transmitter losing calibration | part → PLC: the REAL tag plus `rate · (t − at)`, in its units per second | the drifting value |
+| `sensorNoise` + `tag`, `sigma` (+ `seed`) | electrical noise on a loop | part → PLC: the REAL tag plus Gaussian noise of standard deviation `sigma`, a draw a step | the noisy value |
+| `sensorDisconnect` + `tag`, `lo`, `hi` | a broken 4-20 mA wire | part → PLC: the REAL tag reads `lo − 0.25 · (hi − lo)` (0 mA), and `<tag>_Q` reads false | an under-range value and a bad quality bit |
+| `equipmentFault` + `tag`, `from`, `to`, `rampSeconds` | a machine wearing (a bearing, fouled media) | toward the parts: the `SIM_` tag ramps from `from` to `to` over `rampSeconds`, and is absent outside the window | nothing directly - only what the part makes of it, through its transmitters |
 
 **A jam is physical.** It touches no tag: the runner pins the body (`SimWorld.pinBody`, the same `pin` holder
 the Use key puts on a box) and lets the conveyor and everything behind it do the rest, so boxes back up and
@@ -283,6 +298,21 @@ run can tell, so this is the one fault checked at the end rather than up front. 
 centre's path. A box is caught the step its centre enters, so a zone that starts at a sensor's beam catches the
 box with its front face only just reaching it.
 
+**Instrument faults name a tag, not a device.** A REAL transmitter is reported by one part that computes the true
+value, and these faults corrupt the report after it, on its way to the PLC. They name the tag as it is spelled,
+since the tag bus matches names exactly. A `sensorStuck` takes `part` and a true or false `value` for a BOOL sensor,
+or `tag` and an optional number `value` for a REAL one, never both. `sensorNoise` draws from a generator seeded by
+`seed` (0 when unset) and the tag's name, so a run gives the same noise every time and two noisy tags do not move
+together. `sensorDisconnect` drives `<tag>_Q` false when the program declares it as an input or a part writes it,
+and makes up no quality tag otherwise. Two faults on one tag apply in the spec's order, each to what the one before
+left. A value fault whose tag no part wrote while it was in effect refuses the run (`... so it corrupted nothing`),
+the same way a jam that caught nothing does, and one on a tag that reads TRUE or FALSE refuses it too.
+
+**An equipment fault is how a test wears a machine.** It writes a `SIM_` tag (the name must start with `SIM_`)
+toward the parts, beside the PLC's outputs, and a part reads it with `ctx.readNumber`, a missing tag reading 0. A
+`SIM_` tag is never a PLC variable: what the program learns of the wear is what the part's transmitters report.
+The sample the checks read carries the tag too, 0 outside the window, so a check can say when the wear began.
+
 **Comms loss models a configuration, so it says which.** Real platforms differ on what a lost signal reads.
 `outputs` is what the devices receive: `off` (the default, and the fault state remote outputs are usually
 configured to) or `hold` (the last command, which keeps a motor running through a Stop nobody can hear).
@@ -293,7 +323,7 @@ only way it can tell a lost device from a quiet one when inputs hold. A status t
 is refused like any other fault that would touch nothing. A network loss with no `part` acts on every device
 whose tags it can find; a scene with none is refused.
 
-**A fault names the device, not its tags.** The runner (`resolveFaults` in editor/project/projectTestRunner.ts)
+**A device fault names the device, not its tags.** The runner (`resolveFaults` in editor/project/projectTestRunner.ts)
 finds the tags through what the package declares: its `'tag'` params with a `dir`, read the way the sim
 reads them (the param's default when the scene leaves it unset). Renaming a tag in the Inspector does not break the test. The flip side:
 a part that speaks tags through anything else (a plain string param, a fixed name) cannot be faulted, and
@@ -309,7 +339,7 @@ the program commanded, from the program's own watch: the PLC believes it is driv
 exactly what a feedback check has to catch.
 
 **The trace shows the fault.** Every failed check's lead-up (and `--trace`) carries one row per fault,
-`actuatorDead(m1)  FALSE -> 1.017s TRUE` (a network loss is `commsLoss(all)`; a jam's row turns true when a box
+`actuatorDead(m1)  FALSE -> 1.017s TRUE` (a network loss is `commsLoss(all)`, a tag's fault `sensorDrift(FT101)`; a jam's row turns true when a box
 actually sticks, not when the jam arms), so the cause is printed beside its effects. Trace only: no check
 can name it.
 
@@ -335,7 +365,7 @@ reset with a box standing at the eye), or delete the fault from the test, and it
 ## The runner
 
 ```
-npm run test-project -- <project-folder> [--only <file-or-name>] [--trace <tag,tag,...|all>] [--cargo <t,t,...>] [--context <seconds>] [--jobs <n>] [--json]
+npm run test-project -- <project-folder> [--only <file-or-name>] [--trace <tag,tag,...|all>] [--cargo <t,t,...>] [--context <seconds>] [--jobs <n>] [--sample-hz <n> --csv <dir>] [--json]
 ```
 
 | exit | meaning |
@@ -343,7 +373,7 @@ npm run test-project -- <project-folder> [--only <file-or-name>] [--trace <tag,t
 | 0 | every check of every test passed (or the folder has no tests) |
 | 1 | a check failed: a verdict on the program |
 | 2 | usage / IO: bad arguments, no such folder, `--only` matching no test (it lists the tests there) |
-| 3 | the project failed to load (a missing program file, a broken part) or a test could not run (an invalid spec, a fault the scene cannot apply, a jam that caught nothing): not a verdict on the program. It outranks 1, so a mutation script that reads 1 as "caught" is never fooled by a broken copy |
+| 3 | the project failed to load (a missing program file, a broken part) or a test could not run (an invalid spec, a fault the scene cannot apply, a jam that caught nothing, a value fault on a tag no part wrote): not a verdict on the program. It outranks 1, so a mutation script that reads 1 as "caught" is never fooled by a broken copy |
 
 `--only` picks by name, exact first: the test's file name with or without `.test.json` (`--only sort` or
 `--only sort.test.json`), or its exact `name`. Only when nothing matches exactly does it fall back to a substring of
@@ -369,6 +399,23 @@ a tag that changes too often to read is cut to its first and last changes. `--tr
 `all`) through the whole run instead, and names any it never saw published. `--json` prints the verdicts, the
 lead-up of each failed check and the trace as one object, for an agent to read rather than scrape. This is how an
 agent that cannot look at a running scene sees what the program did.
+
+**`--sample-hz <n> --csv <dir>` writes a dataset**: one CSV per test, `<dir>/<test>.csv`, with a row every `1/n`
+simulated seconds, for a tool that learns from labelled runs. The two flags go together. The columns are:
+
+- `t`: the sample time, `k / n`. Its values are those of the first step at or after it.
+- one per tag, as the PLC saw it (the table the checks read): the `--trace` tags in the order given, or every tag
+  the run published, by name, when `--trace` is not given. A BOOL is `1` or `0`; a tag with no value yet is empty.
+- `<TAG>__true` for each tag a fault touched on the PLC side: the value the part reported before the fault, from the
+  same table the fault was applied to. Outside the fault it is the tag's own value (the tag column holds it as the
+  PLC holds it, so a REAL shows its 32-bit rounding).
+- `fault:<kind>:<target>` for each fault of the spec, `1` while it is in effect: `fault:sensorDisconnect:LT101`,
+  `fault:actuatorDead:m1`, `fault:commsLoss:all`. A second fault of the same kind on the same target ends in `#2`.
+- `label`: the kinds of the faults in effect, joined with `+` in the spec's order, or `normal`.
+
+A row's fault columns and label say which faults acted on the values in that row. `--trace` still prints its
+changes as before; `--json` carries `csv: { path, rows, columns }` per test. `DatasetSampler`
+(core/project/projectTest.ts) does the sampling and writing.
 
 **Each test says how fast it ran**: `ran 720s in 72.8s, 9.9x real time (sim 45.3s, checks 27.1s, setup 0.4s)`, and
 `--json` carries the three times as `timing` per test, in milliseconds. `sim` is the physics steps and the program's
