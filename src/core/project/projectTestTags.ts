@@ -1,12 +1,13 @@
 // Which tags a project test reads and which it drives, for the wiring check (scripts/check-wiring.mjs): a tag that
-// only a test checks is read, and one only a test's input drives is written, so neither is a dangling wire.
+// only a test checks is read, and one only a test's input drives is written, so neither is a dangling wire. A SIM_ tag
+// an equipmentFault writes toward the parts is written too, so a part that reads it is not reading a dead wire.
 
 import { isOperand, type TestSpec } from './projectTest'
 
 export interface TestTagUse {
   /** tags a check reads: its `tag`, and a right-hand `{ tag }` operand */
   reads: string[]
-  /** tags the test drives: each input's `tag`, and a `commsLoss` fault's `statusTag` */
+  /** tags the test drives: each input's `tag`, a `commsLoss` fault's `statusTag`, and an `equipmentFault`'s `SIM_` tag */
   writes: string[]
 }
 
@@ -24,7 +25,10 @@ export function testTagUse(spec: TestSpec): TestTagUse {
     }
   }
   for (const i of spec.inputs ?? []) writes.add(i.tag)
-  for (const f of spec.faults ?? []) if (f.kind === 'commsLoss' && f.statusTag) writes.add(f.statusTag)
+  for (const f of spec.faults ?? []) {
+    if (f.kind === 'commsLoss' && f.statusTag) writes.add(f.statusTag)
+    else if (f.kind === 'equipmentFault') writes.add(f.tag)
+  }
   return { reads: [...reads], writes: [...writes] }
 }
 
