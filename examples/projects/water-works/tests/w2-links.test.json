@@ -1,0 +1,38 @@
+{
+  "name": "W2 control: link fallbacks: link 12 lost limits the intake to 36 (and PLC-03's level loop clamps to it; the stub's level sits at setpoint, so it stays there); link 13 lost holds the last fresh production setpoint 600 s then 45 on PLC-01, and clamps PLC-03's level loop to 36; link 23 lost holds a forced wash in step 1 until the permit is fresh again",
+  "duration": 1500,
+  "inputs": [
+    { "at": 0, "tag": "INIT_FLOW_SP", "value": 50 },
+    { "at": 0, "tag": "PLC03::INIT_PROD_SP", "value": 50 },
+    { "at": 1150, "tag": "PLC02::BW_FORCE_A", "value": true },
+    { "at": 1151, "tag": "PLC02::BW_FORCE_A", "value": false }
+  ],
+  "faults": [
+    { "at": 100, "until": 200, "kind": "commsLoss", "part": "link12", "inputs": "hold", "outputs": "hold" },
+    { "at": 300, "until": 1000, "kind": "commsLoss", "part": "link13", "inputs": "off", "outputs": "off" },
+    { "at": 1100, "until": 1300, "kind": "commsLoss", "part": "link23", "inputs": "hold", "outputs": "hold" }
+  ],
+  "checks": [
+    { "at": 99, "tag": "FLOW_SP", "min": 49.5, "max": 50.5 },
+    { "at": 103, "tag": "FLOW_SP", "min": 35.9, "max": 36.1 },
+    { "at": 103, "tag": "TX_FLOW_LIMIT", "min": 35.9, "max": 36.1 },
+    { "eventually": true, "from": 105, "until": 108, "tag": "ALM_LINK12", "equals": true },
+    { "at": 150, "tag": "PLC03::RX01_FLOW_LIMIT", "min": 35.9, "max": 36.1 },
+    { "at": 150, "tag": "PLC03::TX_PROD_SP", "min": 35.9, "max": 36.1 },
+    { "at": 206, "tag": "TX_FLOW_LIMIT", "min": 59.9, "max": 60.1 },
+    { "at": 206, "tag": "ALM_LINK12", "equals": false },
+    { "always": true, "from": 1, "tag": "P101A_RUN", "equals": true },
+
+    { "always": true, "from": 300, "until": 895, "tag": "FLOW_SP", "min": 35.9, "max": 36.1 },
+    { "always": true, "from": 905, "until": 1000, "tag": "FLOW_SP", "min": 44.9, "max": 45.1 },
+    { "eventually": true, "from": 305, "until": 308, "tag": "ALM_LINK13", "equals": true },
+    { "eventually": true, "from": 305, "until": 308, "tag": "PLC03::ALM_LINK13", "equals": true },
+    { "at": 400, "tag": "PLC03::TX_PROD_SP", "min": 35.9, "max": 36.1 },
+    { "at": 1010, "tag": "FLOW_SP", "min": 35.9, "max": 36.1 },
+    { "at": 1010, "tag": "ALM_LINK13", "equals": false },
+
+    { "eventually": true, "from": 1105, "until": 1108, "tag": "PLC02::ALM_LINK23", "equals": true },
+    { "always": true, "from": 1151, "until": 1300, "tag": "PLC02::BW_STEP_A", "equals": 1 },
+    { "eventually": true, "from": 1300, "until": 1310, "tag": "PLC02::BW_STEP_A", "equals": 3 }
+  ]
+}

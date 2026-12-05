@@ -1,0 +1,22 @@
+{
+  "name": "P-102 diaphragm wear, 6 running hours: FT102 falls at the same stroke, the filtered turbidity rises, DOSE_LO, then COAG_FAIL stops the works",
+  "duration": 18000,
+  "inputs": [
+    {"at": 0, "tag": "SIM_P102_DIAPHRAGM_LIFE_H", "value": 6}
+  ],
+  "faults": [
+    {"at": 600, "kind": "equipmentFault", "tag": "SIM_P102_DIAPHRAGM", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 5219, "tag": "ALM_P102_DOSE_LO", "equals": false},
+    {"eventually": true, "from": 5220, "until": 7080, "tag": "ALM_P102_DOSE_LO", "equals": true},
+    {"always": true, "from": 60, "until": 11999, "tag": "ALM_COAG_FAIL", "equals": false},
+    {"eventually": true, "from": 12000, "until": 13000, "tag": "ALM_COAG_FAIL", "equals": true},
+    {"at": 17000, "tag": "WORKS_STOP", "equals": true},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

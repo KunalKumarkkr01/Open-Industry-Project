@@ -1,0 +1,22 @@
+{
+  "name": "Planned rotation with ROTATE_H 1: P-401 at 20 min, P-501 at 40, P-101 at 60, then hourly; bumpless, no alarm",
+  "duration": 14400,
+  "inputs": [
+    {"at": 0, "tag": "ROTATE_H", "value": 1},
+    {"at": 0, "tag": "PLC03::ROTATE_H", "value": 1}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 1079, "tag": "PLC03::P401_DUTY_IS_A", "equals": true},
+    {"eventually": true, "from": 1080, "until": 1345, "tag": "PLC03::P401_DUTY_IS_A", "equals": false},
+    {"always": true, "from": 60, "until": 2279, "tag": "PLC03::P501_DUTY_IS_A", "equals": true},
+    {"eventually": true, "from": 2280, "until": 2545, "tag": "PLC03::P501_DUTY_IS_A", "equals": false},
+    {"always": true, "from": 60, "until": 3479, "tag": "P101_DUTY_IS_A", "equals": true},
+    {"eventually": true, "from": 3480, "until": 3745, "tag": "P101_DUTY_IS_A", "equals": false},
+    {"always": true, "tag": "ALM_P101_CHANGEOVER", "equals": false},
+    {"always": true, "tag": "PLC03::ALM_P401_CHANGEOVER", "equals": false},
+    {"always": true, "tag": "PLC03::ALM_P501_CHANGEOVER", "equals": false},
+    {"always": true, "from": 60, "tag": "ALM_ANY", "equals": false},
+    {"always": true, "from": 60, "tag": "PLC02::ALM_ANY", "equals": false},
+    {"always": true, "from": 60, "tag": "PLC03::ALM_ANY", "equals": false}
+  ]
+}

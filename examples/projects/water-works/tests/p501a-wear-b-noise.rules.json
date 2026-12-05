@@ -1,0 +1,7 @@
+{
+  "rules": [
+    {"name": "TRUTH_P501A_HEALTH goes 0 -> 1 -> 2", "kind": "sequence", "tag": "TRUTH_P501A_HEALTH", "values": [0,1,2], "from": 1},
+    {"name": "TRUTH_P501A_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P501A_HEALTH", "wear": ["TRUTH_P501A_BEARING"], "from": 1},
+    {"name": "TRUTH_P501A_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P501A_RUL_H", "runh": "TRUTH_P501A_RUNH", "tolerance": 0.001, "from": 1}
+  ]
+}

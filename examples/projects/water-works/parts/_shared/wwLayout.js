@@ -113,22 +113,116 @@ export const WW_CLEARANCE = {
 }
 
 /**
+ * The end-suction pump sets (wwEquipment.js draws them from one downloaded model, docs/wtp3/layout.md): the model's
+ * uniform scale `k`, the concrete plinth under its baseplate, and `yaw` (0: shaft along +X with the suction end at -X).
+ * The suction and discharge nozzles below follow from these. Example: WW_PUMP_SETS.P501A.k is 1.3.
+ */
+export const WW_PUMP_SETS = {
+  P101A: { k: 1.1, plinth: 0.2, yaw: 0 },
+  P101B: { k: 1.1, plinth: 0.2, yaw: 0 },
+  P203: { k: 1.2, plinth: 0.2, yaw: 0 },
+  P501A: { k: 1.3, plinth: 0.25, yaw: 0 },
+  P501B: { k: 1.3, plinth: 0.25, yaw: 0 },
+}
+
+/**
  * Every nozzle piping draws from or to (§11.4): `at` the flange face [x, y, z], `dir` the outward unit vector, `dn` the
- * nominal bore. Piping (W4) owns every flange at a nozzle. The ones below follow from §3 and §9 alone.
+ * nominal bore of the flange. Piping (W4) owns every flange at a nozzle; the equipment (W3) draws the stub or the pump
+ * flange it bolts to. Vessel nozzles stand 0.2 m (steel tanks) or 0.15 m (filter boxes) off the shell. A nozzle that
+ * moves is recorded in docs/wtp3/layout.md with its old and new position.
  *
- * TODO (W3): the nozzles §9 does not fix, which the equipment models decide:
- *   T101_OVERFLOW (+3.0, to drain), P101A/B_SUCTION and _DISCHARGE, T102_OUTLET, P102_SUCTION and _DISCHARGE,
- *   MX102_DOSING_QUILL, T103_INLET (at the base), T103_OUTLET (weir +8.1 into the influent channel),
- *   T103_OVERFLOW (+8.25), F201A/B_INLET (weirs at +7.7), F201A/B_OUTLET, _BACKWASH, _AIR, _DRAIN, _WASTE and
- *   _OVERFLOW (+7.5), OUTLET_WEIR_BOX_IN / _OUT, FTW_WEIR_BOX_IN / _OUT, T301_OVERFLOW (+3.0),
- *   P203_SUCTION and _DISCHARGE, B204_INLET and _DISCHARGE, P501A/B_SUCTION and _DISCHARGE, T401_OUTLET,
- *   P401A/B_SUCTION and _DISCHARGE, the AIT sample points.
+ * Instrument tappings on the equipment (W4 seats the instrument on them) end in `_LT`, `_LS`, `_DP` or `_SAMPLE`.
  */
 export const WW_NOZZLES = {
+  // ---- T-101 raw-water tank: shell outer radius 1.51, nozzle stubs 0.2 long ----
   // XV-101 at (-17.2, 2.9, -6.0) on the raw line from the west wall: T-101's west shell at that height (§9.2)
-  T101_INLET: { at: [-16.5, 2.9, -6.0], dir: [-1, 0, 0], dn: 100 },
+  T101_INLET: { at: [-16.71, 2.9, -6.0], dir: [-1, 0, 0], dn: 100 },
   // the DN150 side outlet with its vortex breaker, centreline 0.25 m above the floor (§3.2), on the east side (§9.2)
-  T101_OUTLET: { at: [-13.5, 0.25, -6.0], dir: [1, 0, 0], dn: 150 },
+  T101_OUTLET: { at: [-13.29, 0.25, -6.0], dir: [1, 0, 0], dn: 150 },
+  // overflow at +3.0 (§3.1): the back shell, to the drain along the rack
+  T101_OVERFLOW: { at: [-15.0, 2.95, -7.71], dir: [0, 0, -1], dn: 100 },
+  // LT-101's radar on the roof, and LSHH-101 (95 %, +2.85) on the shell's north-east side
+  T101_LT: { at: [-14.4, 3.42, -6.6], dir: [0, 1, 0], dn: 80 },
+  T101_LS: { at: [-13.519, 2.85, -6.855], dir: [0.866, 0, -0.5], dn: 50 },
+
+  // ---- intake pumps (WW_PUMP_SETS): suction flange facing T-101 (-X), discharge flange on top of the casing. The
+  // pump flanges are the model's; piping reduces T-101's DN150 to the DN100 suction (§3.2) and increases the discharge ----
+  P101A_SUCTION: { at: [-10.9931, 0.4377, -7.2], dir: [-1, 0, 0], dn: 100 },
+  P101A_DISCHARGE: { at: [-10.8938, 0.6624, -7.2], dir: [0, 1, 0], dn: 50 },
+  P101B_SUCTION: { at: [-10.9931, 0.4377, -4.8], dir: [-1, 0, 0], dn: 100 },
+  P101B_DISCHARGE: { at: [-10.8938, 0.6624, -4.8], dir: [0, 1, 0], dn: 50 },
+
+  // ---- MX-102 static mixer: a flanged DN100 spool in the rising main at x -8.5, z -6.0, y 2.5 ... 3.4 ----
+  MX102_INLET: { at: [-8.5, 2.5, -6.0], dir: [0, -1, 0], dn: 100 },
+  MX102_OUTLET: { at: [-8.5, 3.4, -6.0], dir: [0, 1, 0], dn: 100 },
+  // the dosing quill's boss on the mixer's inlet end, facing the rack (-Z)
+  MX102_DOSING_QUILL: { at: [-8.5, 2.62, -6.2], dir: [0, 0, -1], dn: 15 },
+
+  // ---- T-102 coagulant IBC in its bund, P-102 on the bund's east wall panel (pump front +X) ----
+  // the IBC's bottom outlet valve, facing the pump
+  T102_OUTLET: { at: [-14.04, 0.3, 4.0], dir: [1, 0, 0], dn: 50 },
+  T102_LT: { at: [-14.7, 1.4, 3.75], dir: [0, 1, 0], dn: 50 },
+  // the metering pump's dosing head: suction valve below the head, discharge valve above it
+  P102_SUCTION: { at: [-13.11, 0.94, 4.2], dir: [0, 0, 1], dn: 15 },
+  P102_DISCHARGE: { at: [-13.11, 1.1, 4.2], dir: [0, 1, 0], dn: 15 },
+
+  // ---- T-103 flocculator: base +3.6, shell outer radius 1.51, nozzle stubs 0.2 long ----
+  // inlet at the base from the rising main (§3.3, R18), on the west side
+  T103_INLET: { at: [-5.71, 3.85, -4.0], dir: [-1, 0, 0], dn: 100 },
+  // the outlet launder behind the +8.1 weir, out of the east shell into the splitter box's west face
+  T103_OUTLET: { at: [-2.29, 7.85, -4.0], dir: [1, 0, 0], dn: 200 },
+  // overflow at +8.25 to the works drain, on the back shell
+  T103_OVERFLOW: { at: [-4.0, 8.25, -5.71], dir: [0, 0, -1], dn: 150 },
+
+  // ---- influent splitter box (x -2.1 ... -1.1, z -5 ... -3, base +7.3, top +8.3) ----
+  SPLITTER_IN: { at: [-2.1, 7.85, -4.0], dir: [-1, 0, 0], dn: 200 },
+  // the chambers behind the two +7.7 weirs, each drained to its filter
+  SPLITTER_OUT_A: { at: [-1.1, 7.45, -3.5], dir: [1, 0, 0], dn: 150 },
+  SPLITTER_OUT_B: { at: [-1.1, 7.45, -4.5], dir: [1, 0, 0], dn: 150 },
+
+  // ---- F-201A/B: steel boxes 2.5 x 2.0, floor +3.6, front wall z -4.0, stubs 0.15 long (to z -3.85) ----
+  // Front wall, plenum row (centre +3.85): air, backwash water, filter-to-waste, filtered water. Above the bed: the
+  // washwater drain out of the gullet at the box's west end, and the influent just over the trough lip (submerged).
+  F201A_AIR: { at: [-0.4, 3.85, -3.85], dir: [0, 0, 1], dn: 100 },
+  F201A_BACKWASH: { at: [0.15, 3.85, -3.85], dir: [0, 0, 1], dn: 200 },
+  F201A_WASTE: { at: [0.75, 3.85, -3.85], dir: [0, 0, 1], dn: 150 },
+  F201A_OUTLET: { at: [1.35, 3.85, -3.85], dir: [0, 0, 1], dn: 150 },
+  F201A_DRAIN: { at: [0.9, 5.0, -6.15], dir: [0, 0, -1], dn: 250 },
+  F201A_INLET: { at: [0.0, 5.75, -3.85], dir: [0, 0, 1], dn: 150 },
+  // the overflow (crest +7.5 in an internal box) out of the back wall, to the works drain
+  F201A_OVERFLOW: { at: [1.4, 7.3, -6.15], dir: [0, 0, -1], dn: 150 },
+  // DPT-202A's tappings: over the bed and into the plenum
+  F201A_DP_HI: { at: [1.05, 5.4, -3.85], dir: [0, 0, 1], dn: 15 },
+  F201A_DP_LO: { at: [1.05, 3.75, -3.85], dir: [0, 0, 1], dn: 15 },
+  F201B_AIR: { at: [2.6, 3.85, -3.85], dir: [0, 0, 1], dn: 100 },
+  F201B_BACKWASH: { at: [3.15, 3.85, -3.85], dir: [0, 0, 1], dn: 200 },
+  F201B_WASTE: { at: [3.75, 3.85, -3.85], dir: [0, 0, 1], dn: 150 },
+  F201B_OUTLET: { at: [4.35, 3.85, -3.85], dir: [0, 0, 1], dn: 150 },
+  F201B_DRAIN: { at: [3.9, 5.0, -6.15], dir: [0, 0, -1], dn: 250 },
+  F201B_INLET: { at: [3.0, 5.75, -3.85], dir: [0, 0, 1], dn: 150 },
+  F201B_OVERFLOW: { at: [4.4, 7.3, -6.15], dir: [0, 0, -1], dn: 150 },
+  F201B_DP_HI: { at: [4.05, 5.4, -3.85], dir: [0, 0, 1], dn: 15 },
+  F201B_DP_LO: { at: [4.05, 3.75, -3.85], dir: [0, 0, 1], dn: 15 },
+
+  // ---- the weir boxes on the roof ----
+  // filtered water in from the header (y 4.2); out through the roof into compartment 1 (the drop, inside T-301)
+  OUTLET_WEIR_BOX_IN: { at: [-0.95, 4.2, -7.2], dir: [1, 0, 0], dn: 150 },
+  OUTLET_WEIR_BOX_OUT: { at: [-1.6, 3.25, -7.2], dir: [0, -1, 0], dn: 200 },
+  // the hypochlorite dose point over the drop (§3.6)
+  OUTLET_WEIR_BOX_DOSE: { at: [-1.35, 5.68, -7.0], dir: [0, 1, 0], dn: 15 },
+  FTW_WEIR_BOX_IN: { at: [-1.05, 4.75, -2.9], dir: [1, 0, 0], dn: 150 },
+  FTW_WEIR_BOX_OUT: { at: [-2.15, 3.85, -2.9], dir: [-1, 0, 0], dn: 150 },
+
+  // ---- T-301 clear-well ----
+  // overflow at +3.0 out of compartment 1 through the back wall, to the drain along the rack
+  T301_OVERFLOW: { at: [-5.0, 2.9, -8.3], dir: [0, 0, -1], dn: 200 },
+  // roof tappings over compartment 5, in front of the roof walkway and west of the stair to the filter platform:
+  // LT-301, LSHH-301, LSLL-301
+  T301_LT: { at: [-4.4, 3.75, -0.25], dir: [0, 1, 0], dn: 100 },
+  T301_LSHH: { at: [-3.8, 3.75, -0.25], dir: [0, 1, 0], dn: 50 },
+  T301_LSLL: { at: [-3.2, 3.75, -0.25], dir: [0, 1, 0], dn: 50 },
+  // AIT-401's sample point: through the roof into compartment 1, after the drop, beside its panel
+  T301_AIT401_SAMPLE: { at: [-0.9, 3.75, -7.3], dir: [0, 1, 0], dn: 15 },
   // P-203's suction leaves the compartment-5 sump through the front wall at x 5.2, y 0.15 (§3.6, §9.2); DN300 is the
   // bellmouth's size, the pipe's is W4's
   T301_P203_SUCTION: { at: [5.2, 0.15, 0.3], dir: [0, 0, 1], dn: 300 },
@@ -136,8 +230,54 @@ export const WW_NOZZLES = {
   // is the bellmouth's size, the pipe's is W4's
   T301_P501A_SUCTION: { at: [6.3, 0.15, -1.1], dir: [1, 0, 0], dn: 250 },
   T301_P501B_SUCTION: { at: [6.3, 0.15, -0.4], dir: [1, 0, 0], dn: 250 },
+
+  // ---- P-203 backwash pump (WW_PUMP_SETS): suction at -X, discharge on top, under the riser at x 4.6 ----
+  P203_SUCTION: { at: [4.662, 0.4593, 2.0], dir: [-1, 0, 0], dn: 125 },
+  P203_DISCHARGE: { at: [4.7704, 0.7045, 2.0], dir: [0, 1, 0], dn: 65 },
+
+  // ---- B-204 in its acoustic hood (x -3.4 ... -1.6, z 1.55 ... 2.85, top +1.6) ----
+  // the inlet filter-silencer's outlet into the hood's west face (drawn with the blower; PT-206 taps here)
+  B204_INLET: { at: [-3.4, 1.1, 2.2], dir: [-1, 0, 0], dn: 150 },
+  // the discharge through the hood's roof, after the package's silencer and non-return valve
+  B204_DISCHARGE: { at: [-2.0, 1.75, 2.0], dir: [0, 1, 0], dn: 100 },
+
+  // ---- high-lift pumps (WW_PUMP_SETS) ----
+  P501A_SUCTION: { at: [8.9172, 0.5309, -6.6], dir: [-1, 0, 0], dn: 125 },
+  P501A_DISCHARGE: { at: [9.0346, 0.7965, -6.6], dir: [0, 1, 0], dn: 65 },
+  P501B_SUCTION: { at: [8.9172, 0.5309, -4.0], dir: [-1, 0, 0], dn: 125 },
+  P501B_DISCHARGE: { at: [9.0346, 0.7965, -4.0], dir: [0, 1, 0], dn: 65 },
+
+  // ---- T-401 hypochlorite tank in its bund; P-401A/B on the bund's west wall panel (pump fronts -X) ----
+  // the suction lance's head on the tank's lid
+  T401_OUTLET: { at: [14.12, 1.03, 6.0], dir: [0, 1, 0], dn: 15 },
+  T401_LT: { at: [13.86, 1.03, 6.1], dir: [0, 1, 0], dn: 50 },
+  P401A_SUCTION: { at: [12.355, 0.94, 5.2], dir: [0, 0, -1], dn: 15 },
+  P401A_DISCHARGE: { at: [12.355, 1.1, 5.2], dir: [0, 1, 0], dn: 15 },
+  P401B_SUCTION: { at: [12.355, 0.94, 6.4], dir: [0, 0, -1], dn: 15 },
+  P401B_DISCHARGE: { at: [12.355, 1.1, 6.4], dir: [0, 1, 0], dn: 15 },
   // the outgoing main leaves through the east wall at z = -5.6, y 1.0 (§9.2)
   HALL_MAIN_OUT: { at: [19.98, 1.0, -5.6], dir: [1, 0, 0], dn: 150 },
   // the raw supply enters through the west wall at z = -6 (§9.2), at XV-101's height
   HALL_RAW_IN: { at: [-19.98, 2.9, -6.0], dir: [-1, 0, 0], dn: 100 },
 }
+
+/**
+ * The actuated valves (§3.9): wafer butterfly valves with pneumatic rack-and-pinion actuators, drawn and driven by
+ * wwEquipment.js (body, actuator and the turning position indicator on top). `at` is the body's centre, `dir` the run's
+ * direction (the flow), `dn` the bore and `len` the face-to-face length (EN 558 series 20). Piping (W4) draws the two
+ * flanges the wafer is clamped between: its upstream face is at - dir x len/2, its downstream face at + dir x len/2.
+ * The filter valves bolt straight onto their filter's nozzle, so their gallery stays the pipe runs' alone.
+ * Example: WW_VALVES.XV212A is P-203's backwash water into F-201A's plenum.
+ */
+export const WW_VALVES = (() => {
+  const wafer = { 100: 0.052, 150: 0.056, 200: 0.06, 250: 0.068 }
+  // a valve bolted to a nozzle's flange face, its body on the far side of the face
+  const onNozzle = (n) => {
+    const len = wafer[n.dn]
+    return { at: n.at.map((c, k) => +(c + (n.dir[k] * len) / 2).toFixed(4)), dir: n.dir, dn: n.dn, len }
+  }
+  const out = { XV101: { at: [-17.2, 2.9, -6.0], dir: [1, 0, 0], dn: 100, len: wafer[100] } }
+  const ofFilter = { 210: 'INLET', 211: 'OUTLET', 212: 'BACKWASH', 213: 'AIR', 214: 'DRAIN', 215: 'WASTE' }
+  for (const x of ['A', 'B']) for (const [v, nozzle] of Object.entries(ofFilter)) out[`XV${v}${x}`] = onNozzle(WW_NOZZLES[`F201${x}_${nozzle}`])
+  return out
+})()

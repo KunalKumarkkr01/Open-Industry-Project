@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {"name": "the stroke reaches the 15 mg/L line within 60 s of AIT101 passing 10 NTU (dose = 5 + NTU)", "kind": "order", "from": 3000, "first": {"tag": "AIT101", "op": ">=", "value": 10}, "then": {"tag": "P102_SPEED_SP", "op": ">=", "value": {"tag": "FT101", "scale": 0.46875}}, "within": 60, "firstOnly": true},
+    {"name": "the stroke falls below the 15 mg/L line within 60 s of AIT101 falling past 10 NTU", "kind": "order", "from": 25000, "first": {"tag": "AIT101", "op": "<=", "value": 10}, "then": {"tag": "P102_SPEED_SP", "op": "<", "value": {"tag": "FT101", "scale": 0.46875}}, "within": 60, "firstOnly": true},
+    {"name": "more washes during the event: at least 2 in 3600-28800 s", "kind": "countStarts", "when": {"any": [{"tag": "PLC02::BW_STEP_A", "op": "==", "value": 3},{"tag": "PLC02::BW_STEP_B", "op": "==", "value": 3}]}, "from": 3600, "to": 28800, "min": 2},
+    {"name": "every filter-to-waste of A ends on the ripening rule, before FTW_MAX (1800 s)", "kind": "durations", "when": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 8}, "max": 1790, "minCount": 1},
+    {"name": "every filter-to-waste of B ends on the ripening rule, before FTW_MAX (1800 s)", "kind": "durations", "when": {"tag": "PLC02::BW_STEP_B", "op": "==", "value": 8}, "max": 1790, "minCount": 1},
+    {"name": "each drain-down of filter A follows a permit (normal or urgent) held the second before", "kind": "atStarts", "anchor": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 3}, "offset": -1, "then": {"any": [{"tag": "PLC02::RX03_BW_PERMIT", "op": "==", "value": true},{"tag": "PLC02::RX03_BW_PERMIT_URGENT", "op": "==", "value": true}]}},
+    {"name": "each drain-down of filter B follows a permit (normal or urgent) held the second before", "kind": "atStarts", "anchor": {"tag": "PLC02::BW_STEP_B", "op": "==", "value": 3}, "offset": -1, "then": {"any": [{"tag": "PLC02::RX03_BW_PERMIT", "op": "==", "value": true},{"tag": "PLC02::RX03_BW_PERMIT_URGENT", "op": "==", "value": true}]}},
+    {"name": "never both out: filter A in steps 3-7 means B in service (0 or 1)", "kind": "whileThen", "from": 1, "when": [{"tag": "PLC02::BW_STEP_A", "op": ">=", "value": 3},{"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 7}], "then": {"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 1}, "minRows": 0},
+    {"name": "never both out: filter B in steps 3-7 means A in service (0 or 1)", "kind": "whileThen", "from": 1, "when": [{"tag": "PLC02::BW_STEP_B", "op": ">=", "value": 3},{"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 7}], "then": {"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 1}, "minRows": 0}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "Link 23 lost (hold) with a wash requested: no wash leaves the wait while it is down, no BW_HELD, the wash starts within 300 s of its return",
+  "duration": 10800,
+  "inputs": [
+    {"at": 3700, "tag": "PLC02::BW_FORCE_A", "value": true},
+    {"at": 3701, "tag": "PLC02::BW_FORCE_A", "value": false}
+  ],
+  "faults": [
+    {"at": 3600, "until": 7200, "kind": "commsLoss", "part": "link23", "inputs": "hold", "outputs": "hold"}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 3599, "tag": "PLC02::ALM_LINK23", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3607, "tag": "PLC02::ALM_LINK23", "equals": true},
+    {"always": true, "from": 7210, "tag": "PLC02::ALM_LINK23", "equals": false},
+    {"always": true, "from": 60, "until": 3599, "tag": "PLC03::ALM_LINK23", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3607, "tag": "PLC03::ALM_LINK23", "equals": true},
+    {"always": true, "from": 7210, "tag": "PLC03::ALM_LINK23", "equals": false},
+    {"always": true, "from": 3600, "until": 7200, "tag": "PLC02::BW_STEP_A", "max": 1},
+    {"always": true, "tag": "PLC02::ALM_BW_HELD", "equals": false},
+    {"eventually": true, "from": 7200, "until": 7500, "tag": "PLC02::BW_STEP_A", "equals": 3}
+  ]
+}

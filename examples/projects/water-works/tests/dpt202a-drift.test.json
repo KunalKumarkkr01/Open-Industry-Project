@@ -1,0 +1,16 @@
+{
+  "name": "DPT202A drifts up 2e-6 bar/s: A washes early on the drifted reading, the post-wash plausibility check latches the fault, never two A washes within 4 h",
+  "duration": 86400,
+  "faults": [
+    {"at": 600, "kind": "sensorDrift", "tag": "PLC02::DPT202A", "rate": 0.000002}
+  ],
+  "checks": [
+    {"eventually": true, "from": 60000, "until": 86400, "tag": "PLC02::ALM_DPT202A_FAULT", "equals": true},
+    {"always": true, "from": 60, "until": 59999, "tag": "PLC02::ALM_DPT202A_FAULT", "equals": false},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

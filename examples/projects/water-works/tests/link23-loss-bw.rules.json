@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"name": "no backwash leaves the wait while link 23 is down", "kind": "whileThen", "from": 3610, "to": 7200, "when": {"tag": "PLC02::ALM_LINK23", "op": "==", "value": true}, "then": {"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 1}},
+    {"name": "a drain-down only follows a fresh permit", "kind": "atStarts", "anchor": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 3}, "offset": -1, "then": {"any": [{"tag": "PLC02::RX03_BW_PERMIT", "op": "==", "value": true},{"tag": "PLC02::RX03_BW_PERMIT_URGENT", "op": "==", "value": true}]}, "from": 7200}
+  ]
+}

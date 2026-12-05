@@ -1,6 +1,13 @@
 # Water treatment works (WTP-3): build contract, v2
 
-**Changelog.** v2.1 applies the coordinator's decisions on the W0 scaffold report (`docs/wtp3/scaffold.md`). The
+**Changelog.** v2.2 is the W1/W2 integration (`docs/wtp3/scenarios-int.md`, `requests/W1.md` and `W2.md`): W1's source
+checks applied (MX-102 G, Ten States §4.2.3, EPA Table 3-2, B403, Wagner n = 2, García-Ávila k₂₀, the IESWTR trigger,
+the ISO zones and WHO wording confirmed); run feedback and ZSC semantics stated (§7); P5's air law and P23's test
+restated; C-01-1's low-level exception; `P102_MAINT` for 5 min is a coagulant failure (C-01-4, R-W2-4); the condition
+hold's causes, the wash machines' hold and the gap timers after an aborted wash (R-W2-3.4–3.6); staggered handover ramps
+for the VFD pairs (§7.1); r₀ stays fixed (§7.4); `p101a-cavitation` restated (§10.2).
+
+v2.1 applies the coordinator's decisions on the W0 scaffold report (`docs/wtp3/scaffold.md`). The
 changes:
 
 - **Links.** Every TX tag that two links read now has a copy per link (`TX_HB_L12`, `TX_HB_L13`, …,
@@ -322,8 +329,9 @@ is at least 0.35 m thick (underside +3.25, top +3.6) [Assumed: structural layout
 ### 3.3 Stage 2: coagulation and flocculation (PLC-01)
 
 - **Coagulant.**
-  - Liquid aluminium sulphate, 48 % w/w as Al₂(SO₄)₃·14H₂O, density 1.33 kg/L, so 640 g of dry alum per litre
-    [Verify: AWWA B403 product strength].
+  - Liquid aluminium sulphate, 48 % w/w as Al₂(SO₄)₃·14H₂O, density 1.33 kg/L, so 640 g of dry alum per litre.
+    ANSI/AWWA B403-16 (Foreword I.A) gives liquid alum up to 48.5 % as dry product, at a specific gravity of typically
+    1.335: 647 g/L, so 640 g/L is within 1 % (checked v2.2).
   - T-102 day tank: 1000 L IBC in a bund.
 - **Dose model (P10).**
   - The jar-test optimum is **D_opt = 5 + 1.0 × NTU_raw mg/L**, clamped to 8–40 mg/L [Assumed: a linear jar-test
@@ -339,16 +347,16 @@ is at least 0.35 m thick (underside +3.25, top +3.6) [Assumed: structural layout
   - DN100, six elements, 0.9 m long, on the rising main after FT-101. Loss coefficient K = 2.0 on the pipe velocity
     head.
   - At 62 m³/h: 2.1 m/s, t = 0.43 s, h_L = 0.45 m, **G = √(g·h_L / (ν·t)) ≈ 3000 s⁻¹** at 15 °C.
-  - G is 2100 s⁻¹ at 48 m³/h and 1330 s⁻¹ at 36 m³/h. That is within the in-line rapid-mix range of about
+  - G is 2040 s⁻¹ at 48 m³/h and 1330 s⁻¹ at 36 m³/h (G ∝ Q^1.5; v2.1 said 2100 at 48 m³/h). That is within the in-line rapid-mix range of about
     1000–5000 s⁻¹ (MWH ch. 9).
 - **T-103 flocculator** (R7, R18).
   - **Ø 3.0 m**, 4.5 m water depth: **31.8 m³**. Tank height 4.8 m. Overflow at +8.25 to the works drain.
-  - Detention: **31.8 min at the rated 60 m³/h** and 40 min at 48 m³/h. Ten States §4.2.2 asks for at least 30 min
+  - Detention: **31.8 min at the rated 60 m³/h** and 40 min at 48 m³/h. Ten States §4.2.3 b asks for at least 30 min
     (v1's Ø 2.8 m tank gave 28 min). Ten States also recommends compartments in series. This is one compartment
-    [Assumed: deviation from Ten States §4.2.2, a single compartment].
+    [Assumed: deviation from Ten States §4.2.3, a single compartment].
   - **Inlet at the base, outlet at the top.** The flocculated water leaves over a weir at +8.1 into the influent
     channel (R18). An inlet at the top beside a top outlet would short-circuit.
-  - **M-103 paddle flocculator on a VFD.** Ten States §4.2.2 asks for variable-speed drives with a paddle tip speed
+  - **M-103 paddle flocculator on a VFD.** Ten States §4.2.3 c asks for variable-speed drives with a paddle tip speed
     of 0.5–3.0 ft/s (**0.15–0.9 m/s**). v1's hydrofoil on a fixed-speed motor had a 2.0 m/s tip, so it is replaced:
     - A vertical-shaft paddle reel, Ø 2.2 m (tip radius 1.1 m), with two arms each carrying two blades 0.15 m wide
       over 3.6 m of height: paddle area A_p = 1.10 m², 8 % of the tank's vertical section (below the usual 15–20 %
@@ -408,7 +416,8 @@ is at least 0.35 m thick (underside +3.25, top +3.6) [Assumed: structural layout
   - Underdrain and nozzles: 0.10 m at 5 m/h, in Q².
   - The deposit term multiplies the media term by (1 + β σ), with WTP-B's β = 2.2·10⁻³ m²/g.
   - The captured solids are raw TSS (1.5 mg/L per NTU) **plus the alum floc, 0.44 mg/L per mg/L of alum** (Cornwell
-    sludge formula, AWWA 1987; MWH ch. 21) [Verify].
+    sludge formula, AWWA 1987; MWH ch. 21). The 0.44 counts the hydroxide as Al(OH)₃·3H₂O (checked v2.2 through a
+    paper citing Cornwell et al. 1987; the AWWARF handbook itself was not reachable).
   - Terminal head loss: **0.19 bar (1.94 m)** across the bed and underdrain at 5 m/h and 15 °C. That is a deposit of
     **σ_T = 1306 g/m²** (β σ_T = 2.87). The space from the outlet weir (+5.2) to the overflow (+7.5) is 2.3 m.
 - **Level of a filter at deposit fraction f = σ/σ_T** (15 °C): z = 5.2 + 0.475 (1 + 2.87 f)(v/5) + 0.10 (v/5)².
@@ -512,8 +521,8 @@ protects its machines. It does not hide it (§3.6, scenario `shortage-dirty-filt
     - Compartment 1 is at the back (inside z −8.0 … −6.4) and receives the filtered water.
     - Compartment 5 is at the front (z −1.6 … 0.0) and holds the pump sump.
   - The five-tanks-in-series model gives T10/T = 0.487, a baffling factor of about 0.5. That is more conservative
-    than the US EPA's "superior" (0.7) for serpentine baffling (US EPA 1999, baffling-factor table) [Verify: table
-    number].
+    than the US EPA's "superior" (0.7) for serpentine baffling (EPA 815-R-99-013 §3.2.4.1, Table 3-2; Table 4-2 in the
+    2020 edition, EPA 815-R-20-003, with the same values).
   - LT-301 span 0–3.0 m above the clear-well floor (0–100 %).
 - **Pump suction sump.** A 1.5 × 1.5 m sump, 1.0 m deep below the clear-well floor, in the front-east corner of
   compartment 5 (inside x 4.5 … 6.0, z −1.5 … 0.0).
@@ -558,7 +567,8 @@ protects its machines. It does not hide it (§3.6, scenario `shortage-dirty-filt
   - The physics also publishes **TRUTH_CT_INST** = C₅ × 0.487 × V/Q_out, on the instantaneous outflow. It is for
     information only, and no pass criterion uses it.
 - **CT criterion.** Free chlorine ≥ 0.5 mg/L after ≥ 30 min of contact at pH < 8, which is **CT ≥ 15 mg·min/L** (WHO
-  GDWQ 4th ed.) [Verify: wording]. Every "TRUTH_CT ≥ 15" in this contract uses the basis above.
+  GDWQ 4th ed. with the 1st addendum, 2017, Table 8.16: "a residual concentration of free chlorine of ≥ 0.5 mg/l after
+  at least 30 min contact time at pH < 8.0"). Every "TRUTH_CT ≥ 15" in this contract uses the basis above.
   - At the 25 % CT low-low level and the 70 m³/h design flow: T10 = 30 min, so CT = 30 at the 1.0 mg/L target.
   - **Worst-case wash at the normal permit:** the level ends at 31.3 % (90 m³). Q̄₆₀ = 64.4 + 17.7 = 82 m³/h, so
     T10 = 32 min and CT ≥ 29 at C₅ ≥ 0.9.
@@ -605,7 +615,8 @@ protects its machines. It does not hide it (§3.6, scenario `shortage-dirty-filt
     (filtered water into the clear-well, 0–100 m³/h).
 - **Chlorine model** (P15, P16).
   - Each compartment is a CSTR. Arrhenius bulk decay with k₂₀ 0.15/h and θ 1.08 (v2), so k = 0.10/h at 15 °C and
-    0.22/h at 25 °C. The filtered turbidity adds an instant demand of 0.1 + 0.3 × NTU mg/L (v2), about 0.12 mg/L.
+    0.22/h at 25 °C. Source for k₂₀: García-Ávila et al., MethodsX 7 (2020) 101002, a measured mean of 0.154 h⁻¹ at
+    16–19 °C (WTP-B's "Rossman 1994" attribution does not hold: Rossman's quoted bulk value is 0.023 h⁻¹). The filtered turbidity adds an instant demand of 0.1 + 0.3 × NTU mg/L (v2), about 0.12 mg/L.
   - Outlet over inlet residual at 75 %:
 
     | Flow | 5 °C | 15 °C | 25 °C |
@@ -634,7 +645,9 @@ protects its machines. It does not hide it (§3.6, scenario `shortage-dirty-filt
   The pressure setpoint is **4.0 bar g** [Assumed: a small network with no service reservoir, direct pumping].
 - **System curve seen by the pumps:** H = p_set/ρg + 1.0 − z_CW + 3.0·(Q/70)² m. The last term is the works pipework.
 - **Network model** (P17): **Q = D(t) · (p_out/4.0 bar)^0.5**. Demand is pressure-dependent with the orifice
-  exponent 0.5 (leakage and open taps; Wagner et al. 1988; Germanopoulos 1985) [Verify].
+  exponent 0.5 (leakage and open taps): Wagner, Shamir and Marks 1988, q/q_req = ((H − H_min)/(H_des − H_min))^(1/n)
+  with n = 2 and H_min = 0 (Tanyimboh et al. 2003). Germanopoulos's demand term is exponential, not a 0.5 power, so
+  he is no longer cited for it.
 - **Results.**
 
   | Case | Value |
@@ -692,7 +705,7 @@ tests are named `P<n> › <what>`. The module is `parts/_shared/wwPhysics.js` (�
 | P2 | **Mass balance** for every vessel: T-101, T-102, T-103, F-201A/B (water above the bed), the five clear-well compartments with the sump, T-401. ΔV = ∫(Q_in − Q_out − Q_overflow)dt within 0.1 %. **Works balance:** raw in = demand + overflows + washwater (drain-down and wash) + filter-to-waste + ΔΣV, within 0.1 % over 24 h. Every overflow is reported as TRUTH_<TANK>_OVERFLOW (m³/h). | A unit test per vessel, plus `massBalance` rules on the TRUTH_ volumes and flows, with `flowUnit: "m3/h"` and volume `unit: "m3"` (§10.5). | H6, Q2, Q3, C10 |
 | P3 | **Gravity cascade.** Floc to filters: free fall over the inlet weirs. Influent splitting: equal shares to the open inlets, all of it to one when the other is shut, none when both are shut (the floc tank then rises to its +8.25 overflow). Filter outflow follows its level above the +5.2 weir crest through the bed's resistance (P11), with filter storage (A dh/dt). The service outflow passes the outlet valve to the common header and outlet weir box; the filter-to-waste outflow passes XV-215x over its own +5.2 weir to drain (R11). A filter with its outlet and filter-to-waste valves shut passes nothing. | Unit: two filters at equal deposit split 50/50; a shut inlet sends 100 % to the other; the level rises with deposit at constant flow; zero flow with both outlets shut; the filter-to-waste rate at a given level equals the service rate. | H6, R11 |
 | P4 | **One consistent operating point** for every centrifugal pump: flow, head, discharge pressure, shaft power and current come from one solved point on H = H0 s² − K Q² against its system curve. Two pumps in parallel during a changeover share one header, each at its own speed; a pump whose shut-off head is below the header head delivers nothing (its non-return valve shuts). Cavitation and air act by cutting the head and re-solving. | Unit, per pump: the discharge is on the system curve within 0.01 bar. In parallel at equal speed, the combined Q is greater than one pump's and less than twice it; at 70 % and 85 % on P-101 the slower pump delivers 0. | H2, C2 |
-| P5 | **NPSH and submergence.** NPSHa comes from the tank level, p_v(T) (Antoine) and the suction loss; each pump has its own NPSHr. Minimum submergence is S = D(1 + 2.3 Fr) (ANSI/HI 9.8). A pump drawing T-101 or the clear-well below S entrains air and loses prime: its current falls to no-load, and its vibration and temperature rise. The clear-well level is followed down to the sump floor (−1.0 m) through the 2.25 m² sump. | Unit: NPSHa of P-101 at 0.5 m and 62 m³/h is 10.4 ± 0.5 m. P-501 drawing at −0.5 m (bellmouth face −0.8 m, S 0.40 m) shows air > 0.3 and current ≤ 1.1 × no-load; at +0.3 m (LSLL) it shows air = 0. | H1, H5, R10 |
+| P5 | **NPSH and submergence.** NPSHa comes from the tank level, p_v(T) (Antoine) and the suction loss; each pump has its own NPSHr. Minimum submergence is S = D(1 + 2.3 Fr) (ANSI/HI 9.8). A pump drawing T-101 or the clear-well below S entrains air: the air share rises from 0 at S to 1 at half a submergence below S (v2.2 [Assumed: an air-core vortex draws air hard once formed]; WTP-B's share, linear to 1 at the suction, gives only 0.25 at the test point below). It then loses prime: its current falls to no-load, and its vibration and temperature rise. The clear-well level is followed down to the sump floor (−1.0 m) through the 2.25 m² sump. | Unit: NPSHa of P-101 at 0.5 m and 62 m³/h is 10.4 ± 0.5 m. P-501 drawing at −0.5 m (bellmouth face −0.8 m, S 0.40 m at 70 m³/h, the flow S is stated at) shows air > 0.3 and current ≤ 1.1 × no-load; at +0.3 m (LSLL) it shows air = 0. | H1, H5, R10 |
 | P6 | **Shaft power rises with flow** for radial pumps: P = s³ P₀ + s² c Q, with a shut-off power about 35–45 % of duty (Karassik §2.1). | Unit: dI/dQ > 0 at fixed speed for P-101, P-203 and P-501. | H3 |
 | P7 | **Motors.** VFD motors (P-101A/B, P-501A/B, M-103): V = V_n s (V/f); I = √(I_mag² + I_torque²) with I_mag 30–40 % of rated; √3 V I PF = P_el within 1 %; a VFD ramps 0 → 100 % in 10 s. DOL motors (P-203, B-204, and the dosing pumps, whose current is not published): s = 1 when running, the same current model at V_n, plus a starting transient of 6 × I_rated decaying with τ 0.3 s, so it has gone within 2 s [Assumed]. Motor data are per-machine spec objects (IEC 60034-1). | Unit: the power identity; the VFD ramp time; the DOL current within 2 % of its running value 2 s after the start. | H7, R3 |
 | P8 | **Static mixer.** h_L = K v²/2g with K = 2.0; G = √(g h_L/(ν t)) (MWH ch. 9). The loss is in the intake system curve. | Unit: G at 62 m³/h and 15 °C is 3000 ± 150 s⁻¹. | new |
@@ -710,7 +723,7 @@ tests are named `P<n> › <what>`. The module is `parts/_shared/wwPhysics.js` (�
 | P20 | **Degradation** follows §5. Wear accrues only while its machine runs, or for a filter only while it is in service. Each wear state moves the listed observables the listed way, and nothing else. A maintenance window resets it. | One unit test per row of §5.1 (a sign test on each listed tag; a no-change test on one unlisted tag); wear does not advance while the machine is stopped; a maintenance window resets the wear to 0 at its end. | new, C20 |
 | P21 | **Instruments.** The industrial profile of v2 applies: a calibration error within half the accuracy per run, and white repeatability noise. NAMUR NE43 saturation at 3.8–20.5 mA. Every REAL transmitter's `<TAG>_Q` is written true every step. There is no skab profile in this plant. Condition channels are 1 s RMS values (§5.4). | Unit: saturation limits per tag; `_Q` written for every transmitter; the healthy condition baselines sit inside the §7.7 zones. | H9 |
 | P22 | **Integration and determinism.** Exact exponential lags and OU steps; results within 1 % between dt = 1/60 and 1/240 s. Two random streams (physics, instruments) and a third (wear jumps) come from `SIM_SEED`, or from the `seed` param when SIM_SEED is 0 or absent. | Unit: dt independence on a 600 s run; the same seed gives identical traces; a different SIM_SEED changes the noise and leaves the start state alone. | H10, C9 |
-| P23 | **Start state** (C1). On step 0 the physics computes the steady state for the start conditions (§5.5, §7.6). The demand is D(0) × SIM_DEMAND_SCALE. The production is max(30, that demand), split equally between the filters. The filter levels are at equilibrium for their start deposits. The clear-well chlorine profile is at steady state for 1.0 mg/L in compartment 5. The motors start stopped and follow the first scan's commands (§2.3). Start-condition inputs are read on step 0 only; later values are ignored. | Unit: with every command held at its §7.6 value, no state moves more than 1 % in the first 600 s at scale 1.0. | C1, C9, F |
+| P23 | **Start state** (C1). On step 0 the physics computes the steady state for the start conditions (§5.5, §7.6). The demand is D(0) × SIM_DEMAND_SCALE. The production is max(30, that demand), split equally between the filters. The filter levels are at equilibrium for their start deposits. The clear-well chlorine profile is at steady state for 1.0 mg/L in compartment 5. The motors start stopped and follow the first scan's commands (§2.3). Start-condition inputs are read on step 0 only; later values are ignored. | Unit: with every command held at its §7.6 value, no state moves more than 1 % in the first 600 s at scale 1.0, at 15 °C, 5 °C and 10 NTU. Two states are exempt (v2.2): T-101, which is on an on/off loop and can never be steady under a fixed XV-101 command, so the test runs it on its 40/85 % hysteresis with the intake on its flow PI; and the filter deposits, which are the run's clock (about 2 % of filter A's in 600 s). | C1, C9, F |
 | P24 | **Health labels.** For every machine, the physics publishes its wear per mode, its health state and its RUL, exactly as defined in §5.2. | Unit: the health state follows the thresholds; the RUL equals the forward-computed running hours to failure within 1 %; maintenance gives state 4, then 0. | C18 |
 
 **Accepted simplifications** (state them in `docs/wtp3/physics.md`):
@@ -1066,7 +1079,11 @@ proven, except where v2 of this contract changes them.
     PV falls (C22).
   - `DUTY_STANDBY` (§7.1).
   - `HEARTBEAT_TX`, `LINK_RX` (§8.3).
-  - `MOTOR_MON`: command/feedback discrepancy (5 s), drive fault, condition alarms and trips per §7.7. It has the
+  - `MOTOR_MON`: command/feedback discrepancy (5 s), drive fault, condition alarms and trips per §7.7. **Run feedback
+    (v2.2):** `<M>_RUNNING` rises with the run command (the drive's run relay closes when it starts modulating, at
+    0 Hz), so the 5 s check never trips a 10 s VFD start. On a commanded stop or a trip it drops at once in the physics;
+    the check still allows a further 10 s on a VFD (5 s + the ramp-down) for a drive set to hold its relay through a
+    ramped stop. A filter valve's `ZSC` (closed limit) clears as soon as the valve leaves its seat (2 % of travel). It has the
     **start inhibit**: the condition alarms (`_VIB_HI`, `_HF_HI`, `_TBRG_HI`, `_GMF_HI`) are inhibited for 30 s after
     `_RUNNING` rises, and every trip needs its condition to hold for 10 s (C15).
 - **Latches.** Faults and trips latch until that PLC's RESET. In each latch the reset is evaluated before the set, so
@@ -1102,11 +1119,17 @@ proven, except where v2 of this contract changes them.
   2. Wait until the standby's `_RUNNING` has been true for 2 s.
   3. Over `CHANGEOVER_S` (20 s), ramp a handover fraction λ from 0 to 1. **The PI stays active** throughout, on the
      total, with its output u (the speed or stroke that one pump would need):
-     - VFD pumps: incoming = s_min + λ(u − s_min); outgoing = u − λ(u − s_min)
+     - VFD pumps (v2.2, staggered ramps): incoming = s_min + min(1, λ/w)(u − s_min); outgoing = u − max(0,
+       (λ − 1 + w)/w)(u − s_min), with w = 0.75 for P-101 and 0.5 for P-501 (w = 1 is the v2.1 form). The v2.1 form
+       slows the outgoing before the incoming's shut-off head reaches the header, so the PI saturates at 100 %: on the
+       integrated plant P-501's outlet fell to 3.27 bar and P-101's flow by 12 % at 60 m³/h. P-501, whose head is nearly
+       all static, needs the incoming at u before the outgoing moves (w 0.5: within +0.24/−0.04 bar). P-101 at w 0.5
+       overshoots 10–13 % with both pumps at u in parallel; w 0.75 keeps it within about ±5 % at 32 and 60 m³/h
+       (docs/wtp3/scenarios-int.md §3).
      - metering pumps: incoming = λu; outgoing = (1 − λ)u (their delivery is linear in stroke)
   4. At λ = 1, stop the old duty. The PI owns the new duty from there, bumpless.
 
-  Check, on P-101 at 32 m³/h: midway, both pumps at 74 % give 38 m³/h before the PI corrects (+6 %). v1 started the
+  Check (v2.1, plain form), on P-101 at 32 m³/h: midway, both pumps at 74 % give 38 m³/h before the PI corrects (+6 %). v1 started the
   standby at the duty's speed with the integrators frozen, which gave +22 % at 85 % (63.1 against 51.7 m³/h) (C2).
   A planned rotation raises **no alarm**. The status `<PAIR>_ROTATING` is true from step 1 to step 4.
 - **Changeover on fault.**
@@ -1122,7 +1145,8 @@ proven, except where v2 of this contract changes them.
   - If the standby is not available either: `ALM_<PAIR>_BOTH_FAILED` latches, and the action in §7.8 applies.
 - **Availability:** not tripped (latched), not locked out (`<M>_MAINT` false). A machine in condition hold is still
   available as an emergency standby on a duty fault, but never for a planned rotation.
-- **Condition hold** (C16). `<M>_CM_HOLD` latches when `ALM_<M>_VIB_HI`, `ALM_<M>_TBRG_HI` or a condition trip has
+- **Condition hold** (C16). `<M>_CM_HOLD` latches when any condition alarm of §7.8 (`_VIB_HI`, `_HF_HI`, `_TBRG_HI`,
+  `_GMF_HI`; v2.2, R-W2-3.4) or a condition trip has
   occurred on that machine. RESET does not clear it. Only the falling edge of `<M>_MAINT` clears it (maintenance done),
   and that edge also zeroes the machine's run hours. Without the hold, a worn pump would rotate back in after RESET
   and trip again, because vibration is not measured on a stopped machine.
@@ -1151,11 +1175,11 @@ proven, except where v2 of this contract changes them.
 
 | # | Trigger | Action |
 |---|---|---|
-| C-01-1 | LT101 bad, LSHH101, or no intake pump running for 60 s | Close XV-101 (fail-safe inlet, Q3). LSHH101 latches until RESET. |
+| C-01-1 | LT101 bad, LSHH101, or no intake pump running for 60 s, except while the intake is stopped on low level (C-01-2), when T-101 must refill for it to restart (v2.2, R-W2-3.1) | Close XV-101 (fail-safe inlet, Q3). LSHH101 latches until RESET. |
 | C-01-2 | Intake permissive | All of these must hold: LT101 > 25 % (restart > 30 %; air is drawn in below 23 %, §3.2); not `HW_HIGH` (below); not `ALM_AIT101_HH`; `FLOW_SP` ≥ 20 m³/h (restart ≥ 25); no works stop. Without it, stop the duty and hold the PI. |
 | C-01-2a | Clear-well high-high, hardwired (C15) | LSHH301_HW sets the latch `HW_HIGH`. The latch clears on RESET, or automatically when `RX03_LT301` is fresh and below 90 %. While link 13 is stale, only RESET clears it. v1 restarted the intake as soon as the switch dropped, so the intake cycled at 97 %. |
 | C-01-3 | No-flow | The duty has run ≥ 20 s, its speed is ≥ 80 %, FT101 is good, and for 10 s FT101 < 20 % of the model flow **Q_exp = √(max(0, 15 s² − 8.3 + 0.03·LT101) / 1.624·10⁻³)** (s as a fraction, LT101 in %; the pump and system curves of §3.2) (C22). Action: `ALM_P101_NOFLOW` (latched), duty trip (`ALM_P101x_TRIP`) and changeover (dry run, HI 9.6.1); a second no-flow is a process fault, `ALM_P101_LOWFLOW` (§7.1). |
-| C-01-4 | Coagulant | FT102 < 80 % of the expected flow (stroke × 5.0 L/h) for 5 min while P-102 runs: `ALM_P102_DOSE_LO`. FT102 < 50 % for 15 min, or LT102 < 5 %, or P-102 tripped (`ALM_P102_TRIP`: run feedback lost, or the command/feedback discrepancy, for 5 s): `ALM_COAG_FAIL`, a **works stop**. The intake stops, and restarts after RESET once the condition has cleared. Untreated water must not reach direct filters [Assumed: plant practice]. A bad FT102 (`_Q`) alarms only. |
+| C-01-4 | Coagulant | FT102 < 80 % of the expected flow (stroke × 5.0 L/h) for 5 min while P-102 runs: `ALM_P102_DOSE_LO`. FT102 < 50 % for 15 min, or LT102 < 5 %, or P-102 tripped (`ALM_P102_TRIP`: run feedback lost, or the command/feedback discrepancy, for 5 s), or P-102 locked out (`P102_MAINT`) for 5 min (v2.2, R-W2-4: P-102 has no standby; T-103's 0.5–1 h residence time carries the dose for that long with the filtered water under 0.3 NTU up to 10 NTU raw at the peak flow): `ALM_COAG_FAIL`, a **works stop**. The intake stops, and restarts after RESET once the condition has cleared. Untreated water must not reach direct filters [Assumed: plant practice]. A bad FT102 (`_Q`) alarms only. |
 | C-01-5 | Raw turbidity | AIT101 > 30 NTU for 10 min (good): `ALM_AIT101_HH`, and the intake stops. It clears below 25 NTU for 10 min. A bad AIT101 alarms (`ALM_AIT101_FAULT`) and holds the last dose. |
 | C-01-6 | Flocculator | M-103 runs whenever an intake pump runs, and for 10 min after. A trip (`M103_FLT`, or the discrepancy) gives `ALM_M103_TRIP`; the intake keeps running (in-line coagulation still works, P9). M-103 has no standby. |
 | C-01-7 | Disinfection failed | `RX03_DISINF_FAIL` true: a works stop. The intake stops, so no unchlorinated water enters the clear-well, and restarts after RESET on both PLCs. |
@@ -1170,12 +1194,14 @@ proven, except where v2 of this contract changes them.
 | Trigger | Condition | Source |
 |---|---|---|
 | Head loss | DPT202x > 0.19 bar for 60 s (DPT202x good), or LT201x > 86 % (+7.21) for 60 s (LT201x good). Both read the same level (§3.4), so the level is the backup. | MWH ch. 11 terminal head loss |
-| Effluent turbidity | AIT203x > 0.5 NTU for 5 min, in service | US EPA IESWTR individual filter trigger |
+| Effluent turbidity | AIT203x > 0.5 NTU for 5 min, in service | Plant practice, tighter than the US EPA IESWTR: its individual-filter triggers are 1.0 NTU at any time and 0.5 NTU at the 4 h check after a backwash (40 CFR 141.175(b)) |
 | Run time | `RUN_MAX_H` (default 72 h) in service since the last wash | Ten States; also the fallback with both head-loss signals bad |
 | Forced | Rising edge of `BW_FORCE_x` (HMI; tests force washes at known times) (C8) | |
 
 **Urgent.** A filter is urgent when its request stands and its LT201x ≥ 88 % (+7.30). At that level the limiter is
-already throttling the works.
+already throttling the works. v2.2: urgency latches until the wash starts (step 3) or the request clears. Asserting the
+limit in step 2 lowers the level below 88 %; judged live, the filter then lost its urgent permit, went back to step 1
+and released the limit, and cycled for hours (a 349 min wait and `ALM_BW_HELD` on the integrated 15 NTU day).
 
 **Start permissive** (all must hold to leave step 2 for step 3; all but the flow confirmation to leave step 1):
 
@@ -1185,7 +1211,8 @@ already throttling the works.
   permit already covers that (R2).
 - at least `BW_OWN_GAP_H` (4 h) since this filter's last wash
 - `RX03_BW_PERMIT` fresh and true; or, **when the filter is urgent**, `RX03_BW_PERMIT_URGENT` fresh and true (§3.6)
-- no valve, P-203 or B-204 trip or fault; LSLL301_HW false
+- no valve fault; P-203 and B-204 not tripped, not locked out and not held by a condition trip (a condition alarm
+  alone does not block a wash, since these machines have no standby; v2.2, R-W2-3.5); LSLL301_HW false
 - intake flow confirmed at or under the limit: `RX01_FT101` ≤ 38 m³/h; or 180 s since the limit was asserted when
   link 12 is stale
 
@@ -1213,7 +1240,7 @@ asserted in steps 2–7, 10 and 11.
 | 6 Water wash | XV214 opens. When ZSC214x has been clear for 5 s, and ZSC210x, ZSC211x and ZSC213x are made, P-203 starts against the shut XV212. When P203_RUNNING has held 2 s, XV212 opens (30 s stroke) (C7, R19). | `BW_WATER_S` (600 s) from ZSC212x clearing → 7. Aborts: a valve fault, a P-203 trip, or FT204 < 70 m³/h for 30 s (monitored from 45 s after the XV212 command) → 10. **LSLL301_HW → 7**, keeping BW_REQ_x and suppressing the post-wash DPT plausibility check. | 20 m/h (§3.4) |
 | 7 Settle | P-203 off and XV212 shut; then XV214 shut when ZSC212x is made | 120 s → 8 | Restratify |
 | 8 Filter-to-waste | XV210 open, XV215 open; BASE back to 60 (both filters accept water) | ≥ `FTW_MIN_S` (600 s), and for 120 s AIT203x < 0.30 NTU **or** AIT203x ≤ AIT203(other) + 0.10 NTU; or `FTW_MAX_S` (1800 s) → 9 | Ripening to waste (IESWTR; R14, C15) |
-| 9 Return | XV215 shut, then XV211 open | ZSC215x made and ZSC211x clear → 0. Clear BW_REQ_x unless it was kept, and zero the filter's run timer. | |
+| 9 Return | XV215 shut, then XV211 open | ZSC215x made and ZSC211x clear → 0. Clear BW_REQ_x unless it was kept, and zero the filter's run timer. The two gap timers restart only after a completed wash, not after one whose request is kept (v2.2, R-W2-3.6). | |
 | 10 Out of service | All six valves of x shut; B-204 and P-203 off if they serve x; BASE 36. Latched. | RESET with no standing fault → 8 (filter-to-waste, so the disturbed bed ripens to waste), BW_REQ_x kept | Every abort but LSLL ends here (C7) |
 | 11 Out of service by hand (v2.1) | `HS_F201x_OOS` true: all six valves of x shut; B-204 and P-203 off if they serve x; BASE 36. A request still latches, but no wash of x starts. Entered from any step; a wash in progress is abandoned. No alarm: the operator chose it. | `HS_F201x_OOS` false → 8 (filter-to-waste, so the bed ripens to waste after the maintenance), BW_REQ_x kept | Filter maintenance lockout; the physics side is `SIM_F201x_MAINT` (§5.2), set over the same window |
 
@@ -1239,7 +1266,7 @@ asserted in steps 2–7, 10 and 11.
 | Loop | Measured | Manipulated | Setpoint | Tuning |
 |---|---|---|---|---|
 | Clear-well level (PI, reverse) | LT301 | `TX_PROD_SP`, 30–60 m³/h, to PLC-01 | 75 % | Kp 3 m³/h per %, Ti 3600 s (§3.6). The integrator starts at `INIT_PROD_SP`. It holds while `RX01_INTAKE_RUN` is false or link 13 is stale. Its upper clamp is max(30, min(60, `RX01_FLOW_LIMIT`)), so it does not wind up during a wash, and the clamp never inverts when the limiter takes the limit below 30 (PLC-01's own min with the limit then governs). |
-| Chlorine inner (compound) | AIT401 | Duty P401x_SPEED_SP | `CL_IN_SP` | stroke % = r × FT301, with r = r₀ (1 + trim). r₀ = (CL_IN_SP + 0.12)/3.0 %/(m³/h) is set on the first scan from `INIT_CL_IN_SP`. The trim is a PI on (CL_IN_SP − AIT401): Kp 0.3 per mg/L (dimensionless trim), Ti 600 s, clamped −0.5 … +1.0 (v2's compound loop on a 90 s dead time) (C22). |
+| Chlorine inner (compound) | AIT401 | Duty P401x_SPEED_SP | `CL_IN_SP` | stroke % = r × FT301, with r = r₀ (1 + trim). r₀ = (CL_IN_SP + 0.12)/3.0 %/(m³/h) is set on the first scan from `INIT_CL_IN_SP`. v2.2 keeps r₀ fixed (R-W2-3.3): on the integrated plant's normal days (5 and 10 NTU, 5 °C and 25 °C) CL_IN_SP moved 3.65 → 3.01 mg/L at most and the trim stayed within −0.17 … +0.02, leaving ≥ 0.33 below and 0.98 above for pump wear, so a live r₀ is not needed. The trim is a PI on (CL_IN_SP − AIT401): Kp 0.3 per mg/L (dimensionless trim), Ti 600 s, clamped −0.5 … +1.0 (v2's compound loop on a 90 s dead time) (C22). |
 | Chlorine outer (slow) | AIT402 | `CL_IN_SP`, clamped **1.0–4.0 mg/L** | 1.0 mg/L | PI, Kp 0.3 (mg/L per mg/L), Ti 4 h. The clear-well's residence time is 3–5 h. The integrator starts at `INIT_CL_IN_SP`. |
 | Outlet pressure (PI, reverse) | PT501 | Duty P501x_SPEED_SP, 60–100 % | 4.0 bar | Kp 4 %/bar, Ti 10 s [Assumed; the control agent tunes it]. The integrator starts at `INIT_P501_SPEED` and is held for the first 20 s. |
 
@@ -1335,10 +1362,10 @@ crossings to §5.1's.
 | B-204 | ISO 10816-3, group 2 (15–300 kW), rigid foundation, as the nearest class for a 7.5 kW blower [Assumed: below the standard's power range] | 1.4 mm/s | **2.8 mm/s**, 10 s | **4.5 mm/s**, 10 s | 1.0 g, 10 s | 85 / 95 °C |
 | M-103 | No ISO 10816 class for a 0.37 kW gear unit; AGMA 6000-B96 practice | — | **4.5 mm/s** (VEL), 60 s; `_GMF_HI` **1.5 mm/s**, 300 s | none (alarm only) | — | — |
 
-All the ISO zone values are [Verify: ISO 10816-7:2009 Annex A and ISO 10816-3:2009 Table A.1; the 10816-7 values were
-read from a secondary source]. The process reviewer quoted 7.6 mm/s as the category II C/D boundary at ≤ 200 kW. The
-secondary source gives 7.6 for category I above 200 kW, and 8.5 for category II at or below 200 kW. v2 uses 8.5,
-pending the check.
+The ISO zone values are confirmed (v2.2): ISO 10816-7 Annex A, category I ≤ 200 kW 2.5 / 4.0 / 6.6 mm/s and category II
+≤ 200 kW 3.2 / 5.1 / 8.5 (Europump, *Pump Vibration Standards Guidelines*, 2013, secondary); ISO 10816-3 group 2 rigid
+1.4 / 2.8 / 4.5 (Beckhoff TF3600 documentation of DIN ISO 10816-3:2009, secondary). The 7.6 mm/s the process reviewer
+quoted is category I above 200 kW.
 
 - Healthy baseline targets for the physics: VIB_VEL 1.0–2.0 mm/s on the category I pumps, 1.5–2.5 on P-203, 0.8–1.2
   on B-204 and 1.0–2.0 on M-103; VIB_HF 0.1–0.3 g; M103_VIB_GMF 0.3–0.6 mm/s; TBRG 45–65 °C.
@@ -1378,7 +1405,7 @@ each listed member. Every `ALM_` tag is an output of the PLC named in its row.
 | ALM_LT101_HH | LT101 > 90 %, or LSHH101 | 10 s | < 88 % and LSHH101 clear, then RESET | yes | Close XV-101 (C-01-1) |
 | ALM_AIT101_HH | AIT101 > 30 NTU | 600 s | < 25 NTU for 600 s | no | Intake stop |
 | ALM_P102_DOSE_LO | FT102 < 80 % of expected, P-102 running | 300 s | > 85 % for 60 s | no | — |
-| ALM_COAG_FAIL | FT102 < 50 % for 15 min; or LT102 < 5 %; or `ALM_P102_TRIP` | as stated | RESET with the cause gone | yes | Works stop |
+| ALM_COAG_FAIL | FT102 < 50 % for 15 min; or LT102 < 5 %; or `ALM_P102_TRIP`; or `P102_MAINT` for 5 min (v2.2) | as stated | RESET with the cause gone | yes | Works stop |
 | ALM_LT102_LO | LT102 < 15 % | 60 s | > 17 % | no | — |
 | ALM_CW_HH_HW | LSHH301_HW | 2 s | §7.2 C-01-2a | yes | Intake stop (`HW_HIGH`) |
 
@@ -1685,7 +1712,7 @@ The **Checks and rules** column lists the key checks only; the tests agent adds 
 | p501a-cur-drift | sensorDrift PLC03::P501A_CUR +5·10⁻⁵ A/s, 600–43200 | No trip, no changeover on CUR; TRUTH_P501A_HEALTH = 0 |
 | p501a-wear-b-noise | SIM_P501A_BEARING (LIFE_H 12, ROTATE_H 2) together with sensorNoise PLC03::P501B_VIB_HF σ 0.2 g, 600–86400 | TRUTH_P501B_HEALTH = 0 always; A's labels as p501a-bearing |
 | p101a-wear-turbidity | SIM_P101A_BEARING (LIFE_H 24) with SIM_RAW_TURBIDITY 5 → 15 at 21600, back at 43200 | The bearing signature is unchanged by the event: P101A_VIB_HF tracks TRUTH_P101A_BEARING (`fractionOfTime` of a rule pair), and the washes rise during the event |
-| p101a-cavitation | SIM_XV101_STUCK (shut) at 3600; RESET and the stuck removed at 7200; run 10800 | T-101 drains; TRUTH_P101A_AIR > 0.3 before the low-level stop; P101A_VIB_VEL rises with no wear (TRUTH_P101A_BEARING = 0, HEALTH = 0); C-01-2 stops the intake at 25 %; recovery after 7200 |
+| p101a-cavitation | v2.2: SIM_XV101_STUCK at a time when XV-101 is shut, **with sensorStuck LT101 over the same window**, so T-101 drains through the air point while the PLC cannot see it (by §3.2's design the 25 % stop otherwise acts before any air is drawn); both removed and RESET 3600 s later; run 10800 | TRUTH_P101A_AIR > 0.3; P101A_VIB_VEL rises with no wear (TRUTH_P101A_BEARING = 0, HEALTH = 0); FT101 falls (the magmeter reads low in two-phase flow); ALM_P101_NOFLOW trips P-101A and changes over; P-101B also runs dry and trips on its vibration (dry running) before its no-flow is judged, giving ALM_P101_BOTH_FAILED and a works stop; after RESET T-101 refills and the intake restarts above 30 %. INT's trial (faults 600–4200 s): air 0.3 at 2074 s, NOFLOW at 2084 s, B's trip at 2112 s, restart at about 4400 s |
 
 **Instrument faults** (from 600 s, until 3600 s unless noted, run 7200 s, RESET at until + 60). A fault whose effect
 runs through a slow part of the plant gets a window sized to it: the clear-well's residence time is 4.5 h and a filter
@@ -1980,9 +2007,9 @@ Numbers marked [Verify] are to be checked against these sources by the physics a
   Eng.* 30, 219–237.
 - Cornwell, D. A. et al. (1987), *Water Treatment Plant Waste Management*, AWWARF (sludge production formula).
 - EEMUA 191, *Alarm Systems*. ISA-18.2-2016, *Management of Alarm Systems*.
-- Germanopoulos, G. (1985), "A technical note on the inclusion of pressure-dependent demand and leakage terms in
-  water supply network models", *Civil Eng. Systems* 2(3). Wagner, J. M., Shamir, U., Marks, D. H. (1988), "Water
-  distribution reliability: simulation methods", *J. Water Resour. Plann. Manage.* 114(3).
+- Wagner, J. M., Shamir, U., Marks, D. H. (1988), "Water distribution reliability: simulation methods", *J. Water
+  Resour. Plann. Manage.* 114(3). Tanyimboh, T. T. et al. (2003), Eq. 1, for its pressure-dependent demand form.
+- García-Ávila, F. et al. (2020), *MethodsX* 7, 101002 (a measured bulk chlorine decay constant).
 - Harris, T. A. and Kotzalas, M. N. (2006), *Rolling Bearing Analysis*, 5th ed., CRC.
 - IEC 60034-1 (rotating electrical machines). IEC 61131-3 (PLC languages). IEC 61511-1 (independent high-high
   protection). ISA-5.1-2009 (instrumentation symbols and identification).
@@ -1999,7 +2026,7 @@ Numbers marked [Verify] are to be checked against these sources by the physics a
 - NAMUR NE 43 (signal levels for failure information).
 - Randall, R. B. (2011), *Vibration-based Condition Monitoring*, Wiley.
 - Recommended Standards for Water Works ("Ten States Standards"), 2018 ed., Great Lakes–Upper Mississippi River
-  Board. §4.2.2 (flocculation: detention, paddle peripheral speed, variable-speed drives), §4.3.1.2–4.3.1.3 (rates;
+  Board. §4.2.3 b/c (flocculation: detention, paddle peripheral speed, variable-speed drives), §4.3.1.2–4.3.1.3 (rates;
   two units each capable of the design capacity), §4.3.1.5.a (troughs), §4.3.1.9 (backwash: air scour 3–5 scfm/ft²,
   water rate after air scour ≤ 8 gpm/ft²), §4.3.5 (direct filtration: pilot studies).
 - Skogestad, S. (2003), "Simple analytic rules for model reduction and PID controller tuning", *J. Process Control*

@@ -1,0 +1,21 @@
+{
+  "name": "P-101A bearing wear through a 15 NTU event: the bearing signature tracks the wear, not the event; the washes rise during it",
+  "duration": 86400,
+  "inputs": [
+    {"at": 0, "tag": "SIM_RAW_TURBIDITY", "value": 5},
+    {"at": 0, "tag": "SIM_P101A_BEARING_LIFE_H", "value": 24},
+    {"at": 0, "tag": "ROTATE_H", "value": 1000},
+    {"at": 21600, "tag": "SIM_RAW_TURBIDITY", "value": 15},
+    {"at": 43200, "tag": "SIM_RAW_TURBIDITY", "value": 5}
+  ],
+  "faults": [
+    {"at": 600, "kind": "equipmentFault", "tag": "SIM_P101A_BEARING", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

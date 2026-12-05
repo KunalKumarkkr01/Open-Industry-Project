@@ -1,0 +1,21 @@
+{
+  "name": "LT301 wire break: fault in 3 s, production held 600 s then 45, permits false, no overflow; recovery after RESET",
+  "duration": 7200,
+  "inputs": [
+    {"at": 3660, "tag": "PLC03::RESET", "value": true},
+    {"at": 3661, "tag": "PLC03::RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 600, "until": 3600, "kind": "sensorDisconnect", "tag": "PLC03::LT301", "lo": 0, "hi": 100}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 599, "tag": "PLC03::ALM_LT301_FAULT", "equals": false},
+    {"eventually": true, "from": 600, "until": 603, "tag": "PLC03::ALM_LT301_FAULT", "equals": true},
+    {"always": true, "from": 1215, "until": 3600, "tag": "PLC03::TX_PROD_SP", "min": 44.99, "max": 45.01},
+    {"always": true, "from": 604, "until": 3600, "tag": "PLC03::TX_BW_PERMIT", "equals": false},
+    {"always": true, "from": 604, "until": 3600, "tag": "PLC03::TX_BW_PERMIT_URGENT", "equals": false},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0},
+    {"always": true, "from": 3662, "tag": "PLC03::ALM_LT301_FAULT", "equals": false},
+    {"eventually": true, "from": 3662, "until": 7200, "tag": "PLC03::TX_BW_PERMIT", "equals": true}
+  ]
+}

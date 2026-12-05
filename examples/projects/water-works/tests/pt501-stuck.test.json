@@ -1,0 +1,19 @@
+{
+  "name": "PT501 stuck at 4.0 bar (A kept duty): the speed holds, the true pressure follows demand within 3-5 bar, no trip; recovery",
+  "duration": 25200,
+  "inputs": [
+    {"at": 0, "tag": "PLC03::ROTATE_H", "value": 1000},
+    {"at": 21660, "tag": "PLC03::RESET", "value": true},
+    {"at": 21661, "tag": "PLC03::RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 600, "until": 21600, "kind": "sensorStuck", "tag": "PLC03::PT501", "value": 4}
+  ],
+  "checks": [
+    {"always": true, "tag": "PLC03::ALM_P501A_TRIP", "equals": false},
+    {"always": true, "tag": "PLC03::ALM_P501_CHANGEOVER", "equals": false},
+    {"always": true, "tag": "PLC03::ALM_PT501_LO", "equals": false},
+    {"always": true, "tag": "PLC03::ALM_PT501_HI", "equals": false},
+    {"always": true, "from": 21900, "tag": "PLC03::PT501", "min": 3.8, "max": 4.2}
+  ]
+}

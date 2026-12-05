@@ -1,0 +1,9 @@
+{
+  "rules": [
+    {"name": "P101A_VIB_HF rises steadily through the event (w 0.20 -> 0.53)", "kind": "risesAcross", "tag": "P101A_VIB_HF", "at": [18000,25200,32400,39600,46800], "window": 600},
+    {"name": "at most one wash before the event (B at about 7.7 h)", "kind": "countStarts", "when": {"any": [{"tag": "PLC02::BW_STEP_A", "op": "==", "value": 3},{"tag": "PLC02::BW_STEP_B", "op": "==", "value": 3}]}, "from": 1, "to": 21600, "max": 1},
+    {"name": "at least two washes during the event", "kind": "countStarts", "when": {"any": [{"tag": "PLC02::BW_STEP_A", "op": "==", "value": 3},{"tag": "PLC02::BW_STEP_B", "op": "==", "value": 3}]}, "from": 21600, "to": 43200, "min": 2},
+    {"name": "TRUTH_P101A_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P101A_HEALTH", "wear": ["TRUTH_P101A_BEARING"], "from": 1},
+    {"name": "TRUTH_P101A_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P101A_RUL_H", "runh": "TRUTH_P101A_RUNH", "tolerance": 0.001, "from": 1}
+  ]
+}

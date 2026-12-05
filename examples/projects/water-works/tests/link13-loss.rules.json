@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "FLOW_SP held at its last fresh value for 600 s", "kind": "withinAcross", "tag": "FLOW_SP", "at": [3599,3700,4190], "relTolerance": 0.001}
+  ]
+}

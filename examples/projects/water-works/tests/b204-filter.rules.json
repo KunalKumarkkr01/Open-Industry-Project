@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {"name": "PT206 120 s into each blower run falls run to run", "kind": "fallsAcrossStarts", "tag": "PLC02::PT206", "anchor": {"tag": "PLC02::B204_RUNNING", "op": "==", "value": true}, "offset": 120, "window": 60, "minStarts": 3},
+    {"name": "B204_CUR 120 s into every 5th run rises (+10-15 % at w 1)", "kind": "risesAcrossStarts", "tag": "PLC02::B204_CUR", "anchor": {"tag": "PLC02::B204_RUNNING", "op": "==", "value": true}, "offset": 120, "window": 60, "every": 5, "minStarts": 3},
+    {"name": "PT205 120 s into each run within 2 % of its first (set by the water depth)", "kind": "withinAcrossStarts", "tag": "PLC02::PT205", "anchor": {"tag": "PLC02::B204_RUNNING", "op": "==", "value": true}, "offset": 120, "window": 60, "relTolerance": 0.02, "minStarts": 3},
+    {"name": "TRUTH_B204_HEALTH goes 0 -> 1 -> 2 -> 3", "kind": "sequence", "tag": "TRUTH_B204_HEALTH", "values": [0,1,2,3], "from": 1},
+    {"name": "TRUTH_B204_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_B204_HEALTH", "wear": ["TRUTH_B204_BEARING", "TRUTH_B204_FILTER"], "from": 1},
+    {"name": "TRUTH_B204_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_B204_RUL_H", "runh": "TRUTH_B204_RUNH", "tolerance": 0.001, "from": 1}
+  ]
+}

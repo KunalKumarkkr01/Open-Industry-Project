@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {"name": "P401A_SPEED_SP rises at least 30 % from 1200 s to w 0.5 (11400 s)", "kind": "changeBetween", "tag": "PLC03::P401A_SPEED_SP", "t1": 1200, "t2": 11400, "window": 600, "minRel": 0.3},
+    {"name": "AIT401 within CL_IN_SP +-0.3 mg/L up to w 0.5", "kind": "fractionOfTime", "cond": [{"tag": "PLC03::AIT401", "op": ">=", "value": {"tag": "PLC03::CL_IN_SP", "offset": -0.3}},{"tag": "PLC03::AIT401", "op": "<=", "value": {"tag": "PLC03::CL_IN_SP", "offset": 0.3}}], "minFraction": 1, "from": 1800, "to": 11400},
+    {"name": "ALM_AIT401_LO only after the stroke saturates at 100 %", "kind": "order", "first": {"tag": "PLC03::P401A_SPEED_SP", "op": ">=", "value": 99.9}, "then": {"tag": "PLC03::ALM_AIT401_LO", "op": "==", "value": true}, "firstOnly": true, "from": 600},
+    {"name": "TRUTH_P401A_HEALTH goes 0 -> 1 -> 2 -> 3", "kind": "sequence", "tag": "TRUTH_P401A_HEALTH", "values": [0,1,2,3], "from": 1},
+    {"name": "TRUTH_P401A_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P401A_HEALTH", "wear": ["TRUTH_P401A_DIAPHRAGM"], "from": 1},
+    {"name": "TRUTH_P401A_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P401A_RUL_H", "runh": "TRUTH_P401A_RUNH", "tolerance": 0.001, "from": 1}
+  ]
+}

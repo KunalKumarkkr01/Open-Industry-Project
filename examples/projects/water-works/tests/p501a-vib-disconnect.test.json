@@ -1,0 +1,18 @@
+{
+  "name": "P501A_VIB_VEL wire break: CM_FAULT only, no trip, no changeover; recovery",
+  "duration": 7200,
+  "inputs": [
+    {"at": 3660, "tag": "PLC03::RESET", "value": true},
+    {"at": 3661, "tag": "PLC03::RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 600, "until": 3600, "kind": "sensorDisconnect", "tag": "PLC03::P501A_VIB_VEL", "lo": 0, "hi": 20}
+  ],
+  "checks": [
+    {"eventually": true, "from": 600, "until": 603, "tag": "PLC03::ALM_P501A_CM_FAULT", "equals": true},
+    {"always": true, "tag": "PLC03::ALM_P501A_TRIP", "equals": false},
+    {"always": true, "tag": "PLC03::ALM_P501_CHANGEOVER", "equals": false},
+    {"always": true, "from": 60, "until": 3600, "tag": "PLC03::P501_DUTY_IS_A", "equals": true},
+    {"always": true, "from": 3662, "tag": "PLC03::ALM_P501A_CM_FAULT", "equals": false}
+  ]
+}

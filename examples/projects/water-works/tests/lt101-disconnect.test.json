@@ -1,0 +1,20 @@
+{
+  "name": "LT101 wire break: XV-101 closes within 5 s, the intake stops, no overflow; restart after RESET",
+  "duration": 7200,
+  "inputs": [
+    {"at": 3660, "tag": "RESET", "value": true},
+    {"at": 3661, "tag": "RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 600, "until": 3600, "kind": "sensorDisconnect", "tag": "LT101", "lo": 0, "hi": 100}
+  ],
+  "checks": [
+    {"always": true, "from": 605, "until": 3600, "tag": "XV101_OPEN", "equals": false},
+    {"always": true, "from": 611, "until": 3600, "tag": "ZSO101", "equals": false},
+    {"always": true, "from": 605, "until": 3600, "tag": "P101A_RUN", "equals": false},
+    {"always": true, "from": 605, "until": 3600, "tag": "P101B_RUN", "equals": false},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"eventually": true, "from": 3660, "until": 3700, "tag": "P101A_RUN", "equals": true},
+    {"always": true, "from": 3662, "tag": "ALM_LT101_FAULT", "equals": false}
+  ]
+}

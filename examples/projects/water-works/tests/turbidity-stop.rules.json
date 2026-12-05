@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"name": "the duty stops within 5 s of ALM_AIT101_HH", "kind": "order", "first": {"tag": "ALM_AIT101_HH", "op": "==", "value": true}, "then": {"tag": "P101A_RUN", "op": "==", "value": false}, "within": 5, "from": 600, "firstOnly": true},
+    {"name": "no intake pump runs while ALM_AIT101_HH stands (after 5 s)", "kind": "whileThen", "when": [{"tag": "ALM_AIT101_HH", "op": "==", "value": true},{"tag": "ALM_AIT101_HH", "op": "==", "value": 0, "change": 5}], "then": [{"tag": "P101A_RUN", "op": "==", "value": false},{"tag": "P101B_RUN", "op": "==", "value": false}]}
+  ]
+}

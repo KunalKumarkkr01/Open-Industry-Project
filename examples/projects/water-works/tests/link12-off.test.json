@@ -1,0 +1,18 @@
+{
+  "name": "Link 12 lost (off) for 100 s: the intake never stops (zeros are never stored, C4), FT101 <= 38 after 60 s",
+  "duration": 7200,
+  "faults": [
+    {"at": 3600, "until": 3700, "kind": "commsLoss", "part": "link12", "inputs": "off", "outputs": "off"}
+  ],
+  "checks": [
+    {"always": true, "from": 600, "tag": "P101A_RUNNING", "equals": true},
+    {"always": true, "from": 3660, "until": 3700, "tag": "FT101", "max": 38},
+    {"always": true, "from": 3710, "tag": "ALM_LINK12", "equals": false},
+    {"always": true, "from": 3710, "tag": "PLC02::ALM_LINK12", "equals": false},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

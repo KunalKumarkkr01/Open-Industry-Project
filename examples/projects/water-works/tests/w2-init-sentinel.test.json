@@ -1,0 +1,21 @@
+{
+  "name": "W2 control: INIT_ inputs of 0 are overrides, not the default: a filter just washed (INIT_BW_RUN_H_A 0) holds a forced wash in step 1 for its 4 h gap; INIT_ROT_H_P401 0 starts the rotation timer at 0 instead of the stagger; INIT_P101_SPEED 0 starts the loop at its 70 % minimum",
+  "duration": 400,
+  "inputs": [
+    { "at": 0, "tag": "PLC02::INIT_BW_RUN_H_A", "value": 0 },
+    { "at": 0, "tag": "PLC03::INIT_ROT_H_P401", "value": 0 },
+    { "at": 0, "tag": "PLC03::ROTATE_H", "value": 0.1 },
+    { "at": 0, "tag": "INIT_P101_SPEED", "value": 0 },
+    { "at": 60, "tag": "PLC02::BW_FORCE_A", "value": true },
+    { "at": 61, "tag": "PLC02::BW_FORCE_A", "value": false }
+  ],
+  "checks": [
+    { "at": 15, "tag": "P101A_SPEED_SP", "min": 69.9, "max": 70.1 },
+    { "always": true, "from": 61, "until": 400, "tag": "PLC02::BW_STEP_A", "equals": 1 },
+    { "at": 62, "tag": "PLC03::RX02_BW_REQ", "equals": true },
+    { "always": true, "from": 1, "until": 239, "tag": "PLC03::P501_ROTATING", "equals": false },
+    { "eventually": true, "from": 239, "until": 241.5, "tag": "PLC03::P501_ROTATING", "equals": true },
+    { "always": true, "from": 1, "until": 359, "tag": "PLC03::P401_ROTATING", "equals": false },
+    { "eventually": true, "from": 359, "until": 361.5, "tag": "PLC03::P401_ROTATING", "equals": true }
+  ]
+}

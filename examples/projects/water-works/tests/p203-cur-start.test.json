@@ -1,0 +1,18 @@
+{
+  "name": "A forced wash: no CM_FAULT on P-203 or B-204 across their DOL starts (R3); the sequence runs 1-9 and returns",
+  "duration": 7200,
+  "inputs": [
+    {"at": 900, "tag": "PLC02::BW_FORCE_A", "value": true},
+    {"at": 901, "tag": "PLC02::BW_FORCE_A", "value": false}
+  ],
+  "checks": [
+    {"always": true, "tag": "PLC02::ALM_P203_CM_FAULT", "equals": false},
+    {"always": true, "tag": "PLC02::ALM_B204_CM_FAULT", "equals": false},
+    {"eventually": true, "from": 900, "tag": "PLC02::P203_RUNNING", "equals": true},
+    {"eventually": true, "from": 900, "tag": "PLC02::B204_RUNNING", "equals": true},
+    {"at": 7200, "tag": "PLC02::BW_STEP_A", "equals": 0},
+    {"always": true, "from": 60, "tag": "ALM_ANY", "equals": false},
+    {"always": true, "from": 60, "tag": "PLC02::ALM_ANY", "equals": false},
+    {"always": true, "from": 60, "tag": "PLC03::ALM_ANY", "equals": false}
+  ]
+}

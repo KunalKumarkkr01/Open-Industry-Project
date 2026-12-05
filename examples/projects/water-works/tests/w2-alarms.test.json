@@ -1,0 +1,57 @@
+{
+  "name": "W2 control: alarm on-delays and deadbands (LT301 low, PT501 low, LT102 low), the backwash permits' hysteresis, the level loop's clamp, and an LT301 disconnect latching its fault until RESET",
+  "duration": 1700,
+  "inputs": [
+    { "at": 1600, "tag": "PLC03::RESET", "value": true },
+    { "at": 1601, "tag": "PLC03::RESET", "value": false }
+  ],
+  "faults": [
+    { "at": 100, "until": 400, "kind": "sensorStuck", "tag": "PLC03::LT301", "value": 28 },
+    { "at": 400, "until": 500, "kind": "sensorStuck", "tag": "PLC03::LT301", "value": 31 },
+    { "at": 500, "until": 600, "kind": "sensorStuck", "tag": "PLC03::LT301", "value": 33 },
+    { "at": 600, "until": 700, "kind": "sensorStuck", "tag": "PLC03::LT301", "value": 40 },
+    { "at": 700, "until": 800, "kind": "sensorStuck", "tag": "PLC03::LT301", "value": 46 },
+    { "at": 800, "until": 900, "kind": "sensorStuck", "tag": "PLC03::LT301", "value": 48 },
+    { "at": 1000, "until": 1100, "kind": "sensorStuck", "tag": "PLC03::PT501", "value": 3.4 },
+    { "at": 1200, "until": 1300, "kind": "sensorStuck", "tag": "LT102", "value": 10 },
+    { "at": 1400, "until": 1500, "kind": "sensorDisconnect", "tag": "PLC03::LT301", "lo": 0, "hi": 100 }
+  ],
+  "checks": [
+    { "always": true, "from": 1, "until": 159, "tag": "PLC03::ALM_LT301_LO", "equals": false },
+    { "eventually": true, "from": 159, "until": 161, "tag": "PLC03::ALM_LT301_LO", "equals": true },
+    { "always": true, "from": 161, "until": 500, "tag": "PLC03::ALM_LT301_LO", "equals": true },
+    { "always": true, "from": 501, "until": 1399, "tag": "PLC03::ALM_LT301_LO", "equals": false },
+    { "always": true, "from": 1, "tag": "PLC03::ALM_CT_LOW", "equals": false },
+    { "at": 150, "tag": "PLC03::TX_PROD_SP", "min": 59.9, "max": 60.1 },
+    { "at": 150, "tag": "FLOW_SP", "min": 59.9, "max": 60.1 },
+    { "at": 950, "tag": "PLC03::TX_PROD_SP", "min": 29.9, "max": 32.7 },
+
+    { "always": true, "from": 101, "until": 599, "tag": "PLC03::TX_BW_PERMIT", "equals": false },
+    { "always": true, "from": 101, "until": 599, "tag": "PLC03::TX_BW_PERMIT_URGENT", "equals": false },
+    { "always": true, "from": 601, "until": 799, "tag": "PLC03::TX_BW_PERMIT_URGENT", "equals": true },
+    { "always": true, "from": 601, "until": 799, "tag": "PLC03::TX_BW_PERMIT", "equals": false },
+    { "always": true, "from": 801, "until": 899, "tag": "PLC03::TX_BW_PERMIT", "equals": true },
+    { "at": 850, "tag": "PLC02::RX03_BW_PERMIT", "equals": true },
+    { "at": 650, "tag": "PLC02::RX03_BW_PERMIT_URGENT", "equals": true },
+
+    { "always": true, "from": 1, "until": 1029, "tag": "PLC03::ALM_PT501_LO", "equals": false },
+    { "eventually": true, "from": 1029, "until": 1031, "tag": "PLC03::ALM_PT501_LO", "equals": true },
+    { "at": 1050, "tag": "PLC03::P501A_SPEED_SP", "min": 90 },
+    { "always": true, "from": 1101, "until": 1700, "tag": "PLC03::ALM_PT501_LO", "equals": false },
+
+    { "always": true, "from": 1, "until": 1259, "tag": "ALM_LT102_LO", "equals": false },
+    { "eventually": true, "from": 1259, "until": 1261, "tag": "ALM_LT102_LO", "equals": true },
+    { "always": true, "from": 1301, "until": 1700, "tag": "ALM_LT102_LO", "equals": false },
+    { "always": true, "from": 1, "tag": "ALM_COAG_FAIL", "equals": false },
+
+    { "always": true, "from": 1, "until": 1401.9, "tag": "PLC03::ALM_LT301_FAULT", "equals": false },
+    { "eventually": true, "from": 1401.9, "until": 1402.5, "tag": "PLC03::ALM_LT301_FAULT", "equals": true },
+    { "at": 1450, "tag": "PLC03::TX_BW_PERMIT", "equals": false },
+    { "at": 1450, "tag": "PLC03::TX_BW_PERMIT_URGENT", "equals": false },
+    { "at": 1450, "tag": "PLC03::TX_LT301", "min": 99.9, "max": 100.1 },
+    { "always": true, "from": 1400, "until": 1599, "tag": "PLC03::TX_PROD_SP", "min": 29.9, "max": 32.7 },
+    { "always": true, "from": 1402.5, "until": 1599, "tag": "PLC03::ALM_LT301_FAULT", "equals": true },
+    { "always": true, "from": 1601, "until": 1700, "tag": "PLC03::ALM_LT301_FAULT", "equals": false },
+    { "at": 1650, "tag": "PLC03::TX_BW_PERMIT", "equals": true }
+  ]
+}

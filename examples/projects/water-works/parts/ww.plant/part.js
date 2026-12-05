@@ -6,11 +6,8 @@
 // manifest.json and behavior.js beside it. It stands at the world origin, unturned, so its local metres are
 // wwLayout.js's.
 //
-// SCAFFOLD STUB (W0). The tag params, the module composition and the step's outputs are final; the physics is not.
-// Every transmitter reports its §7.6 start value (WW_TRANSMITTERS' third column) with a good quality bit, every
-// feedback echoes its command, and every TRUTH_ tag holds a constant. The physics agent (W1) replaces the stub
-// sections marked below with ../_shared/wwPhysics.js and keeps the rest: the visuals (wwEquipment.js), the piping
-// (wwPiping.js) and the instruments (wwInstruments.js) are already called exactly as §11.4 says.
+// The part only composes modules (§11.4): the physics (wwPhysics.js), the visuals (wwEquipment.js), the piping
+// (wwPiping.js) and the instruments (wwInstruments.js). docs/wtp3/physics.md documents the physics.
 
 import { WW_EQUIPMENT_ASSETS, WW_EQUIPMENT_MATERIALS, wwDriveEquipment, wwEquipmentGeometry, wwEquipmentRig } from '../_shared/wwEquipment.js'
 import {
@@ -25,13 +22,14 @@ import {
 } from '../_shared/wwInstruments.js'
 import { WW_EQUIPMENT, WW_HALL, WW_NOZZLES } from '../_shared/wwLayout.js'
 import { wwPipingGeometry, wwPipingRig } from '../_shared/wwPiping.js'
+import { wwPhCreatePlant, wwPhTick } from '../_shared/wwPhysics.js'
 
 // The prefix each controller's tags carry (contract §6.1): none on the default controller PLC01.
 const WW_PREFIX = { PLC01: '', PLC02: 'PLC02::', PLC03: 'PLC03::' }
 
 // The §6.2 transmitters: [bare tag, PLC, unit, start value, where the start value comes from]. Each also has a
-// `<TAG>_Q` quality bit. The start values are the default family of §7.6 (5 NTU, 15 °C, demand x 1.0) with P-101A,
-// P-501A and P-401A duty and the B machines and the wash machines stopped.
+// `<TAG>_Q` quality bit. The start values (the default family of §7.6: 5 NTU, 15 °C, demand x 1.0, P-101A, P-501A
+// and P-401A duty) are the scaffold's estimates, kept for reference; the physics now computes every reading.
 const WW_TRANSMITTERS = [
   ['LT101', 'PLC01', '%', 60, '§7.6 T-101 start'],
   ['FT101', 'PLC01', 'm3/h', 32.2, '§7.6 D(0) at scale 1'],
@@ -155,35 +153,6 @@ const WW_TRUTHS = [
   .map((t) => [`TRUTH_${t}`, 'REAL'])
   .concat(WW_HEALTH_MACHINES.flatMap((m) => [[`TRUTH_${m}_HEALTH`, 'INT'], [`TRUTH_${m}_RUL_H`, 'REAL'], [`TRUTH_${m}_RUNH`, 'REAL'], [`TRUTH_${m}_REPLACED`, 'BOOL']]))
 
-// STUB (W1 replaces): the constants the TRUTH_ tags hold, at the §7.6 default start state. Unlisted ones hold 0; a
-// RUL is -1 while no wear process is active (§5.2).
-const WW_STUB_TRUTH = {
-  TRUTH_RAW_IN: 32.2,
-  TRUTH_FT101: 32.2,
-  TRUTH_FLOC_OUT: 32.2,
-  TRUTH_F201A_OUT: 16.1,
-  TRUTH_F201B_OUT: 16.1,
-  TRUTH_FT301: 32.2,
-  TRUTH_DEMAND: 32.2,
-  TRUTH_FT502: 32.2,
-  TRUTH_T301_VOLUME: 218.25,
-  TRUTH_RAW_NTU: 5,
-  TRUTH_WATER_TEMP: 15,
-  TRUTH_CL_INLET: 1.9,
-  TRUTH_CL_FINAL: 1.0,
-  TRUTH_PH_FINAL: 6.98,
-  TRUTH_CT: 49,
-  TRUTH_CT_INST: 29,
-  TRUTH_FLOC_G: 50,
-  TRUTH_M103_GEAR_EFF: 0.94,
-}
-
-// The pump speeds and valves of the physics' view (§11.4).
-const WW_VIEW_MACHINES = ['P101A', 'P101B', 'P102', 'M103', 'P203', 'B204', 'P401A', 'P401B', 'P501A', 'P501B']
-const WW_VIEW_VALVES = ['XV101', ...['A', 'B'].flatMap((x) => WW_FILTER_VALVES.map((v) => `XV${v}${x}`))]
-// STUB (W1 replaces): the vessels' water levels in metres at the §7.6 start (filters above their floor at +3.6)
-const WW_STUB_LEVELS_M = { T101: 1.8, T102: 0.8, T103: 4.5, F201A: 2.17, F201B: 2.52, T301: 2.25, T401: 0.8 }
-
 /**
  * One tag param, defaulting to its full name on its controller.
  * In: bare tag, PLC, direction ('out' the part writes it, 'in' it reads it), ST type, group, description.
@@ -211,25 +180,6 @@ function wwTagParams() {
   return out
 }
 
-/**
- * STUB (W1 replaces): the physics' view of this step (§11.4), from the commands alone.
- * In: cmd, a function from a command's bare tag to its value. Out: { levelsM, speeds, valves, running, airScour,
- * backwashing } in the frozen shape of §11.4. Example: const view = wwStubView((t) => commands[t]).
- */
-function wwStubView(cmd) {
-  const speeds = {}
-  const running = {}
-  for (const m of WW_VIEW_MACHINES) {
-    const sp = cmd(`${m}_SPEED_SP`)
-    running[m] = cmd(`${m}_RUN`) === true
-    // the DOL machines (P-203, B-204) have no speed reference: full speed while running
-    speeds[m] = running[m] ? (typeof sp === 'number' ? Math.max(0, Math.min(1, sp / 100)) : 1) : 0
-  }
-  const valves = {}
-  for (const v of WW_VIEW_VALVES) valves[v] = cmd(`${v}_OPEN`) === true ? 1 : 0
-  return { levelsM: { ...WW_STUB_LEVELS_M }, speeds, valves, running, airScour: { F201A: 0, F201B: 0 }, backwashing: { F201A: 0, F201B: 0 } }
-}
-
 // the rigs the modules contribute, built once
 const WW_EQUIPMENT_RIG = wwEquipmentRig()
 const WW_INSTRUMENT_RIG = wwInstrumentRig()
@@ -237,6 +187,8 @@ const WW_INSTRUMENT_RIG = wwInstrumentRig()
 const WW_SITE = { equipment: WW_EQUIPMENT, nozzles: WW_NOZZLES }
 
 let wwInstruments = null
+// the works' physics state, made on the first step from the start conditions (P23)
+let wwPlant = null
 
 definePart({
   manifest: {
@@ -274,27 +226,10 @@ definePart({
       const tag = p[bare]
       commands[bare] = type === 'BOOL' ? (tag ? ctx.readTag(tag) === true : false) : tag ? ctx.readNumber(tag) : 0
     }
-    const cmd = (bare) => commands[bare]
-
-    // STUB (W1 replaces): the physics. What each transmitter reports, by bare tag (the `tx` of §11.4).
-    const tx = {}
-    for (const [bare, , , start] of WW_TRANSMITTERS) tx[bare] = start
-    // STUB (W1 replaces): every feedback echoes its command; no switch is made, no drive faults
-    const feedback = {
-      ZSO101: cmd('XV101_OPEN'),
-      P101A_RUNNING: cmd('P101A_RUN'),
-      P101B_RUNNING: cmd('P101B_RUN'),
-      P102_RUNNING: cmd('P102_RUN'),
-      M103_RUNNING: cmd('M103_RUN'),
-      P203_RUNNING: cmd('P203_RUN'),
-      B204_RUNNING: cmd('B204_RUN'),
-      P401A_RUNNING: cmd('P401A_RUN'),
-      P401B_RUNNING: cmd('P401B_RUN'),
-      P501A_RUNNING: cmd('P501A_RUN'),
-      P501B_RUNNING: cmd('P501B_RUN'),
-    }
-    for (const x of ['A', 'B']) for (const v of WW_FILTER_VALVES) feedback[`ZSC${v}${x}`] = !cmd(`XV${v}${x}_OPEN`)
-    const view = wwStubView(cmd)
+    // the SIM_ inputs by their fixed names (absent reads 0); the start conditions are read on this first step only
+    const sim = (tag) => ctx.readNumber(tag)
+    wwPlant ??= wwPhCreatePlant({ seed: p.seed, rawTurbidityNtu: p.rawTurbidityNtu, waterTempC: p.waterTempC, t102StartPct: p.t102StartPct, t401StartPct: p.t401StartPct }, sim)
+    const { tx, feedback, truth, view } = wwPhTick(wwPlant, commands, sim, ctx.dt)
 
     // what the transmitters report, each with a good quality bit; test faults act on these after the part (P21)
     for (const [bare] of WW_TRANSMITTERS) {
@@ -304,8 +239,8 @@ definePart({
     for (const [bare] of WW_FEEDBACKS) if (p[bare]) ctx.writeTag(p[bare], feedback[bare] === true)
     for (const [tag, type] of WW_TRUTHS) {
       if (!p[tag]) continue
-      if (type === 'BOOL') ctx.writeTag(p[tag], false)
-      else ctx.writeNumber(p[tag], WW_STUB_TRUTH[tag] ?? (tag.endsWith('_RUL_H') ? -1 : 0))
+      if (type === 'BOOL') ctx.writeTag(p[tag], truth[tag] === true)
+      else ctx.writeNumber(p[tag], truth[tag])
     }
 
     // the visuals follow the true state; the instruments show what the transmitters report

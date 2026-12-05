@@ -1,0 +1,9 @@
+{
+  "rules": [
+    {"name": "TRUTH_P501B_BEARING flat (one second of wear) on consecutive rows with B stopped", "kind": "changeWhile", "tag": "TRUTH_P501B_BEARING", "when": {"tag": "PLC03::P501B_RUNNING", "op": "==", "value": false}, "direction": "flat", "tolerance": 0.000025, "from": 1},
+    {"name": "no B signature while B is stopped: P501B_VIB_HF at most its healthy 0.3 g", "kind": "whileThen", "when": [{"tag": "PLC03::P501B_RUNNING", "op": "==", "value": false},{"tag": "PLC03::P501B_RUNNING", "op": "==", "value": 0, "change": 5}], "then": {"tag": "PLC03::P501B_VIB_HF", "op": "<=", "value": 0.3}, "from": 600},
+    {"name": "TRUTH_P501B_HEALTH goes 0 -> 1 -> 2", "kind": "sequence", "tag": "TRUTH_P501B_HEALTH", "values": [0,1,2], "from": 1},
+    {"name": "TRUTH_P501B_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P501B_HEALTH", "wear": ["TRUTH_P501B_BEARING"], "from": 1},
+    {"name": "TRUTH_P501B_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P501B_RUL_H", "runh": "TRUTH_P501B_RUNH", "tolerance": 0.001, "from": 1}
+  ]
+}

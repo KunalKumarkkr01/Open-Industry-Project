@@ -1,0 +1,35 @@
+{
+  "name": "W2 control: FT101 reading no flow trips P-101A dry and changes over; P-101B also showing no flow within 10 min is the process: ALM_P101_LOWFLOW, no trip on B, a works stop and XV-101 shut 60 s later; RESET restarts the intake",
+  "duration": 500,
+  "inputs": [
+    { "at": 310, "tag": "RESET", "value": true },
+    { "at": 311, "tag": "RESET", "value": false }
+  ],
+  "faults": [
+    { "at": 100, "until": 300, "kind": "sensorStuck", "tag": "FT101", "value": 0 }
+  ],
+  "checks": [
+    { "always": true, "from": 1, "until": 109.5, "tag": "ALM_P101_NOFLOW", "equals": false },
+    { "eventually": true, "from": 109.5, "until": 111.5, "tag": "ALM_P101_NOFLOW", "equals": true },
+    { "at": 112, "tag": "ALM_P101A_TRIP", "equals": true },
+    { "at": 112, "tag": "P101B_RUN", "equals": true },
+    { "at": 112, "tag": "P101A_CM_HOLD", "equals": false },
+    { "always": true, "from": 1, "until": 139, "tag": "ALM_P101_LOWFLOW", "equals": false },
+    { "eventually": true, "from": 139, "until": 142, "tag": "ALM_P101_LOWFLOW", "equals": true },
+    { "always": true, "from": 1, "tag": "ALM_P101B_TRIP", "equals": false },
+    { "at": 143, "tag": "WORKS_STOP", "equals": true },
+    { "at": 143, "tag": "P101B_RUN", "equals": false },
+    { "at": 143, "tag": "P101A_RUN", "equals": false },
+    { "at": 145, "tag": "P102_RUN", "equals": false },
+    { "at": 145, "tag": "PLC03::RX01_INTAKE_RUN", "equals": false },
+    { "at": 300, "tag": "M103_RUN", "equals": true },
+    { "at": 205, "tag": "XV101_OPEN", "equals": false },
+    { "at": 312, "tag": "ALM_P101_LOWFLOW", "equals": false },
+    { "at": 312, "tag": "ALM_P101_NOFLOW", "equals": false },
+    { "at": 312, "tag": "ALM_P101A_TRIP", "equals": false },
+    { "at": 312, "tag": "WORKS_STOP", "equals": false },
+    { "eventually": true, "from": 311, "until": 313, "tag": "P101B_RUN", "equals": true },
+    { "at": 320, "tag": "XV101_OPEN", "equals": true },
+    { "always": true, "from": 1, "tag": "ALM_P101_BOTH_FAILED", "equals": false }
+  ]
+}

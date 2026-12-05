@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"name": "LT201A within 0.05 m (1.19 % of the 4.2 m span) of its start value at 600 s (C1)", "kind": "withinAcross", "tag": "PLC02::LT201A", "at": [5,600], "window": 8, "relTolerance": 0.023},
+    {"name": "LT201B within 0.05 m (1.19 % of the 4.2 m span) of its start value at 600 s (C1)", "kind": "withinAcross", "tag": "PLC02::LT201B", "at": [5,600], "window": 8, "relTolerance": 0.02}
+  ]
+}

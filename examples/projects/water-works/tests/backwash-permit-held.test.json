@@ -1,0 +1,21 @@
+{
+  "name": "C5: a wash asked with the clear-well at 40 % waits in step 1 with no flow limit until the permit rises (about 47 %), then starts within 300 s",
+  "duration": 10800,
+  "inputs": [
+    {"at": 0, "tag": "SIM_T301_0", "value": 40},
+    {"at": 0, "tag": "INIT_FLOW_SP", "value": 60},
+    {"at": 0, "tag": "INIT_P101_SPEED", "value": 91},
+    {"at": 0, "tag": "PLC03::INIT_PROD_SP", "value": 60},
+    {"at": 600, "tag": "PLC02::BW_FORCE_A", "value": true},
+    {"at": 601, "tag": "PLC02::BW_FORCE_A", "value": false}
+  ],
+  "checks": [
+    {"always": true, "from": 600, "until": 1999, "tag": "PLC02::BW_STEP_A", "max": 1},
+    {"eventually": true, "from": 2000, "until": 3400, "tag": "PLC03::TX_BW_PERMIT", "equals": true},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

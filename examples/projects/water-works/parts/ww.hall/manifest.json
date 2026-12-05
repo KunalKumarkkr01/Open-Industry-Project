@@ -6,31 +6,5433 @@
     "kind": "rig",
     "links": [
       {
-        "name": "wwHallOrigin",
+        "name": "highBay0",
         "shape": {
-          "kind": "box",
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          -14.5,
+          10.077229,
+          -12.8
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          2.5,
+          10.077229,
+          -12.8
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          14,
+          10.077229,
+          -12.8
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          -13,
+          10.949594,
+          -4.5
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          1.5,
+          10.84449,
+          -5.5
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay5",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          11,
+          10.949594,
+          -4.5
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay6",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          -15,
+          10.84449,
+          5.5
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay7",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          -5,
+          10.84449,
+          5.5
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay8",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          5,
+          10.84449,
+          5.5
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay9",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          15,
+          10.84449,
+          5.5
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay10",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          -10,
+          10.161313,
+          12
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay11",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          0,
+          10.161313,
+          12
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "highBay12",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.22,
+          "height": 0.012
+        },
+        "offset": [
+          10,
+          10.161313,
+          12
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.96,
+              0.88
+            ],
+            "offColor": [
+              0.55,
+              0.56,
+              0.58
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "signArea0",
+        "shape": {
+          "kind": "label",
+          "text": "1  INTAKE",
           "size": [
-            0.1,
-            0.1,
-            0.1
+            1.32,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12.5,
+          6.18,
+          -1.488
+        ]
+      },
+      {
+        "name": "signAreaBack0",
+        "shape": {
+          "kind": "label",
+          "text": "1  INTAKE",
+          "size": [
+            1.32,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12.5,
+          6.18,
+          -1.512
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signArea1",
+        "shape": {
+          "kind": "label",
+          "text": "2  COAGULATION & FLOCCULATION",
+          "size": [
+            2.385,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -13.2,
+          5.58,
+          7.612
+        ]
+      },
+      {
+        "name": "signAreaBack1",
+        "shape": {
+          "kind": "label",
+          "text": "2  COAGULATION & FLOCCULATION",
+          "size": [
+            2.385,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -13.2,
+          5.58,
+          7.588
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signArea2",
+        "shape": {
+          "kind": "label",
+          "text": "3  FILTRATION",
+          "size": [
+            1.32,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.5,
+          9.38,
+          1.412
+        ]
+      },
+      {
+        "name": "signAreaBack2",
+        "shape": {
+          "kind": "label",
+          "text": "3  FILTRATION",
+          "size": [
+            1.32,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.5,
+          9.38,
+          1.388
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signArea3",
+        "shape": {
+          "kind": "label",
+          "text": "4  CLEAR WATER TANK & DISINFECTION",
+          "size": [
+            2.81,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
           ]
         },
         "offset": [
           0,
-          0.05,
+          6.38,
+          6.412
+        ]
+      },
+      {
+        "name": "signAreaBack3",
+        "shape": {
+          "kind": "label",
+          "text": "4  CLEAR WATER TANK & DISINFECTION",
+          "size": [
+            2.81,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0,
+          6.38,
+          6.388
+        ],
+        "rotation": [
+          0,
+          3.141593,
           0
+        ]
+      },
+      {
+        "name": "signArea4",
+        "shape": {
+          "kind": "label",
+          "text": "5  HIGH LIFT PUMPING & DISTRIBUTION",
+          "size": [
+            2.895,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          13,
+          5.98,
+          -1.488
+        ]
+      },
+      {
+        "name": "signAreaBack4",
+        "shape": {
+          "kind": "label",
+          "text": "5  HIGH LIFT PUMPING & DISTRIBUTION",
+          "size": [
+            2.895,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          13,
+          5.98,
+          -1.512
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signArea5",
+        "shape": {
+          "kind": "label",
+          "text": "CONTROL ROOM AREA  PLC-01  PLC-02  PLC-03",
+          "size": [
+            3.405,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0,
+          5.58,
+          -12.288
+        ]
+      },
+      {
+        "name": "signAreaBack5",
+        "shape": {
+          "kind": "label",
+          "text": "CONTROL ROOM AREA  PLC-01  PLC-02  PLC-03",
+          "size": [
+            3.405,
+            0.2
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0,
+          5.58,
+          -12.312
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signCoag1",
+        "shape": {
+          "kind": "label",
+          "text": "DANGER",
+          "size": [
+            0.3,
+            0.075
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12.6,
+          1.9,
+          5.592
+        ]
+      },
+      {
+        "name": "signCoag2",
+        "shape": {
+          "kind": "label",
+          "text": "ALUMINIUM SULPHATE",
+          "size": [
+            0.56,
+            0.075
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12.6,
+          1.79,
+          5.592
+        ]
+      },
+      {
+        "name": "signCoag3",
+        "shape": {
+          "kind": "label",
+          "text": "CORROSIVE · DO NOT MIX WITH HYPOCHLORITE",
+          "size": [
+            0.56,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12.6,
+          1.69,
+          5.592
+        ]
+      },
+      {
+        "name": "signCoag4",
+        "shape": {
+          "kind": "label",
+          "text": "WEAR FACE SHIELD AND GLOVES",
+          "size": [
+            0.56,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12.6,
+          1.6,
+          5.592
+        ]
+      },
+      {
+        "name": "signHypo1",
+        "shape": {
+          "kind": "label",
+          "text": "DANGER",
+          "size": [
+            0.3,
+            0.075
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          11.85,
+          1.9,
+          7.342
+        ]
+      },
+      {
+        "name": "signHypo2",
+        "shape": {
+          "kind": "label",
+          "text": "SODIUM HYPOCHLORITE",
+          "size": [
+            0.56,
+            0.075
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          11.85,
+          1.79,
+          7.342
+        ]
+      },
+      {
+        "name": "signHypo3",
+        "shape": {
+          "kind": "label",
+          "text": "CORROSIVE · KEEP AWAY FROM ACIDS",
+          "size": [
+            0.56,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          11.85,
+          1.69,
+          7.342
+        ]
+      },
+      {
+        "name": "signHypo4",
+        "shape": {
+          "kind": "label",
+          "text": "WEAR FACE SHIELD AND GLOVES",
+          "size": [
+            0.56,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          11.85,
+          1.6,
+          7.342
+        ]
+      },
+      {
+        "name": "signShower0a",
+        "shape": {
+          "kind": "label",
+          "text": "EMERGENCY SHOWER",
+          "size": [
+            0.4,
+            0.08
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -12.4,
+          2.67,
+          6.33
+        ]
+      },
+      {
+        "name": "signShower0b",
+        "shape": {
+          "kind": "label",
+          "text": "EYE WASH",
+          "size": [
+            0.3,
+            0.08
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -12.4,
+          2.56,
+          6.33
+        ]
+      },
+      {
+        "name": "signShower1a",
+        "shape": {
+          "kind": "label",
+          "text": "EMERGENCY SHOWER",
+          "size": [
+            0.4,
+            0.08
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          16.4,
+          2.67,
+          4.63
+        ]
+      },
+      {
+        "name": "signShower1b",
+        "shape": {
+          "kind": "label",
+          "text": "EYE WASH",
+          "size": [
+            0.3,
+            0.08
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          16.4,
+          2.56,
+          4.63
+        ]
+      },
+      {
+        "name": "signExt0a",
+        "shape": {
+          "kind": "label",
+          "text": "FIRE",
+          "size": [
+            0.27,
+            0.08
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          -12,
+          1.8,
+          -13.983
+        ]
+      },
+      {
+        "name": "signExt0b",
+        "shape": {
+          "kind": "label",
+          "text": "EXTINGUISHER  CO2",
+          "size": [
+            0.27,
+            0.06
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          -12,
+          1.7,
+          -13.983
+        ]
+      },
+      {
+        "name": "signExt1a",
+        "shape": {
+          "kind": "label",
+          "text": "FIRE",
+          "size": [
+            0.27,
+            0.08
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          3.2,
+          1.8,
+          -11.783
+        ]
+      },
+      {
+        "name": "signExt1b",
+        "shape": {
+          "kind": "label",
+          "text": "EXTINGUISHER  CO2",
+          "size": [
+            0.27,
+            0.06
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          3.2,
+          1.7,
+          -11.783
+        ]
+      },
+      {
+        "name": "signExt2a",
+        "shape": {
+          "kind": "label",
+          "text": "FIRE",
+          "size": [
+            0.27,
+            0.08
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          11.4,
+          1.8,
+          -13.983
+        ]
+      },
+      {
+        "name": "signExt2b",
+        "shape": {
+          "kind": "label",
+          "text": "EXTINGUISHER  CO2",
+          "size": [
+            0.27,
+            0.06
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          11.4,
+          1.7,
+          -13.983
+        ]
+      },
+      {
+        "name": "signExt3a",
+        "shape": {
+          "kind": "label",
+          "text": "FIRE",
+          "size": [
+            0.27,
+            0.08
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          -6,
+          1.8,
+          13.517
+        ]
+      },
+      {
+        "name": "signExt3b",
+        "shape": {
+          "kind": "label",
+          "text": "EXTINGUISHER  FOAM",
+          "size": [
+            0.27,
+            0.06
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          -6,
+          1.7,
+          13.517
+        ]
+      },
+      {
+        "name": "signExt4a",
+        "shape": {
+          "kind": "label",
+          "text": "FIRE",
+          "size": [
+            0.27,
+            0.08
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          17.8,
+          1.8,
+          7.917
+        ]
+      },
+      {
+        "name": "signExt4b",
+        "shape": {
+          "kind": "label",
+          "text": "EXTINGUISHER  FOAM",
+          "size": [
+            0.27,
+            0.06
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          17.8,
+          1.7,
+          7.917
+        ]
+      },
+      {
+        "name": "signExt5a",
+        "shape": {
+          "kind": "label",
+          "text": "FIRE",
+          "size": [
+            0.27,
+            0.08
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          -17.8,
+          1.8,
+          1.717
+        ]
+      },
+      {
+        "name": "signExt5b",
+        "shape": {
+          "kind": "label",
+          "text": "EXTINGUISHER  FOAM",
+          "size": [
+            0.27,
+            0.06
+          ],
+          "color": [
+            0.6,
+            0.02,
+            0.02
+          ]
+        },
+        "offset": [
+          -17.8,
+          1.7,
+          1.717
+        ]
+      },
+      {
+        "name": "signFirstAid",
+        "shape": {
+          "kind": "label",
+          "text": "FIRST AID",
+          "size": [
+            0.34,
+            0.08
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          6.6,
+          1.6,
+          -14.967
+        ]
+      },
+      {
+        "name": "signPpe1",
+        "shape": {
+          "kind": "label",
+          "text": "SAFETY FOOTWEAR, HI-VIS",
+          "size": [
+            0.54,
+            0.07
+          ],
+          "color": [
+            0,
+            0.12,
+            0.45
+          ]
+        },
+        "offset": [
+          3.4,
+          1.69,
+          -14.967
+        ]
+      },
+      {
+        "name": "signPpe2",
+        "shape": {
+          "kind": "label",
+          "text": "AND EAR PROTECTION",
+          "size": [
+            0.54,
+            0.07
+          ],
+          "color": [
+            0,
+            0.12,
+            0.45
+          ]
+        },
+        "offset": [
+          3.4,
+          1.6,
+          -14.967
+        ]
+      },
+      {
+        "name": "signPpe3",
+        "shape": {
+          "kind": "label",
+          "text": "MUST BE WORN",
+          "size": [
+            0.54,
+            0.07
+          ],
+          "color": [
+            0,
+            0.12,
+            0.45
+          ]
+        },
+        "offset": [
+          3.4,
+          1.51,
+          -14.967
+        ]
+      },
+      {
+        "name": "signExitBack",
+        "shape": {
+          "kind": "label",
+          "text": "FIRE EXIT",
+          "size": [
+            0.5,
+            0.14
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          5,
+          2.55,
+          -14.967
+        ]
+      },
+      {
+        "name": "signExitFront",
+        "shape": {
+          "kind": "label",
+          "text": "FIRE EXIT",
+          "size": [
+            0.5,
+            0.14
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -5,
+          2.55,
+          14.967
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signDrinking",
+        "shape": {
+          "kind": "label",
+          "text": "DRINKING WATER WORKS · AUTHORISED PERSONS ONLY",
+          "size": [
+            1.2,
+            0.08
+          ],
+          "color": [
+            0,
+            0.12,
+            0.45
+          ]
+        },
+        "offset": [
+          1.4,
+          2.2,
+          -14.967
+        ]
+      },
+      {
+        "name": "plate_cp01Plc",
+        "shape": {
+          "kind": "label",
+          "text": "CP-01  PLC-01  INTAKE & COAGULATION",
+          "size": [
+            1.1,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -16.4,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "hmi01Title",
+        "shape": {
+          "kind": "label",
+          "text": "HMI-01  INTAKE & COAGULATION",
+          "size": [
+            0.46,
+            0.034
+          ],
+          "color": [
+            0.02,
+            0.1,
+            0.4
+          ]
+        },
+        "offset": [
+          -16.7,
+          1.655,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi01Line1",
+        "shape": {
+          "kind": "label",
+          "text": "PLC STOPPED",
+          "textFrom": "hmi01Row1",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          -16.7,
+          1.617,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi01Line2",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi01Row2",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          -16.7,
+          1.579,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi01Line3",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi01Row3",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          -16.7,
+          1.541,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi01Line4",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi01Row4",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          -16.7,
+          1.503,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi01Line5",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi01Row5",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          -16.7,
+          1.465,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi01Line6",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi01Row6",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.6,
+            0.03,
+            0.02
+          ]
+        },
+        "offset": [
+          -16.7,
+          1.427,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi01Line7",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi01Row7",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          -16.7,
+          1.389,
+          -14.144
+        ]
+      },
+      {
+        "name": "lblHmi01",
+        "shape": {
+          "kind": "label",
+          "text": "HMI-01",
+          "size": [
+            0.1,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -16.7,
+          1.285,
+          -14.174
+        ]
+      },
+      {
+        "name": "plc01Run",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -16.22,
+          1.62,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plc01Fault",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -16.1,
+          1.62,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plc01Comms",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -15.98,
+          1.62,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.55,
+              0.02
+            ],
+            "offColor": [
+              0.14,
+              0.08,
+              0.01
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_plc01Run",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -16.22,
+          1.575,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc01Fault",
+        "shape": {
+          "kind": "label",
+          "text": "FAULT",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -16.1,
+          1.575,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc01Comms",
+        "shape": {
+          "kind": "label",
+          "text": "LINKS",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -15.98,
+          1.575,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc01Estop",
+        "shape": {
+          "kind": "label",
+          "text": "EMERGENCY STOP",
+          "size": [
+            0.16,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -16.1,
+          1.27,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc01Reset",
+        "shape": {
+          "kind": "label",
+          "text": "RESET",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -16.19,
+          1.07,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc01Test",
+        "shape": {
+          "kind": "label",
+          "text": "LAMP TEST",
+          "size": [
+            0.1,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -16.01,
+          1.07,
+          -14.174
+        ]
+      },
+      {
+        "name": "plate_vfd101a",
+        "shape": {
+          "kind": "label",
+          "text": "VFD-101A",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -15.5,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "vfd101aRun",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -15.6,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vfd101aTrip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -15.5,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vfd101aReady",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -15.4,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.97,
+              0.9
+            ],
+            "offColor": [
+              0.22,
+              0.22,
+              0.22
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_vfd101aRun",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -15.6,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_vfd101aTrip",
+        "shape": {
+          "kind": "label",
+          "text": "TRIP",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -15.5,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_vfd101aReady",
+        "shape": {
+          "kind": "label",
+          "text": "READY",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -15.4,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "vfd101aDisplay",
+        "shape": {
+          "kind": "label",
+          "text": "0.0 Hz",
+          "textFrom": "vfd101aKeypad",
+          "size": [
+            0.075,
+            0.035
+          ],
+          "color": [
+            0.02,
+            0.25,
+            0.08
+          ]
+        },
+        "offset": [
+          -15.5,
+          1.49,
+          -14.158
+        ]
+      },
+      {
+        "name": "lbl_vfd101aDanger",
+        "shape": {
+          "kind": "label",
+          "text": "DANGER 400 V",
+          "size": [
+            0.14,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -15.5,
+          1.7,
+          -14.172
+        ]
+      },
+      {
+        "name": "plate_vfd101b",
+        "shape": {
+          "kind": "label",
+          "text": "VFD-101B",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -14.9,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "vfd101bRun",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -15,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vfd101bTrip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -14.9,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vfd101bReady",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -14.8,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.97,
+              0.9
+            ],
+            "offColor": [
+              0.22,
+              0.22,
+              0.22
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_vfd101bRun",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -15,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_vfd101bTrip",
+        "shape": {
+          "kind": "label",
+          "text": "TRIP",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -14.9,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_vfd101bReady",
+        "shape": {
+          "kind": "label",
+          "text": "READY",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -14.8,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "vfd101bDisplay",
+        "shape": {
+          "kind": "label",
+          "text": "0.0 Hz",
+          "textFrom": "vfd101bKeypad",
+          "size": [
+            0.075,
+            0.035
+          ],
+          "color": [
+            0.02,
+            0.25,
+            0.08
+          ]
+        },
+        "offset": [
+          -14.9,
+          1.49,
+          -14.158
+        ]
+      },
+      {
+        "name": "lbl_vfd101bDanger",
+        "shape": {
+          "kind": "label",
+          "text": "DANGER 400 V",
+          "size": [
+            0.14,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -14.9,
+          1.7,
+          -14.172
+        ]
+      },
+      {
+        "name": "plate_vfd103",
+        "shape": {
+          "kind": "label",
+          "text": "VFD-103",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -14.3,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "vfd103Run",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -14.4,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vfd103Trip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -14.3,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vfd103Ready",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -14.2,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.97,
+              0.9
+            ],
+            "offColor": [
+              0.22,
+              0.22,
+              0.22
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_vfd103Run",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -14.4,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_vfd103Trip",
+        "shape": {
+          "kind": "label",
+          "text": "TRIP",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -14.3,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_vfd103Ready",
+        "shape": {
+          "kind": "label",
+          "text": "READY",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -14.2,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "vfd103Display",
+        "shape": {
+          "kind": "label",
+          "text": "0.0 Hz",
+          "textFrom": "vfd103Keypad",
+          "size": [
+            0.075,
+            0.035
+          ],
+          "color": [
+            0.02,
+            0.25,
+            0.08
+          ]
+        },
+        "offset": [
+          -14.3,
+          1.49,
+          -14.158
+        ]
+      },
+      {
+        "name": "lbl_vfd103Danger",
+        "shape": {
+          "kind": "label",
+          "text": "DANGER 400 V",
+          "size": [
+            0.14,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -14.3,
+          1.7,
+          -14.172
+        ]
+      },
+      {
+        "name": "plate_mcc01",
+        "shape": {
+          "kind": "label",
+          "text": "MCC-01  MOTOR CONTROL CENTRE",
+          "size": [
+            1.1,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -13,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "plate_cp02Plc",
+        "shape": {
+          "kind": "label",
+          "text": "CP-02  PLC-02  FILTRATION",
+          "size": [
+            1.1,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.1,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "hmi02Title",
+        "shape": {
+          "kind": "label",
+          "text": "HMI-02  FILTRATION",
+          "size": [
+            0.46,
+            0.034
+          ],
+          "color": [
+            0.02,
+            0.1,
+            0.4
+          ]
+        },
+        "offset": [
+          0.8,
+          1.655,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi02Line1",
+        "shape": {
+          "kind": "label",
+          "text": "PLC STOPPED",
+          "textFrom": "hmi02Row1",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          0.8,
+          1.617,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi02Line2",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi02Row2",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          0.8,
+          1.579,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi02Line3",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi02Row3",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          0.8,
+          1.541,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi02Line4",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi02Row4",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          0.8,
+          1.503,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi02Line5",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi02Row5",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          0.8,
+          1.465,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi02Line6",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi02Row6",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.6,
+            0.03,
+            0.02
+          ]
+        },
+        "offset": [
+          0.8,
+          1.427,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi02Line7",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi02Row7",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          0.8,
+          1.389,
+          -14.144
+        ]
+      },
+      {
+        "name": "lblHmi02",
+        "shape": {
+          "kind": "label",
+          "text": "HMI-02",
+          "size": [
+            0.1,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.8,
+          1.285,
+          -14.174
+        ]
+      },
+      {
+        "name": "plc02Run",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          1.28,
+          1.62,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plc02Fault",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          1.4,
+          1.62,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plc02Comms",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          1.52,
+          1.62,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.55,
+              0.02
+            ],
+            "offColor": [
+              0.14,
+              0.08,
+              0.01
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_plc02Run",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.28,
+          1.575,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc02Fault",
+        "shape": {
+          "kind": "label",
+          "text": "FAULT",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.4,
+          1.575,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc02Comms",
+        "shape": {
+          "kind": "label",
+          "text": "LINKS",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.52,
+          1.575,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc02Estop",
+        "shape": {
+          "kind": "label",
+          "text": "EMERGENCY STOP",
+          "size": [
+            0.16,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.4,
+          1.27,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc02Reset",
+        "shape": {
+          "kind": "label",
+          "text": "RESET",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.31,
+          1.07,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc02Test",
+        "shape": {
+          "kind": "label",
+          "text": "LAMP TEST",
+          "size": [
+            0.1,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.49,
+          1.07,
+          -14.174
+        ]
+      },
+      {
+        "name": "plate_mcc02",
+        "shape": {
+          "kind": "label",
+          "text": "MCC-02  BACKWASH & AIR SCOUR",
+          "size": [
+            1.1,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          3.1,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "plate_cp03Plc",
+        "shape": {
+          "kind": "label",
+          "text": "CP-03  PLC-03  CLEAR-WELL & DISTRIBUTION",
+          "size": [
+            1.1,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12.6,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "hmi03Title",
+        "shape": {
+          "kind": "label",
+          "text": "HMI-03  CLEAR-WELL & DISTRIBUTION",
+          "size": [
+            0.46,
+            0.034
+          ],
+          "color": [
+            0.02,
+            0.1,
+            0.4
+          ]
+        },
+        "offset": [
+          12.3,
+          1.655,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi03Line1",
+        "shape": {
+          "kind": "label",
+          "text": "PLC STOPPED",
+          "textFrom": "hmi03Row1",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          12.3,
+          1.617,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi03Line2",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi03Row2",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          12.3,
+          1.579,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi03Line3",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi03Row3",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          12.3,
+          1.541,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi03Line4",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi03Row4",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          12.3,
+          1.503,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi03Line5",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi03Row5",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          12.3,
+          1.465,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi03Line6",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi03Row6",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.6,
+            0.03,
+            0.02
+          ]
+        },
+        "offset": [
+          12.3,
+          1.427,
+          -14.144
+        ]
+      },
+      {
+        "name": "hmi03Line7",
+        "shape": {
+          "kind": "label",
+          "text": "",
+          "textFrom": "hmi03Row7",
+          "size": [
+            0.46,
+            0.03
+          ],
+          "color": [
+            0.08,
+            0.09,
+            0.1
+          ]
+        },
+        "offset": [
+          12.3,
+          1.389,
+          -14.144
+        ]
+      },
+      {
+        "name": "lblHmi03",
+        "shape": {
+          "kind": "label",
+          "text": "HMI-03",
+          "size": [
+            0.1,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12.3,
+          1.285,
+          -14.174
+        ]
+      },
+      {
+        "name": "plc03Run",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          12.78,
+          1.62,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plc03Fault",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          12.9,
+          1.62,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plc03Comms",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          13.02,
+          1.62,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.55,
+              0.02
+            ],
+            "offColor": [
+              0.14,
+              0.08,
+              0.01
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_plc03Run",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12.78,
+          1.575,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc03Fault",
+        "shape": {
+          "kind": "label",
+          "text": "FAULT",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12.9,
+          1.575,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc03Comms",
+        "shape": {
+          "kind": "label",
+          "text": "LINKS",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          13.02,
+          1.575,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc03Estop",
+        "shape": {
+          "kind": "label",
+          "text": "EMERGENCY STOP",
+          "size": [
+            0.16,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12.9,
+          1.27,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc03Reset",
+        "shape": {
+          "kind": "label",
+          "text": "RESET",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12.81,
+          1.07,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_plc03Test",
+        "shape": {
+          "kind": "label",
+          "text": "LAMP TEST",
+          "size": [
+            0.1,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12.99,
+          1.07,
+          -14.174
+        ]
+      },
+      {
+        "name": "plate_vfd501a",
+        "shape": {
+          "kind": "label",
+          "text": "VFD-501A",
+          "size": [
+            0.7,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          13.6,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "vfd501aRun",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          13.5,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vfd501aTrip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          13.6,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vfd501aReady",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          13.7,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.97,
+              0.9
+            ],
+            "offColor": [
+              0.22,
+              0.22,
+              0.22
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_vfd501aRun",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          13.5,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_vfd501aTrip",
+        "shape": {
+          "kind": "label",
+          "text": "TRIP",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          13.6,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_vfd501aReady",
+        "shape": {
+          "kind": "label",
+          "text": "READY",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          13.7,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "vfd501aDisplay",
+        "shape": {
+          "kind": "label",
+          "text": "0.0 Hz",
+          "textFrom": "vfd501aKeypad",
+          "size": [
+            0.075,
+            0.035
+          ],
+          "color": [
+            0.02,
+            0.25,
+            0.08
+          ]
+        },
+        "offset": [
+          13.6,
+          1.49,
+          -14.158
+        ]
+      },
+      {
+        "name": "lbl_vfd501aDanger",
+        "shape": {
+          "kind": "label",
+          "text": "DANGER 400 V",
+          "size": [
+            0.14,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          13.6,
+          1.7,
+          -14.172
+        ]
+      },
+      {
+        "name": "plate_vfd501b",
+        "shape": {
+          "kind": "label",
+          "text": "VFD-501B",
+          "size": [
+            0.7,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          14.4,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "vfd501bRun",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          14.3,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vfd501bTrip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          14.4,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "vfd501bReady",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          14.5,
+          1.2,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.97,
+              0.9
+            ],
+            "offColor": [
+              0.22,
+              0.22,
+              0.22
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_vfd501bRun",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          14.3,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_vfd501bTrip",
+        "shape": {
+          "kind": "label",
+          "text": "TRIP",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          14.4,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "lg_vfd501bReady",
+        "shape": {
+          "kind": "label",
+          "text": "READY",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          14.5,
+          1.155,
+          -14.174
+        ]
+      },
+      {
+        "name": "vfd501bDisplay",
+        "shape": {
+          "kind": "label",
+          "text": "0.0 Hz",
+          "textFrom": "vfd501bKeypad",
+          "size": [
+            0.075,
+            0.035
+          ],
+          "color": [
+            0.02,
+            0.25,
+            0.08
+          ]
+        },
+        "offset": [
+          14.4,
+          1.49,
+          -14.158
+        ]
+      },
+      {
+        "name": "lbl_vfd501bDanger",
+        "shape": {
+          "kind": "label",
+          "text": "DANGER 400 V",
+          "size": [
+            0.14,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          14.4,
+          1.7,
+          -14.172
+        ]
+      },
+      {
+        "name": "plate_mcc03",
+        "shape": {
+          "kind": "label",
+          "text": "MCC-03",
+          "size": [
+            1.1,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          15.4,
+          2.025,
+          -14.194
+        ]
+      },
+      {
+        "name": "mccP102",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -13.35,
+          1.75,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "mccP102Trip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -13.35,
+          1.65,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_mccP102",
+        "shape": {
+          "kind": "label",
+          "text": "P-102  COAGULANT PUMP",
+          "size": [
+            0.56,
+            0.03
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -13.5,
+          1.865,
+          -14.174
+        ]
+      },
+      {
+        "name": "mccM103Fan",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -13.35,
+          1.13,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "mccM103FanTrip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -13.35,
+          1.03,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_mccM103Fan",
+        "shape": {
+          "kind": "label",
+          "text": "M-103  DRIVE SUPPLY",
+          "size": [
+            0.56,
+            0.03
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -13.5,
+          1.245,
+          -14.174
+        ]
+      },
+      {
+        "name": "mccSupply1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -12.35,
+          1.75,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.97,
+              0.9
+            ],
+            "offColor": [
+              0.22,
+              0.22,
+              0.22
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "lg_mccSupply1",
+        "shape": {
+          "kind": "label",
+          "text": "LIGHTING / SMALL POWER",
+          "size": [
+            0.56,
+            0.03
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12.5,
+          1.865,
+          -14.174
+        ]
+      },
+      {
+        "name": "mccP203",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          2.316667,
+          1.75,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "mccP203Trip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          2.316667,
+          1.65,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_mccP203",
+        "shape": {
+          "kind": "label",
+          "text": "P-203  BACKWASH PUMP  DOL",
+          "size": [
+            0.56,
+            0.03
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.166667,
+          1.865,
+          -14.174
+        ]
+      },
+      {
+        "name": "mccB204",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          3.25,
+          1.75,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "mccB204Trip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          3.25,
+          1.65,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_mccB204",
+        "shape": {
+          "kind": "label",
+          "text": "B-204  AIR BLOWER  DOL",
+          "size": [
+            0.56,
+            0.03
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          3.1,
+          1.865,
+          -14.174
+        ]
+      },
+      {
+        "name": "mccSupply2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          4.183333,
+          1.75,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.97,
+              0.9
+            ],
+            "offColor": [
+              0.22,
+              0.22,
+              0.22
+            ],
+            "param": "lightsOn"
+          }
+        ]
+      },
+      {
+        "name": "lg_mccSupply2",
+        "shape": {
+          "kind": "label",
+          "text": "ACTUATOR AIR COMPRESSOR",
+          "size": [
+            0.56,
+            0.03
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          4.033333,
+          1.865,
+          -14.174
+        ]
+      },
+      {
+        "name": "mccP401A",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          15.55,
+          1.75,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "mccP401ATrip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          15.55,
+          1.65,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_mccP401A",
+        "shape": {
+          "kind": "label",
+          "text": "P-401A  HYPO PUMP",
+          "size": [
+            0.56,
+            0.03
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          15.4,
+          1.865,
+          -14.174
+        ]
+      },
+      {
+        "name": "mccP401B",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          15.55,
+          1.13,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "mccP401BTrip",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          15.55,
+          1.03,
+          -14.166
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_mccP401B",
+        "shape": {
+          "kind": "label",
+          "text": "P-401B  HYPO PUMP",
+          "size": [
+            0.56,
+            0.03
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          15.4,
+          1.245,
+          -14.174
+        ]
+      },
+      {
+        "name": "rio01Run",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -12.1,
+          1.61,
+          -10.59
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rio01Fault",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -12,
+          1.61,
+          -10.59
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rio01Comms",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          -11.9,
+          1.61,
+          -10.59
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.55,
+              0.02
+            ],
+            "offColor": [
+              0.14,
+              0.08,
+              0.01
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_rio01Run",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12.1,
+          1.565,
+          -10.596
+        ]
+      },
+      {
+        "name": "lg_rio01Fault",
+        "shape": {
+          "kind": "label",
+          "text": "FAULT",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12,
+          1.565,
+          -10.596
+        ]
+      },
+      {
+        "name": "lg_rio01Comms",
+        "shape": {
+          "kind": "label",
+          "text": "COMMS",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -11.9,
+          1.565,
+          -10.596
+        ]
+      },
+      {
+        "name": "plate_rio01",
+        "shape": {
+          "kind": "label",
+          "text": "RIO-01  INTAKE",
+          "size": [
+            0.5,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12,
+          1.03,
+          -10.596
+        ]
+      },
+      {
+        "name": "lbl_rio01Io",
+        "shape": {
+          "kind": "label",
+          "text": "PROFINET REMOTE I/O  PLC-01",
+          "size": [
+            0.38,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -12,
+          1.28,
+          -10.596
+        ]
+      },
+      {
+        "name": "rio02Run",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          4.8,
+          5.21,
+          -2.39
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rio02Fault",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          4.9,
+          5.21,
+          -2.39
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rio02Comms",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          5,
+          5.21,
+          -2.39
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.55,
+              0.02
+            ],
+            "offColor": [
+              0.14,
+              0.08,
+              0.01
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_rio02Run",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          4.8,
+          5.165,
+          -2.396
+        ]
+      },
+      {
+        "name": "lg_rio02Fault",
+        "shape": {
+          "kind": "label",
+          "text": "FAULT",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          4.9,
+          5.165,
+          -2.396
+        ]
+      },
+      {
+        "name": "lg_rio02Comms",
+        "shape": {
+          "kind": "label",
+          "text": "COMMS",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          5,
+          5.165,
+          -2.396
+        ]
+      },
+      {
+        "name": "plate_rio02",
+        "shape": {
+          "kind": "label",
+          "text": "RIO-02  FILTER GALLERY",
+          "size": [
+            0.5,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          4.9,
+          4.63,
+          -2.396
+        ]
+      },
+      {
+        "name": "lbl_rio02Io",
+        "shape": {
+          "kind": "label",
+          "text": "PROFINET REMOTE I/O  PLC-02",
+          "size": [
+            0.38,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          4.9,
+          4.88,
+          -2.396
+        ]
+      },
+      {
+        "name": "rio03Run",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          11.9,
+          1.61,
+          -10.59
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "offColor": [
+              0.02,
+              0.12,
+              0.04
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rio03Fault",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          12,
+          1.61,
+          -10.59
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.06,
+              0.03
+            ],
+            "offColor": [
+              0.14,
+              0.02,
+              0.02
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rio03Comms",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.011,
+          "height": 0.014
+        },
+        "offset": [
+          12.1,
+          1.61,
+          -10.59
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.55,
+              0.02
+            ],
+            "offColor": [
+              0.14,
+              0.08,
+              0.01
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lg_rio03Run",
+        "shape": {
+          "kind": "label",
+          "text": "RUN",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          11.9,
+          1.565,
+          -10.596
+        ]
+      },
+      {
+        "name": "lg_rio03Fault",
+        "shape": {
+          "kind": "label",
+          "text": "FAULT",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12,
+          1.565,
+          -10.596
+        ]
+      },
+      {
+        "name": "lg_rio03Comms",
+        "shape": {
+          "kind": "label",
+          "text": "COMMS",
+          "size": [
+            0.09,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12.1,
+          1.565,
+          -10.596
+        ]
+      },
+      {
+        "name": "plate_rio03",
+        "shape": {
+          "kind": "label",
+          "text": "RIO-03  HIGH LIFT",
+          "size": [
+            0.5,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12,
+          1.03,
+          -10.596
+        ]
+      },
+      {
+        "name": "lbl_rio03Io",
+        "shape": {
+          "kind": "label",
+          "text": "PROFINET REMOTE I/O  PLC-03",
+          "size": [
+            0.38,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12,
+          1.28,
+          -10.596
+        ]
+      },
+      {
+        "name": "CP01Body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            5,
+            2.1,
+            0.6
+          ]
+        },
+        "offset": [
+          -14.5,
+          1.05,
+          -14.5
+        ],
+        "hidden": true
+      },
+      {
+        "name": "CP02Body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            4,
+            2.1,
+            0.6
+          ]
+        },
+        "offset": [
+          2.5,
+          1.05,
+          -14.5
+        ],
+        "hidden": true
+      },
+      {
+        "name": "CP03Body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            4,
+            2.1,
+            0.6
+          ]
+        },
+        "offset": [
+          14,
+          1.05,
+          -14.5
         ],
         "hidden": true
       }
     ],
     "joints": [],
     "bounds": {
-      "length": 0.1,
-      "width": 0.1,
-      "top": 0.1,
+      "length": 39.96,
+      "width": 29.96,
+      "top": 11,
       "centerX": 0,
       "centerZ": 0
     }
   },
-  "materials": []
+  "materials": [
+    {
+      "id": "hallGalv",
+      "albedo": "wwHallTexMetal",
+      "triplanar": {
+        "space": "object",
+        "scale": 3
+      },
+      "color": [
+        0.74,
+        0.76,
+        0.76
+      ],
+      "metalness": 0.7,
+      "roughness": 0.55
+    },
+    {
+      "id": "hallStainless",
+      "albedo": "wwHallTexMetal",
+      "triplanar": {
+        "space": "object",
+        "scale": 1.5,
+        "boost": 1.1
+      },
+      "metalness": 0.85,
+      "roughness": 0.32
+    },
+    {
+      "id": "hallSteel",
+      "color": [
+        0.12,
+        0.2,
+        0.32
+      ],
+      "metalness": 0.4,
+      "roughness": 0.5
+    },
+    {
+      "id": "hallYellow",
+      "color": [
+        0.85,
+        0.58,
+        0.02
+      ],
+      "metalness": 0.2,
+      "roughness": 0.45
+    },
+    {
+      "id": "hallPaintYellow",
+      "color": [
+        0.85,
+        0.6,
+        0.02
+      ],
+      "metalness": 0,
+      "roughness": 0.65
+    },
+    {
+      "id": "hallPaintGreen",
+      "color": [
+        0.05,
+        0.2,
+        0.09
+      ],
+      "metalness": 0,
+      "roughness": 0.75
+    },
+    {
+      "id": "hallPaintWhite",
+      "color": [
+        0.8,
+        0.8,
+        0.78
+      ],
+      "metalness": 0,
+      "roughness": 0.7
+    },
+    {
+      "id": "hallHazard",
+      "pattern": {
+        "kind": "stripes",
+        "colors": [
+          [
+            0.85,
+            0.6,
+            0.02
+          ],
+          [
+            0.015,
+            0.015,
+            0.015
+          ]
+        ],
+        "angle": 45
+      },
+      "triplanar": {
+        "space": "world",
+        "scale": 3
+      },
+      "metalness": 0,
+      "roughness": 0.65
+    },
+    {
+      "id": "hallSignYellow",
+      "color": [
+        0.9,
+        0.65,
+        0.02
+      ],
+      "metalness": 0.05,
+      "roughness": 0.5
+    },
+    {
+      "id": "hallSignGreen",
+      "color": [
+        0,
+        0.35,
+        0.12
+      ],
+      "metalness": 0.05,
+      "roughness": 0.5
+    },
+    {
+      "id": "hallSignBlue",
+      "color": [
+        0,
+        0.12,
+        0.45
+      ],
+      "metalness": 0.05,
+      "roughness": 0.5
+    },
+    {
+      "id": "hallSignRed",
+      "color": [
+        0.6,
+        0.02,
+        0.02
+      ],
+      "metalness": 0.05,
+      "roughness": 0.5
+    },
+    {
+      "id": "hallExtRed",
+      "color": [
+        0.55,
+        0.02,
+        0.015
+      ],
+      "metalness": 0.3,
+      "roughness": 0.35
+    },
+    {
+      "id": "hallBlack",
+      "color": [
+        0.02,
+        0.02,
+        0.025
+      ],
+      "metalness": 0.2,
+      "roughness": 0.6
+    },
+    {
+      "id": "hallCable",
+      "color": [
+        0.015,
+        0.015,
+        0.018
+      ],
+      "metalness": 0,
+      "roughness": 0.75
+    },
+    {
+      "id": "hallWhite",
+      "color": [
+        0.85,
+        0.85,
+        0.83
+      ],
+      "metalness": 0.05,
+      "roughness": 0.5
+    },
+    {
+      "id": "hallLedHousing",
+      "color": [
+        0.12,
+        0.13,
+        0.14
+      ],
+      "metalness": 0.6,
+      "roughness": 0.45
+    },
+    {
+      "id": "hallDark",
+      "color": [
+        0.03,
+        0.035,
+        0.04
+      ],
+      "metalness": 0,
+      "roughness": 0.9
+    },
+    {
+      "id": "cabGrey",
+      "color": [
+        0.6,
+        0.62,
+        0.6
+      ],
+      "metalness": 0.12,
+      "roughness": 0.5
+    },
+    {
+      "id": "cabSteel",
+      "albedo": "wwHallTexMetal",
+      "triplanar": {
+        "space": "object",
+        "scale": 1.5,
+        "boost": 1.1
+      },
+      "metalness": 0.85,
+      "roughness": 0.32
+    },
+    {
+      "id": "cabBlack",
+      "color": [
+        0.02,
+        0.02,
+        0.025
+      ],
+      "metalness": 0.2,
+      "roughness": 0.6
+    },
+    {
+      "id": "cabWhite",
+      "color": [
+        0.85,
+        0.85,
+        0.83
+      ],
+      "metalness": 0.05,
+      "roughness": 0.5
+    },
+    {
+      "id": "cabYellow",
+      "color": [
+        0.9,
+        0.65,
+        0.02
+      ],
+      "metalness": 0.05,
+      "roughness": 0.5
+    },
+    {
+      "id": "cabRed",
+      "color": [
+        0.6,
+        0.03,
+        0.02
+      ],
+      "metalness": 0.2,
+      "roughness": 0.45
+    },
+    {
+      "id": "cabBlue",
+      "color": [
+        0.02,
+        0.1,
+        0.45
+      ],
+      "metalness": 0.2,
+      "roughness": 0.45
+    },
+    {
+      "id": "cabScreen",
+      "color": [
+        0.05,
+        0.055,
+        0.06
+      ],
+      "metalness": 0.2,
+      "roughness": 0.2
+    }
+  ],
+  "assets": [
+    {
+      "id": "wwHallTexMetal",
+      "mime": "image/webp",
+      "file": "assets/bc54b4db0869ee6de35e2b0f1bb7fbdc5f326d0eabee713d106325b3f2dc4d4f.webp"
+    }
+  ]
 }

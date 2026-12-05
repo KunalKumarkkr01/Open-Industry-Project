@@ -1,0 +1,7 @@
+{
+  "rules": [
+    {"name": "when LSLL301 has stood 2 s, both P-501 are stopped (C-03-2)", "kind": "whileThen", "when": [{"tag": "PLC03::LSLL301", "op": "==", "value": true},{"tag": "PLC03::LSLL301", "op": "==", "value": 0, "change": 2}], "then": [{"tag": "PLC03::P501A_RUN", "op": "==", "value": false},{"tag": "PLC03::P501B_RUN", "op": "==", "value": false}], "minRows": 0},
+    {"name": "P-203 never runs with LSLL301_HW true (after its 1 s stop)", "kind": "whileThen", "when": [{"tag": "PLC02::LSLL301_HW", "op": "==", "value": true},{"tag": "PLC02::LSLL301_HW", "op": "==", "value": 0, "change": 2}], "then": {"tag": "PLC02::P203_RUNNING", "op": "==", "value": false}, "minRows": 0},
+    {"name": "filter levels stay below the +7.5 overflow (92.86 %)", "kind": "fractionOfTime", "cond": [{"tag": "PLC02::LT201A", "op": "<", "value": 92.86},{"tag": "PLC02::LT201B", "op": "<", "value": 92.86}], "minFraction": 1, "from": 1}
+  ]
+}

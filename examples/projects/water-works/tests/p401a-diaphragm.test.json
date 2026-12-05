@@ -1,0 +1,19 @@
+{
+  "name": "P-401A diaphragm wear, 6 running hours: the compound loop raises the stroke while AIT401 holds; ALM_AIT401_LO only after the stroke saturates",
+  "duration": 86400,
+  "inputs": [
+    {"at": 0, "tag": "SIM_P401A_DIAPHRAGM_LIFE_H", "value": 6},
+    {"at": 0, "tag": "PLC03::ROTATE_H", "value": 1000}
+  ],
+  "faults": [
+    {"at": 600, "kind": "equipmentFault", "tag": "SIM_P401A_DIAPHRAGM", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 15000, "tag": "PLC03::ALM_AIT401_LO", "equals": false},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

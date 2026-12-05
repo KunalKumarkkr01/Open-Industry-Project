@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"name": "P-203 stops within 1 s of LSLL301_HW", "kind": "order", "first": {"tag": "PLC02::LSLL301_HW", "op": "==", "value": true}, "then": {"tag": "PLC02::P203_RUN", "op": "==", "value": false}, "within": 1, "firstOnly": true, "from": 1100},
+    {"name": "the filter goes to step 7 with BW_REQ_A kept", "kind": "atStarts", "anchor": {"tag": "PLC02::LSLL301_HW", "op": "==", "value": true}, "offset": 2, "then": [{"tag": "PLC02::BW_STEP_A", "op": "==", "value": 7},{"tag": "PLC02::BW_REQ_A", "op": "==", "value": true}], "from": 1100}
+  ]
+}

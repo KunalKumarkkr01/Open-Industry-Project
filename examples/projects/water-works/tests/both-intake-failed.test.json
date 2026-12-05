@@ -1,0 +1,21 @@
+{
+  "name": "Both intake pumps trip: BOTH_FAILED, XV-101 closes after 60 s, the clear-well falls to CT low and LSLL, the high-lift pumps stop, nothing overflows",
+  "duration": 23400,
+  "faults": [
+    {"at": 1800, "kind": "equipmentFault", "tag": "SIM_P101A_TRIP", "from": 1, "to": 1, "rampSeconds": 0.001},
+    {"at": 1900, "kind": "equipmentFault", "tag": "SIM_P101B_TRIP", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"eventually": true, "from": 1900, "until": 1906, "tag": "ALM_P101_BOTH_FAILED", "equals": true},
+    {"always": true, "from": 1965, "tag": "XV101_OPEN", "equals": false},
+    {"always": true, "from": 60, "until": 14999, "tag": "PLC03::ALM_CT_LOW", "equals": false},
+    {"eventually": true, "from": 15000, "until": 18500, "tag": "PLC03::ALM_CT_LOW", "equals": true},
+    {"always": true, "from": 60, "until": 20499, "tag": "PLC03::ALM_LT301_LL_SW", "equals": false},
+    {"eventually": true, "from": 20500, "until": 22500, "tag": "PLC03::ALM_LT301_LL_SW", "equals": true},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

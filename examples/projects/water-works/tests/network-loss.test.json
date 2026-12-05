@@ -1,0 +1,39 @@
+{
+  "name": "All three links lost: every link alarm, the works keeps supplying at 4 bar with no overflow and no dry run; recovery",
+  "duration": 10800,
+  "faults": [
+    {"at": 3600, "until": 7200, "kind": "commsLoss", "part": "link12", "inputs": "off", "outputs": "off"},
+    {"at": 3600, "until": 7200, "kind": "commsLoss", "part": "link13", "inputs": "off", "outputs": "off"},
+    {"at": 3600, "until": 7200, "kind": "commsLoss", "part": "link23", "inputs": "off", "outputs": "off"}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 3599, "tag": "ALM_LINK12", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3607, "tag": "ALM_LINK12", "equals": true},
+    {"always": true, "from": 7210, "tag": "ALM_LINK12", "equals": false},
+    {"always": true, "from": 60, "until": 3599, "tag": "ALM_LINK13", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3607, "tag": "ALM_LINK13", "equals": true},
+    {"always": true, "from": 7210, "tag": "ALM_LINK13", "equals": false},
+    {"always": true, "from": 60, "until": 3599, "tag": "PLC02::ALM_LINK12", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3607, "tag": "PLC02::ALM_LINK12", "equals": true},
+    {"always": true, "from": 7210, "tag": "PLC02::ALM_LINK12", "equals": false},
+    {"always": true, "from": 60, "until": 3599, "tag": "PLC02::ALM_LINK23", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3607, "tag": "PLC02::ALM_LINK23", "equals": true},
+    {"always": true, "from": 7210, "tag": "PLC02::ALM_LINK23", "equals": false},
+    {"always": true, "from": 60, "until": 3599, "tag": "PLC03::ALM_LINK13", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3607, "tag": "PLC03::ALM_LINK13", "equals": true},
+    {"always": true, "from": 7210, "tag": "PLC03::ALM_LINK13", "equals": false},
+    {"always": true, "from": 60, "until": 3599, "tag": "PLC03::ALM_LINK23", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3607, "tag": "PLC03::ALM_LINK23", "equals": true},
+    {"always": true, "from": 7210, "tag": "PLC03::ALM_LINK23", "equals": false},
+    {"always": true, "from": 3600, "until": 7200, "tag": "PLC03::PT501", "min": 3.8, "max": 4.2},
+    {"always": true, "tag": "PLC03::LSLL301", "equals": false},
+    {"always": true, "from": 600, "tag": "LT101", "min": 25},
+    {"always": true, "tag": "TRUTH_P501A_AIR", "max": 0.05},
+    {"always": true, "tag": "TRUTH_P101A_AIR", "max": 0.05},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

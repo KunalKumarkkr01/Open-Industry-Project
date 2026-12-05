@@ -1,0 +1,27 @@
+{
+  "name": "XV-101 stuck shut: T-101 drains, the intake stops on its low-level permissive with no wear; recovery after RESET",
+  "duration": 10800,
+  "inputs": [
+    {"at": 7200, "tag": "RESET", "value": true},
+    {"at": 7201, "tag": "RESET", "value": false},
+    {"at": 7200, "tag": "PLC02::RESET", "value": true},
+    {"at": 7201, "tag": "PLC02::RESET", "value": false},
+    {"at": 7200, "tag": "PLC03::RESET", "value": true},
+    {"at": 7201, "tag": "PLC03::RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 3600, "until": 7200, "kind": "equipmentFault", "tag": "SIM_XV101_STUCK", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"at": 3600, "tag": "ZSO101", "equals": false},
+    {"eventually": true, "from": 3600, "until": 7200, "tag": "LT101", "max": 26},
+    {"always": true, "tag": "TRUTH_P101A_BEARING", "max": 0},
+    {"always": true, "from": 1, "tag": "TRUTH_P101A_HEALTH", "equals": 0},
+    {"eventually": true, "from": 7200, "until": 9000, "tag": "P101A_RUNNING", "equals": true},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}
