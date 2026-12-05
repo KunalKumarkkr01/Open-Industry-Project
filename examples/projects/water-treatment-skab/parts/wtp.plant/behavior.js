@@ -1171,10 +1171,10 @@ const WTP_PIPING = (() => {
   // Line colours, linear r,g,b: raw water green (RAL 6010), drinking and filtered water blue (RAL 5012), backwash
   // waste brown (RAL 8001), drains and overflows grey (RAL 7037), hypochlorite yellow-orange PVC-U.
   const PAINT = {
-    paintRaw: [0.1, 0.3, 0.08],
+    paintRaw: [0.13, 0.38, 0.1],
     paintDrink: [0.02, 0.2, 0.46],
     paintWaste: [0.26, 0.1, 0.03],
-    paintDrain: [0.24, 0.25, 0.23],
+    paintDrain: [0.45, 0.46, 0.43],
   }
   const LABEL_INK = [0.03, 0.03, 0.05]
 
@@ -1519,29 +1519,31 @@ const WTP_PIPING = (() => {
     marker(hy501, [(D.lanceX + D.head[0] - 0.08) / 2, lanceTop, D.skidZ], [0, 0, 1], [0.2, 0.024])
 
     const out = [D.head[0], D.head[1] + 0.1, D.head[2]]
-    const postX = D.head[0] - 0.13
     const hyY = 2.2
     const roofY = t3.roof
-    const hz = D.head[2]
+    // up off the dosing head, forward clear of the pump's stand and of the suction line, then up beside the pump
+    const hz = r8(D.head[2] + 0.145)
+    const upX = out[0]
     // up the clear-well's shell, clear of its roof slab's edge
     const wallHalf = Math.sqrt(t3.ro ** 2 - (hz - t3.z) ** 2)
     const roofHalf = Math.sqrt((t3.ro + 0.06) ** 2 - (hz - t3.z) ** 2)
     const riseHX = r8(t3.x + roofHalf + 0.1)
     const quillX = r8(t3.x + wallHalf - 0.35)
     const hy502 = run('15-HY-502', 'SODIUM HYPOCHLORITE', 15, 'pvcHypo', [
-      out, [out[0], 0.75, hz], [postX, 0.75, hz], [postX, hyY, hz], [riseHX, hyY, hz], [riseHX, roofY + 0.14, hz], [quillX, roofY + 0.14, hz], [quillX, roofY + 0.055, hz],
-    ], { pvc: true, unions: [[out[0], 0.66, hz], [quillX, roofY + 0.075, hz]], ballValve: [postX, 1.0, hz] })
-    // the strut post on the skid the dosing line is clipped to, and the tray it crosses the gap on
-    const post = { x: postX, z: r8(hz - 0.035), y0: D.bundFloor, y1: hyY + 0.03 }
-    for (const y of [1.35, 1.8]) brackets.push({ c: [postX, y, hz], pipeAxis: 'y', w: [0, 0, -1], dist: 0.035, dn: 15, clip: true })
+      out, [upX, 0.75, out[2]], [upX, 0.75, hz], [upX, hyY, hz], [riseHX, hyY, hz], [riseHX, roofY + 0.14, hz], [quillX, roofY + 0.14, hz], [quillX, roofY + 0.055, hz],
+    ], { pvc: true, unions: [[out[0], 0.66, out[2]], [quillX, roofY + 0.075, hz]], ballValve: [upX, 1.0, hz] })
+    // the strut post on the skid the dosing line is clipped to (in front of it, clear of the pump's stand), and the
+    // tray it crosses the gap to T-301 on
+    const post = { x: upX, z: r8(hz + 0.035), y0: D.bundFloor, y1: hyY + 0.03 }
+    for (const y of [1.35, 1.8]) brackets.push({ c: [upX, y, hz], pipeAxis: 'y', w: [0, 0, 1], dist: 0.035, dn: 15, clip: true })
     const toWall = [t3.x - riseHX, 0, t3.z - hz]
     for (const y of [2.75, 3.4, 4.05]) bracket(hy502, [riseHX, y, hz], 'y', unit(toWall), len(toWall) - t3.ro)
-    marker(hy502, [(postX + riseHX) / 2, hyY, hz], [0, 0, 1], [0.24, 0.024])
+    marker(hy502, [(upX + riseHX) / 2, hyY, hz], [0, 0, 1], [0.24, 0.024])
     marker(hy502, [riseHX, 3.1, hz], [0, 0, 1], [0.24, 0.024])
 
     return {
       runs, joints, reducers, stands, legsUnder, brackets, smallValves, sleeves, markers, tees, stubs,
-      hypo: { post, tray: { x0: riseHX, x1: postX, y: hyY, z: hz }, roofStand: [r8((quillX + riseHX) / 2), roofY, hz], quill: [quillX, roofY, hz] },
+      hypo: { post, tray: { x0: riseHX, x1: upX, y: hyY, z: hz }, roofStand: [r8((quillX + riseHX) / 2), roofY, hz], quill: [quillX, roofY, hz] },
       tundish: L.tundish,
     }
   }
@@ -1830,7 +1832,8 @@ const WTP_PIPING = (() => {
     const [x, y, z] = s.c
     const y0 = FLOOR_Y + 0.012
     const y1 = y - R * 0.4
-    put(s.mat, g.cylinder(r8(R * 0.8), r8(y1 - y0), v8([x, (y0 + y1) / 2, z]), { segments: 20 }))
+    // galvanised, so it reads as a support and not as the line running on into the floor
+    put('galv', g.cylinder(r8(R * 0.8), r8(y1 - y0), v8([x, (y0 + y1) / 2, z]), { segments: 20 }))
     put('galv', g.box([0.16, 0.012, 0.16], v8([x, FLOOR_Y + 0.006, z])))
     for (const dx of [-0.055, 0.055]) for (const dz of [-0.055, 0.055]) put('boltZinc', g.cylinder(0.006, 0.022, v8([x + dx, FLOOR_Y + 0.016, z + dz]), { segments: 6 }))
   }
@@ -1889,8 +1892,8 @@ const WTP_PIPING = (() => {
    */
   function hypoSupports(g, put, box, h) {
     const { post, tray, roofStand, quill } = h
-    box('galv', [0.041, r8(post.y1 - post.y0), 0.041], [post.x, (post.y0 + post.y1) / 2, post.z - 0.0205])
-    box('galv', [0.12, 0.008, 0.12], [post.x, post.y0 + 0.004, post.z - 0.0205])
+    box('galv', [0.041, r8(post.y1 - post.y0), 0.041], [post.x, (post.y0 + post.y1) / 2, post.z + 0.0205])
+    box('galv', [0.12, 0.008, 0.12], [post.x, post.y0 + 0.004, post.z + 0.0205])
     const x0 = Math.min(tray.x0, tray.x1) - 0.03
     const x1 = Math.max(tray.x0, tray.x1) + 0.03
     const ty = tray.y - 0.011

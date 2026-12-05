@@ -87,3 +87,11 @@ The gauge tapping nipples and P-101's accelerometer stay in `centrifugalPump()` 
 [Assumed: the walkways are the strip in front of the train (z > 1.6, in front of P-202 and the backwash suction),
 the aisle behind the train (z < -0.5, round LCP-01) and the gap between T-301 and the hypochlorite skid.] No pipe
 crosses them below 2.1 m. The hypochlorite dosing line crosses the T-301/skid gap at 2.2 m.
+
+## Known compromises
+
+- T-301's backwash suction nozzle (layout, not pipework) comes out of the clear-well's front at x = 3.353, inside
+  the sight window's span, and only 0.15 m behind the line at z = 1.35. The pipe side there is a slip-on flange and
+  a 0.095 m elbow instead of a weld neck and a 1.5 D elbow.
+- The pump discharges have no non-return valve: the risers have no room between the pump flange and the gate valve,
+  and the contract has no tag for one.
