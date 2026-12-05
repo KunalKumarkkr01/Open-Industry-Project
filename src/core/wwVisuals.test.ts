@@ -15,6 +15,7 @@ type Joint = { name: string; link: string; min: number; max: number; mimic?: unk
 type Part = { desc: { positions: ArrayLike<number> }; material?: string; finish?: string; link?: string }
 type Nozzle = { at: Vec3; dir: Vec3; dn: number }
 
+// @ts-expect-error - a plain .js part module, untyped
 const L = (await import('../../examples/projects/water-works/parts/_shared/wwLayout.js')) as {
   WW_HALL: { x0: number; x1: number; z0: number; z1: number; eaveY: number }
   WW_WALL_COLUMNS: { xs: number[]; zs: number[]; width: number; depth: number }
@@ -22,6 +23,7 @@ const L = (await import('../../examples/projects/water-works/parts/_shared/wwLay
   WW_VALVES: Record<string, Nozzle & { len: number }>
   WW_EQUIPMENT: Record<string, { at?: Vec3; dx?: number; dz?: number; box?: number[] }>
 }
+// @ts-expect-error - a plain .js part module, untyped
 const EQ = (await import('../../examples/projects/water-works/parts/_shared/wwEquipment.js')) as {
   WW_EQUIPMENT_MATERIALS: { id: string; albedo?: string }[]
   WW_EQUIPMENT_ASSETS: { id: string; file: string }[]
@@ -30,6 +32,7 @@ const EQ = (await import('../../examples/projects/water-works/parts/_shared/wwEq
   wwDriveEquipment: (ctx: unknown, view: unknown) => void
   wwEqLevelJoint: (name: string, level: number) => number
 }
+// @ts-expect-error - a plain .js part module, untyped
 const HALL = (await import('../../examples/projects/water-works/parts/_shared/wwHall.js')) as {
   WW_HALL_MATERIALS: { id: string }[]
   WW_HALL_HIGH_BAYS: [number, number][]
@@ -37,6 +40,7 @@ const HALL = (await import('../../examples/projects/water-works/parts/_shared/ww
   wwHallRig: () => { links: Link[]; lamps: string[] }
   wwHallGeometry: (g: unknown) => Part[]
 }
+// @ts-expect-error - a plain .js part module, untyped
 const CAB = (await import('../../examples/projects/water-works/parts/_shared/wwCabinets.js')) as {
   WW_CAB_MATERIALS: { id: string }[]
   WW_CAB_PLCS: Record<string, { prefix: string; alarms: string[] }>
@@ -56,8 +60,9 @@ function bounds(positions: ArrayLike<number>): { min: Vec3; max: Vec3 } {
   const max: Vec3 = [-Infinity, -Infinity, -Infinity]
   for (let i = 0; i < positions.length; i += 3) {
     for (let k = 0; k < 3; k++) {
-      min[k] = Math.min(min[k], positions[i + k])
-      max[k] = Math.max(max[k], positions[i + k])
+      const v = positions[i + k] ?? 0
+      min[k] = Math.min(min[k] ?? v, v)
+      max[k] = Math.max(max[k] ?? v, v)
     }
   }
   return { min, max }
@@ -130,7 +135,7 @@ describe('ww equipment', () => {
   it('turns the impellers with the speed and stops them with it, wrapping inside the joint range', () => {
     const r = recorder()
     for (let i = 0; i < 50; i++) EQ.wwDriveEquipment(r.ctx, view(1, 0))
-    const turned = r.joints.P501AImpeller
+    const turned = r.joints.P501AImpeller ?? NaN
     for (let i = 0; i < 5; i++) EQ.wwDriveEquipment(r.ctx, view(0, 0))
     expect(r.joints.P501AImpeller).toBe(turned)
     expect(Math.abs(turned)).toBeLessThanOrEqual(Math.PI)
@@ -143,7 +148,7 @@ describe('ww equipment', () => {
     expect(r.joints.F201ABubbles1).toBe(0)
     expect(r.lamps.F201AFoam).toBe(false)
     for (let i = 0; i < 3; i++) EQ.wwDriveEquipment(r.ctx, view(0, 0, { airScour: { F201A: 1, F201B: 0 } }))
-    expect(r.joints.F201ABubbles1 + r.joints.F201ABubbles2 + r.joints.F201ABubbles3).toBeGreaterThan(0)
+    expect((r.joints.F201ABubbles1 ?? 0) + (r.joints.F201ABubbles2 ?? 0) + (r.joints.F201ABubbles3 ?? 0)).toBeGreaterThan(0)
     expect(r.joints.F201BBubbles1).toBe(0)
     expect(r.lamps.F201AFoam).toBe(true)
   })
@@ -161,8 +166,8 @@ describe('ww layout', () => {
     for (const [name, v] of Object.entries(L.WW_VALVES)) {
       expect(Math.hypot(...v.dir), name).toBeCloseTo(1, 9)
       if (name === 'XV101') continue
-      const face = v.at.map((c, k) => c - (v.dir[k] * v.len) / 2)
-      const n = Object.values(L.WW_NOZZLES).find((z) => z.at.every((c, k) => Math.abs(c - face[k]) < 1e-3))
+      const face = v.at.map((c, k) => c - ((v.dir[k] ?? 0) * v.len) / 2)
+      const n = Object.values(L.WW_NOZZLES).find((z) => z.at.every((c, k) => Math.abs(c - (face[k] ?? NaN)) < 1e-3))
       expect(n, name).toBeDefined()
     }
   })
@@ -199,10 +204,12 @@ describe('ww hall and cabinets', () => {
       // a mesh on a rig link is drawn in that link's frame; the reel, hubs and indicators stay well inside
       if (p.link) continue
       const b = bounds(p.desc.positions)
-      expect(b.min[0]).toBeGreaterThanOrEqual(H.x0 - 1e-6)
-      expect(b.max[0]).toBeLessThanOrEqual(H.x1 + 1e-6)
-      expect(b.min[2]).toBeGreaterThanOrEqual(H.z0 - 1e-6)
-      expect(b.max[2]).toBeLessThanOrEqual(H.z1 + 1e-6)
+      const [x0, , z0] = b.min
+      const [x1, , z1] = b.max
+      expect(x0).toBeGreaterThanOrEqual(H.x0 - 1e-6)
+      expect(x1).toBeLessThanOrEqual(H.x1 + 1e-6)
+      expect(z0).toBeGreaterThanOrEqual(H.z0 - 1e-6)
+      expect(z1).toBeLessThanOrEqual(H.z1 + 1e-6)
     }
     // each solid thing near a wall, checked against the columns by its own extent: the cabinets and the rack
     for (const cp of ['CP01', 'CP02', 'CP03']) {
