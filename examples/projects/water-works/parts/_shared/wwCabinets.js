@@ -301,7 +301,8 @@ export function wwCabinetsRig() {
       const num = s.plc.slice(3)
       links.push(wwCabText(`hmi${num}Title`, `HMI-${num}  ${s.title.split('  ').slice(2).join(' ')}`, [hx, hy + 0.155, hz], [0.46, 0.034], WW_CAB_SCREEN_TITLE))
       for (let i = 1; i <= rows; i++) {
-        const alarmRow = i >= 6
+        // row 6 carries the alarm summary in red; row 7 is a second alarm or, with none, a process line
+        const alarmRow = i === 6
         links.push(wwCabText(`hmi${num}Line${i}`, i === 1 ? 'PLC STOPPED' : '', [hx, hy + 0.155 - i * pitch, hz], [0.46, 0.03], alarmRow ? WW_CAB_SCREEN_ALARM : WW_CAB_SCREEN_INK, `hmi${num}Row${i}`))
       }
       links.push(wwCabText(`lblHmi${num}`, `HMI-${num}`, [hx, hy - 0.215, z + 0.004], [0.1, 0.022]))
