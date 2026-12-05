@@ -216,10 +216,11 @@ export const WW_NOZZLES = {
   // ---- T-301 clear-well ----
   // overflow at +3.0 out of compartment 1 through the back wall, to the drain along the rack
   T301_OVERFLOW: { at: [-5.0, 2.9, -8.3], dir: [0, 0, -1], dn: 200 },
-  // roof tappings over compartment 5, in front of the roof walkway: LT-301, LSHH-301, LSLL-301
-  T301_LT: { at: [2.0, 3.75, -0.25], dir: [0, 1, 0], dn: 100 },
-  T301_LSHH: { at: [2.6, 3.75, -0.25], dir: [0, 1, 0], dn: 50 },
-  T301_LSLL: { at: [3.2, 3.75, -0.25], dir: [0, 1, 0], dn: 50 },
+  // roof tappings over compartment 5, in front of the roof walkway and west of the stair to the filter platform:
+  // LT-301, LSHH-301, LSLL-301
+  T301_LT: { at: [-4.4, 3.75, -0.25], dir: [0, 1, 0], dn: 100 },
+  T301_LSHH: { at: [-3.8, 3.75, -0.25], dir: [0, 1, 0], dn: 50 },
+  T301_LSLL: { at: [-3.2, 3.75, -0.25], dir: [0, 1, 0], dn: 50 },
   // AIT-401's sample point: through the roof into compartment 1, after the drop, beside its panel
   T301_AIT401_SAMPLE: { at: [-0.9, 3.75, -7.3], dir: [0, 1, 0], dn: 15 },
   // P-203's suction leaves the compartment-5 sump through the front wall at x 5.2, y 0.15 (§3.6, §9.2); DN300 is the

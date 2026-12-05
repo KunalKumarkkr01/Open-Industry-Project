@@ -6,23 +6,4608 @@
     "kind": "rig",
     "links": [
       {
-        "name": "wwT301Block",
+        "name": "T101Water1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -15,
+          0,
+          -6
+        ]
+      },
+      {
+        "name": "T101Column1",
+        "parent": "T101Water1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 3.15
+        },
+        "offset": [
+          0,
+          -1.575,
+          0
+        ],
+        "color": [
+          0.16,
+          0.15,
+          0.08
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05
+      },
+      {
+        "name": "T103Water1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column1",
+        "parent": "T103Water1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column2",
+        "parent": "T103Water2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water3",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column3",
+        "parent": "T103Water3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water4",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column4",
+        "parent": "T103Water4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water5",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column5",
+        "parent": "T103Water5",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water6",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column6",
+        "parent": "T103Water6",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water7",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column7",
+        "parent": "T103Water7",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water8",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column8",
+        "parent": "T103Water8",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water9",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column9",
+        "parent": "T103Water9",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water10",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column10",
+        "parent": "T103Water10",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water11",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column11",
+        "parent": "T103Water11",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water12",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column12",
+        "parent": "T103Water12",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water13",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column13",
+        "parent": "T103Water13",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "T103Water14",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          3.6,
+          -4
+        ]
+      },
+      {
+        "name": "T103Column14",
+        "parent": "T103Water14",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.49,
+          "height": 0.339286
+        },
+        "offset": [
+          0,
+          -0.169643,
+          0
+        ],
+        "color": [
+          0.2,
+          0.19,
+          0.12
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.6
+      },
+      {
+        "name": "F201AWater1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.6,
+          5,
+          -5
+        ]
+      },
+      {
+        "name": "F201AColumn1",
+        "parent": "F201AWater1",
+        "shape": {
+          "kind": "box",
+          "size": [
+            2.45,
+            1.375,
+            1.95
+          ]
+        },
+        "offset": [
+          0,
+          -0.6875,
+          0
+        ],
+        "color": [
+          0.07,
+          0.2,
+          0.24
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.8
+      },
+      {
+        "name": "F201AWater2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.6,
+          5,
+          -5
+        ]
+      },
+      {
+        "name": "F201AColumn2",
+        "parent": "F201AWater2",
+        "shape": {
+          "kind": "box",
+          "size": [
+            2.45,
+            1.375,
+            1.95
+          ]
+        },
+        "offset": [
+          0,
+          -0.6875,
+          0
+        ],
+        "color": [
+          0.07,
+          0.2,
+          0.24
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.8
+      },
+      {
+        "name": "F201BWater1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          3.6,
+          5,
+          -5
+        ]
+      },
+      {
+        "name": "F201BColumn1",
+        "parent": "F201BWater1",
+        "shape": {
+          "kind": "box",
+          "size": [
+            2.45,
+            1.375,
+            1.95
+          ]
+        },
+        "offset": [
+          0,
+          -0.6875,
+          0
+        ],
+        "color": [
+          0.07,
+          0.2,
+          0.24
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.8
+      },
+      {
+        "name": "F201BWater2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          3.6,
+          5,
+          -5
+        ]
+      },
+      {
+        "name": "F201BColumn2",
+        "parent": "F201BWater2",
+        "shape": {
+          "kind": "box",
+          "size": [
+            2.45,
+            1.375,
+            1.95
+          ]
+        },
+        "offset": [
+          0,
+          -0.6875,
+          0
+        ],
+        "color": [
+          0.07,
+          0.2,
+          0.24
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.8
+      },
+      {
+        "name": "T102Water1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -14.7,
+          0.22,
+          4
+        ]
+      },
+      {
+        "name": "T102Column1",
+        "parent": "T102Water1",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.08,
+            0.155,
+            0.88
+          ]
+        },
+        "offset": [
+          0,
+          -0.0775,
+          0
+        ],
+        "color": [
+          0.62,
+          0.58,
+          0.42
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.85
+      },
+      {
+        "name": "T102Water2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -14.7,
+          0.22,
+          4
+        ]
+      },
+      {
+        "name": "T102Column2",
+        "parent": "T102Water2",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.08,
+            0.155,
+            0.88
+          ]
+        },
+        "offset": [
+          0,
+          -0.0775,
+          0
+        ],
+        "color": [
+          0.62,
+          0.58,
+          0.42
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.85
+      },
+      {
+        "name": "T102Water3",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -14.7,
+          0.22,
+          4
+        ]
+      },
+      {
+        "name": "T102Column3",
+        "parent": "T102Water3",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.08,
+            0.155,
+            0.88
+          ]
+        },
+        "offset": [
+          0,
+          -0.0775,
+          0
+        ],
+        "color": [
+          0.62,
+          0.58,
+          0.42
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.85
+      },
+      {
+        "name": "T102Water4",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -14.7,
+          0.22,
+          4
+        ]
+      },
+      {
+        "name": "T102Column4",
+        "parent": "T102Water4",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.08,
+            0.155,
+            0.88
+          ]
+        },
+        "offset": [
+          0,
+          -0.0775,
+          0
+        ],
+        "color": [
+          0.62,
+          0.58,
+          0.42
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.85
+      },
+      {
+        "name": "T102Water5",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -14.7,
+          0.22,
+          4
+        ]
+      },
+      {
+        "name": "T102Column5",
+        "parent": "T102Water5",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.08,
+            0.155,
+            0.88
+          ]
+        },
+        "offset": [
+          0,
+          -0.0775,
+          0
+        ],
+        "color": [
+          0.62,
+          0.58,
+          0.42
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.85
+      },
+      {
+        "name": "T102Water6",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -14.7,
+          0.22,
+          4
+        ]
+      },
+      {
+        "name": "T102Column6",
+        "parent": "T102Water6",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.08,
+            0.155,
+            0.88
+          ]
+        },
+        "offset": [
+          0,
+          -0.0775,
+          0
+        ],
+        "color": [
+          0.62,
+          0.58,
+          0.42
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05,
+        "opacity": 0.85
+      },
+      {
+        "name": "T401Water1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          14,
+          0.13,
+          6
+        ]
+      },
+      {
+        "name": "T401Column1",
+        "parent": "T401Water1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.38,
+          "height": 0.108571
+        },
+        "offset": [
+          0,
+          -0.054286,
+          0
+        ],
+        "color": [
+          0.45,
+          0.55,
+          0.08
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05
+      },
+      {
+        "name": "T401Water2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          14,
+          0.13,
+          6
+        ]
+      },
+      {
+        "name": "T401Column2",
+        "parent": "T401Water2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.38,
+          "height": 0.108571
+        },
+        "offset": [
+          0,
+          -0.054286,
+          0
+        ],
+        "color": [
+          0.45,
+          0.55,
+          0.08
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05
+      },
+      {
+        "name": "T401Water3",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          14,
+          0.13,
+          6
+        ]
+      },
+      {
+        "name": "T401Column3",
+        "parent": "T401Water3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.38,
+          "height": 0.108571
+        },
+        "offset": [
+          0,
+          -0.054286,
+          0
+        ],
+        "color": [
+          0.45,
+          0.55,
+          0.08
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05
+      },
+      {
+        "name": "T401Water4",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          14,
+          0.13,
+          6
+        ]
+      },
+      {
+        "name": "T401Column4",
+        "parent": "T401Water4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.38,
+          "height": 0.108571
+        },
+        "offset": [
+          0,
+          -0.054286,
+          0
+        ],
+        "color": [
+          0.45,
+          0.55,
+          0.08
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05
+      },
+      {
+        "name": "T401Water5",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          14,
+          0.13,
+          6
+        ]
+      },
+      {
+        "name": "T401Column5",
+        "parent": "T401Water5",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.38,
+          "height": 0.108571
+        },
+        "offset": [
+          0,
+          -0.054286,
+          0
+        ],
+        "color": [
+          0.45,
+          0.55,
+          0.08
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05
+      },
+      {
+        "name": "T401Water6",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          14,
+          0.13,
+          6
+        ]
+      },
+      {
+        "name": "T401Column6",
+        "parent": "T401Water6",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.38,
+          "height": 0.108571
+        },
+        "offset": [
+          0,
+          -0.054286,
+          0
+        ],
+        "color": [
+          0.45,
+          0.55,
+          0.08
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05
+      },
+      {
+        "name": "T401Water7",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          14,
+          0.13,
+          6
+        ]
+      },
+      {
+        "name": "T401Column7",
+        "parent": "T401Water7",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.38,
+          "height": 0.108571
+        },
+        "offset": [
+          0,
+          -0.054286,
+          0
+        ],
+        "color": [
+          0.45,
+          0.55,
+          0.08
+        ],
+        "collision": "none",
+        "roughness": 0.12,
+        "metalness": 0.05
+      },
+      {
+        "name": "T301Water1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          -7.25
+        ]
+      },
+      {
+        "name": "T301Column1",
+        "parent": "T301Water1",
+        "shape": {
+          "kind": "box",
+          "size": [
+            11.98,
+            3.05,
+            1.48
+          ]
+        },
+        "offset": [
+          0,
+          -1.525,
+          0
+        ],
+        "color": [
+          0.04,
+          0.2,
+          0.42
+        ],
+        "opacity": 0.55,
+        "collision": "none",
+        "roughness": 0.08,
+        "metalness": 0.05
+      },
+      {
+        "name": "T301Water2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          -5.6
+        ]
+      },
+      {
+        "name": "T301Column2",
+        "parent": "T301Water2",
+        "shape": {
+          "kind": "box",
+          "size": [
+            11.98,
+            3.05,
+            1.38
+          ]
+        },
+        "offset": [
+          0,
+          -1.525,
+          0
+        ],
+        "color": [
+          0.04,
+          0.2,
+          0.42
+        ],
+        "opacity": 0.55,
+        "collision": "none",
+        "roughness": 0.08,
+        "metalness": 0.05
+      },
+      {
+        "name": "T301Water3",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          -4
+        ]
+      },
+      {
+        "name": "T301Column3",
+        "parent": "T301Water3",
+        "shape": {
+          "kind": "box",
+          "size": [
+            11.98,
+            3.05,
+            1.38
+          ]
+        },
+        "offset": [
+          0,
+          -1.525,
+          0
+        ],
+        "color": [
+          0.04,
+          0.2,
+          0.42
+        ],
+        "opacity": 0.55,
+        "collision": "none",
+        "roughness": 0.08,
+        "metalness": 0.05
+      },
+      {
+        "name": "T301Water4",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          -2.4
+        ]
+      },
+      {
+        "name": "T301Column4",
+        "parent": "T301Water4",
+        "shape": {
+          "kind": "box",
+          "size": [
+            11.98,
+            3.05,
+            1.38
+          ]
+        },
+        "offset": [
+          0,
+          -1.525,
+          0
+        ],
+        "color": [
+          0.04,
+          0.2,
+          0.42
+        ],
+        "opacity": 0.55,
+        "collision": "none",
+        "roughness": 0.08,
+        "metalness": 0.05
+      },
+      {
+        "name": "T301Water5",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0,
+          -0.75
+        ]
+      },
+      {
+        "name": "T301Column5",
+        "parent": "T301Water5",
+        "shape": {
+          "kind": "box",
+          "size": [
+            11.98,
+            3.05,
+            1.48
+          ]
+        },
+        "offset": [
+          0,
+          -1.525,
+          0
+        ],
+        "color": [
+          0.04,
+          0.2,
+          0.42
+        ],
+        "opacity": 0.55,
+        "collision": "none",
+        "roughness": 0.08,
+        "metalness": 0.05
+      },
+      {
+        "name": "P101ASet",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqPumpSet",
+          "scale": 1.1
+        },
+        "offset": [
+          -10.5,
+          0.2,
+          -7.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "P101AHub",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -10.44775,
+          0.43771,
+          -7.2
+        ]
+      },
+      {
+        "name": "P101AGuard",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.22,
+            0.154,
+            0.154
+          ]
+        },
+        "offset": [
+          -10.44775,
+          0.43771,
+          -7.2
+        ],
+        "color": [
+          0.95,
+          0.55,
+          0.05
+        ],
+        "opacity": 0.32,
+        "outline": [
+          0.55,
+          0.3,
+          0.02
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "P101ALamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.014,
+          "height": 0.02
+        },
+        "offset": [
+          -9.98,
+          1.18,
+          -6.55
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "name": "P101ARun"
+          }
+        ]
+      },
+      {
+        "name": "P101ABody",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.045,
+            0.495,
+            0.352
+          ]
+        },
+        "offset": [
+          -10.5,
+          0.4475,
+          -7.2
+        ],
+        "hidden": true
+      },
+      {
+        "name": "P101BSet",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqPumpSet",
+          "scale": 1.1
+        },
+        "offset": [
+          -10.5,
+          0.2,
+          -4.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "P101BHub",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -10.44775,
+          0.43771,
+          -4.8
+        ]
+      },
+      {
+        "name": "P101BGuard",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.22,
+            0.154,
+            0.154
+          ]
+        },
+        "offset": [
+          -10.44775,
+          0.43771,
+          -4.8
+        ],
+        "color": [
+          0.95,
+          0.55,
+          0.05
+        ],
+        "opacity": 0.32,
+        "outline": [
+          0.55,
+          0.3,
+          0.02
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "P101BLamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.014,
+          "height": 0.02
+        },
+        "offset": [
+          -9.98,
+          1.18,
+          -4.15
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "name": "P101BRun"
+          }
+        ]
+      },
+      {
+        "name": "P101BBody",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.045,
+            0.495,
+            0.352
+          ]
+        },
+        "offset": [
+          -10.5,
+          0.4475,
+          -4.8
+        ],
+        "hidden": true
+      },
+      {
+        "name": "P203Set",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqPumpSet",
+          "scale": 1.2
+        },
+        "offset": [
+          5.2,
+          0.2,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "P203Hub",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          5.257,
+          0.45932,
+          2
+        ]
+      },
+      {
+        "name": "P203Guard",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.24,
+            0.168,
+            0.168
+          ]
+        },
+        "offset": [
+          5.257,
+          0.45932,
+          2
+        ],
+        "color": [
+          0.95,
+          0.55,
+          0.05
+        ],
+        "opacity": 0.32,
+        "outline": [
+          0.55,
+          0.3,
+          0.02
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "P203Lamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.014,
+          "height": 0.02
+        },
+        "offset": [
+          5.72,
+          1.18,
+          2.65
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "name": "P203Run"
+          }
+        ]
+      },
+      {
+        "name": "P203Body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.14,
+            0.54,
+            0.384
+          ]
+        },
+        "offset": [
+          5.2,
+          0.47,
+          2
+        ],
+        "hidden": true
+      },
+      {
+        "name": "P501ASet",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqPumpSet",
+          "scale": 1.3
+        },
+        "offset": [
+          9.5,
+          0.25,
+          -6.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "P501AHub",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          9.56175,
+          0.53093,
+          -6.6
+        ]
+      },
+      {
+        "name": "P501AGuard",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.26,
+            0.182,
+            0.182
+          ]
+        },
+        "offset": [
+          9.56175,
+          0.53093,
+          -6.6
+        ],
+        "color": [
+          0.95,
+          0.55,
+          0.05
+        ],
+        "opacity": 0.32,
+        "outline": [
+          0.55,
+          0.3,
+          0.02
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "P501ALamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.014,
+          "height": 0.02
+        },
+        "offset": [
+          10.22,
+          1.18,
+          -5.9
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "name": "P501ARun"
+          }
+        ]
+      },
+      {
+        "name": "P501ABody",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.235,
+            0.585,
+            0.416
+          ]
+        },
+        "offset": [
+          9.5,
+          0.5425,
+          -6.6
+        ],
+        "hidden": true
+      },
+      {
+        "name": "P501BSet",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqPumpSet",
+          "scale": 1.3
+        },
+        "offset": [
+          9.5,
+          0.25,
+          -4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "P501BHub",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          9.56175,
+          0.53093,
+          -4
+        ]
+      },
+      {
+        "name": "P501BGuard",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.26,
+            0.182,
+            0.182
+          ]
+        },
+        "offset": [
+          9.56175,
+          0.53093,
+          -4
+        ],
+        "color": [
+          0.95,
+          0.55,
+          0.05
+        ],
+        "opacity": 0.32,
+        "outline": [
+          0.55,
+          0.3,
+          0.02
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "P501BLamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.014,
+          "height": 0.02
+        },
+        "offset": [
+          10.22,
+          1.18,
+          -3.3
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "name": "P501BRun"
+          }
+        ]
+      },
+      {
+        "name": "P501BBody",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.235,
+            0.585,
+            0.416
+          ]
+        },
+        "offset": [
+          9.5,
+          0.5425,
+          -4
+        ],
+        "hidden": true
+      },
+      {
+        "name": "P102Set",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqMeteringPump"
+        },
+        "offset": [
+          -13.25,
+          0.8,
+          4
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ]
+      },
+      {
+        "name": "P102Hub",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -13.153,
+          1.25,
+          4.039
+        ]
+      },
+      {
+        "name": "P102Cowl",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.074,
+          "height": 0.1
+        },
+        "offset": [
+          -13.153,
+          1.25,
+          4.039
+        ],
+        "color": [
+          0.1,
+          0.11,
+          0.13
+        ],
+        "opacity": 0.45,
+        "outline": [
+          0.3,
+          0.32,
+          0.35
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "P102Lamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.012,
+          "height": 0.02
+        },
+        "offset": [
+          -13.267,
+          1.353,
+          3.882
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "name": "P102Run"
+          }
+        ]
+      },
+      {
+        "name": "P102Body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.44,
+            0.55,
+            0.46
+          ]
+        },
+        "offset": [
+          -13.25,
+          1.075,
+          4
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "name": "P401ASet",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqMeteringPump"
+        },
+        "offset": [
+          12.495,
+          0.8,
+          5.4
+        ],
+        "rotation": [
+          0,
+          -1.570796,
+          0
+        ]
+      },
+      {
+        "name": "P401AHub",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          12.398,
+          1.25,
+          5.361
+        ]
+      },
+      {
+        "name": "P401ACowl",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.074,
+          "height": 0.1
+        },
+        "offset": [
+          12.398,
+          1.25,
+          5.361
+        ],
+        "color": [
+          0.1,
+          0.11,
+          0.13
+        ],
+        "opacity": 0.45,
+        "outline": [
+          0.3,
+          0.32,
+          0.35
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "P401ALamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.012,
+          "height": 0.02
+        },
+        "offset": [
+          12.512,
+          1.353,
+          5.518
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "name": "P401ARun"
+          }
+        ]
+      },
+      {
+        "name": "P401ABody",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.44,
+            0.55,
+            0.46
+          ]
+        },
+        "offset": [
+          12.495,
+          1.075,
+          5.4
+        ],
+        "rotation": [
+          0,
+          -1.570796,
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "name": "P401BSet",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqMeteringPump"
+        },
+        "offset": [
+          12.495,
+          0.8,
+          6.6
+        ],
+        "rotation": [
+          0,
+          -1.570796,
+          0
+        ]
+      },
+      {
+        "name": "P401BHub",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          12.398,
+          1.25,
+          6.561
+        ]
+      },
+      {
+        "name": "P401BCowl",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.074,
+          "height": 0.1
+        },
+        "offset": [
+          12.398,
+          1.25,
+          6.561
+        ],
+        "color": [
+          0.1,
+          0.11,
+          0.13
+        ],
+        "opacity": 0.45,
+        "outline": [
+          0.3,
+          0.32,
+          0.35
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "P401BLamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.012,
+          "height": 0.02
+        },
+        "offset": [
+          12.512,
+          1.353,
+          6.718
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "name": "P401BRun"
+          }
+        ]
+      },
+      {
+        "name": "P401BBody",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.44,
+            0.55,
+            0.46
+          ]
+        },
+        "offset": [
+          12.495,
+          1.075,
+          6.6
+        ],
+        "rotation": [
+          0,
+          -1.570796,
+          0
+        ],
+        "hidden": true
+      },
+      {
+        "name": "B204Hub",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -2.85,
+          1.54,
+          2
+        ]
+      },
+      {
+        "name": "B204Lamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.014,
+          "height": 0.02
+        },
+        "offset": [
+          -1.28,
+          1.18,
+          2.95
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "name": "B204Run"
+          }
+        ]
+      },
+      {
+        "name": "B204Body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.8,
+            1.6,
+            1.3
+          ]
+        },
+        "offset": [
+          -2.5,
+          0.8,
+          2.2
+        ],
+        "hidden": true
+      },
+      {
+        "name": "M103Reel",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -4,
+          0,
+          -4
+        ]
+      },
+      {
+        "name": "M103Lamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.014,
+          "height": 0.02
+        },
+        "offset": [
+          -3.25,
+          9.68,
+          -3.45
+        ],
+        "rotation": [
+          1.570796,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.1,
+              1,
+              0.2
+            ],
+            "name": "M103Run"
+          }
+        ]
+      },
+      {
+        "name": "XV101Indicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -17.2,
+          3.24715,
+          -6
+        ]
+      },
+      {
+        "name": "XV210AIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          6.12415,
+          -3.822
+        ]
+      },
+      {
+        "name": "XV211AIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          1.35,
+          4.22415,
+          -3.822
+        ]
+      },
+      {
+        "name": "XV212AIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.15,
+          4.24955,
+          -3.82
+        ]
+      },
+      {
+        "name": "XV213AIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -0.4,
+          4.19715,
+          -3.824
+        ]
+      },
+      {
+        "name": "XV214AIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -0.45,
+          5.6265,
+          -3.816
+        ]
+      },
+      {
+        "name": "XV215AIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.75,
+          4.22415,
+          -3.822
+        ]
+      },
+      {
+        "name": "XV210BIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          3,
+          6.12415,
+          -3.822
+        ]
+      },
+      {
+        "name": "XV211BIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          4.35,
+          4.22415,
+          -3.822
+        ]
+      },
+      {
+        "name": "XV212BIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          3.15,
+          4.24955,
+          -3.82
+        ]
+      },
+      {
+        "name": "XV213BIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          2.6,
+          4.19715,
+          -3.824
+        ]
+      },
+      {
+        "name": "XV214BIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          2.55,
+          5.6265,
+          -3.816
+        ]
+      },
+      {
+        "name": "XV215BIndicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          3.75,
+          4.22415,
+          -3.822
+        ]
+      },
+      {
+        "name": "F201ABubbleLayer1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.6,
+          4.9,
+          -5
+        ]
+      },
+      {
+        "name": "F201ABubbleLayer2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.6,
+          4.9,
+          -5
+        ]
+      },
+      {
+        "name": "F201ABubbleLayer3",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.6,
+          4.9,
+          -5
+        ]
+      },
+      {
+        "name": "F201AFoamFrame",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.6,
+          5,
+          -5
+        ]
+      },
+      {
+        "name": "F201AFoamSheet",
+        "parent": "F201AFoamFrame",
+        "shape": {
+          "kind": "box",
+          "size": [
+            2.4,
+            0.012,
+            1.9
+          ]
+        },
+        "offset": [
+          0,
+          0.012,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.75,
+              0.8,
+              0.78
+            ],
+            "offColor": [
+              0.07,
+              0.2,
+              0.24
+            ],
+            "opacity": 0.85,
+            "name": "F201AFoam"
+          }
+        ]
+      },
+      {
+        "name": "F201BBubbleLayer1",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          3.6,
+          4.9,
+          -5
+        ]
+      },
+      {
+        "name": "F201BBubbleLayer2",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          3.6,
+          4.9,
+          -5
+        ]
+      },
+      {
+        "name": "F201BBubbleLayer3",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          3.6,
+          4.9,
+          -5
+        ]
+      },
+      {
+        "name": "F201BFoamFrame",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          3.6,
+          5,
+          -5
+        ]
+      },
+      {
+        "name": "F201BFoamSheet",
+        "parent": "F201BFoamFrame",
+        "shape": {
+          "kind": "box",
+          "size": [
+            2.4,
+            0.012,
+            1.9
+          ]
+        },
+        "offset": [
+          0,
+          0.012,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.75,
+              0.8,
+              0.78
+            ],
+            "offColor": [
+              0.07,
+              0.2,
+              0.24
+            ],
+            "opacity": 0.85,
+            "name": "F201BFoam"
+          }
+        ]
+      },
+      {
+        "name": "T101Glass",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.504,
+          "height": 2.69
+        },
+        "offset": [
+          -15,
+          1.675,
+          -6
+        ],
+        "color": [
+          0.75,
+          0.85,
+          0.9
+        ],
+        "opacity": 0.18,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "T103Glass",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.504,
+          "height": 4.19
+        },
+        "offset": [
+          -4,
+          6.075,
+          -4
+        ],
+        "color": [
+          0.75,
+          0.85,
+          0.9
+        ],
+        "opacity": 0.18,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "T102Bottle",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1.15,
+            0.97,
+            0.95
+          ]
+        },
+        "offset": [
+          -14.7,
+          0.685,
+          4
+        ],
+        "color": [
+          0.9,
+          0.89,
+          0.82
+        ],
+        "opacity": 0.45,
+        "roughness": 0.5,
+        "collision": "none"
+      },
+      {
+        "name": "T401Tank",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqPolyTank",
+          "scale": 1.22
+        },
+        "offset": [
+          14,
+          0.12,
+          6
+        ]
+      },
+      {
+        "name": "F201AGlass",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.74,
+            3.47,
+            0.012
+          ]
+        },
+        "offset": [
+          0.6,
+          5.735,
+          -4.006
+        ],
+        "color": [
+          0.75,
+          0.85,
+          0.9
+        ],
+        "opacity": 0.18,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "F201BGlass",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.74,
+            3.47,
+            0.012
+          ]
+        },
+        "offset": [
+          3.6,
+          5.735,
+          -4.006
+        ],
+        "color": [
+          0.75,
+          0.85,
+          0.9
+        ],
+        "opacity": 0.18,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "T301Glass1",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.03,
+            2.6,
+            1
+          ]
+        },
+        "offset": [
+          -6.15,
+          1.7,
+          -7.25
+        ],
+        "color": [
+          0.75,
+          0.85,
+          0.9
+        ],
+        "opacity": 0.18,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "T301Glass2",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.03,
+            2.6,
+            1
+          ]
+        },
+        "offset": [
+          -6.15,
+          1.7,
+          -5.6
+        ],
+        "color": [
+          0.75,
+          0.85,
+          0.9
+        ],
+        "opacity": 0.18,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "T301Glass3",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.03,
+            2.6,
+            1
+          ]
+        },
+        "offset": [
+          -6.15,
+          1.7,
+          -4
+        ],
+        "color": [
+          0.75,
+          0.85,
+          0.9
+        ],
+        "opacity": 0.18,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "T301Glass4",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.03,
+            2.6,
+            1
+          ]
+        },
+        "offset": [
+          -6.15,
+          1.7,
+          -2.4
+        ],
+        "color": [
+          0.75,
+          0.85,
+          0.9
+        ],
+        "opacity": 0.18,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "T301Glass5",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.03,
+            2.6,
+            1
+          ]
+        },
+        "offset": [
+          -6.15,
+          1.7,
+          -0.75
+        ],
+        "color": [
+          0.75,
+          0.85,
+          0.9
+        ],
+        "opacity": 0.18,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "lblT101",
+        "shape": {
+          "kind": "label",
+          "text": "T-101  RAW WATER TANK",
+          "size": [
+            0.6,
+            0.075
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -15.65,
+          2.55,
+          -4.628062
+        ]
+      },
+      {
+        "name": "lblT102",
+        "shape": {
+          "kind": "label",
+          "text": "T-102  ALUMINIUM SULPHATE",
+          "size": [
+            0.62,
+            0.07
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -15,
+          0.42,
+          5.256
+        ]
+      },
+      {
+        "name": "lblP102",
+        "shape": {
+          "kind": "label",
+          "text": "P-102  COAGULANT DOSING",
+          "size": [
+            0.9,
+            0.08
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -13.474,
+          1.52,
+          4
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ]
+      },
+      {
+        "name": "lblP102b",
+        "shape": {
+          "kind": "label",
+          "text": "ALUMINIUM SULPHATE 48 %",
+          "size": [
+            0.9,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -13.474,
+          1.43,
+          4
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ]
+      },
+      {
+        "name": "lblMX102",
+        "shape": {
+          "kind": "label",
+          "text": "MX-102",
+          "size": [
+            0.18,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -8.5,
+          2.95,
+          -5.927
+        ]
+      },
+      {
+        "name": "lblT103",
+        "shape": {
+          "kind": "label",
+          "text": "T-103  FLOCCULATOR",
+          "size": [
+            0.6,
+            0.075
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -4.65,
+          7.9,
+          -2.628062
+        ]
+      },
+      {
+        "name": "lblM103",
+        "shape": {
+          "kind": "label",
+          "text": "M-103",
+          "size": [
+            0.16,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -3.25,
+          9.88,
+          -3.4
+        ]
+      },
+      {
+        "name": "lblF201A",
+        "shape": {
+          "kind": "label",
+          "text": "F-201A",
+          "size": [
+            0.36,
+            0.09
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.15,
+          7.4,
+          -3.994
+        ]
+      },
+      {
+        "name": "lblF201B",
+        "shape": {
+          "kind": "label",
+          "text": "F-201B",
+          "size": [
+            0.36,
+            0.09
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.85,
+          7.4,
+          -3.994
+        ]
+      },
+      {
+        "name": "lblT301",
+        "shape": {
+          "kind": "label",
+          "text": "T-301  CLEAR WATER TANK  288 m³",
+          "size": [
+            1.3,
+            0.14
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -3.8,
+          3.42,
+          0.354
+        ]
+      },
+      {
+        "name": "lblT301W",
+        "shape": {
+          "kind": "label",
+          "text": "T-301  COMPARTMENTS 1 - 5",
+          "size": [
+            1,
+            0.1
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -6.303,
+          3.1,
+          -4
+        ],
+        "rotation": [
+          0,
+          -1.570796,
+          0
+        ]
+      },
+      {
+        "name": "lblB204",
+        "shape": {
+          "kind": "label",
+          "text": "B-204  AIR SCOUR BLOWER",
+          "size": [
+            0.62,
+            0.07
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.5,
+          1.35,
+          2.855
+        ]
+      },
+      {
+        "name": "lblT401",
+        "shape": {
+          "kind": "label",
+          "text": "T-401  SODIUM HYPOCHLORITE",
+          "size": [
+            0.6,
+            0.065
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          14,
+          0.22,
+          7.006
+        ]
+      },
+      {
+        "name": "lblSplitter",
+        "shape": {
+          "kind": "label",
+          "text": "INFLUENT SPLITTER",
+          "size": [
+            0.4,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -1.6,
+          8.15,
+          -2.995
+        ]
+      },
+      {
+        "name": "lblOutletWeir",
+        "shape": {
+          "kind": "label",
+          "text": "FILTERED WATER WEIR",
+          "size": [
+            0.42,
+            0.055
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -1.6,
+          5.45,
+          -6.695
+        ]
+      },
+      {
+        "name": "lblFtwWeir",
+        "shape": {
+          "kind": "label",
+          "text": "FILTER TO WASTE",
+          "size": [
+            0.36,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -1.6,
+          5.45,
+          -2.495
+        ]
+      },
+      {
+        "name": "lblMonorail",
+        "shape": {
+          "kind": "label",
+          "text": "SWL 0.5 t",
+          "size": [
+            0.3,
+            0.07
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -5.8,
+          10.95,
+          -3.991
+        ]
+      },
+      {
+        "name": "lblP101A",
+        "shape": {
+          "kind": "label",
+          "text": "P-101A",
+          "size": [
+            0.24,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -9.95,
+          1.38,
+          -6.554
+        ]
+      },
+      {
+        "name": "lblP101B",
+        "shape": {
+          "kind": "label",
+          "text": "P-101B",
+          "size": [
+            0.24,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -9.95,
+          1.38,
+          -4.154
+        ]
+      },
+      {
+        "name": "lblP203",
+        "shape": {
+          "kind": "label",
+          "text": "P-203",
+          "size": [
+            0.24,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          5.75,
+          1.38,
+          2.646
+        ]
+      },
+      {
+        "name": "lblP501A",
+        "shape": {
+          "kind": "label",
+          "text": "P-501A",
+          "size": [
+            0.24,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          10.25,
+          1.38,
+          -5.904
+        ]
+      },
+      {
+        "name": "lblP501B",
+        "shape": {
+          "kind": "label",
+          "text": "P-501B",
+          "size": [
+            0.24,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          10.25,
+          1.38,
+          -3.304
+        ]
+      },
+      {
+        "name": "lblP401",
+        "shape": {
+          "kind": "label",
+          "text": "P-401A / P-401B  HYPOCHLORITE DOSING",
+          "size": [
+            1.4,
+            0.08
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12.724,
+          1.52,
+          6
+        ],
+        "rotation": [
+          0,
+          -1.570796,
+          0
+        ]
+      },
+      {
+        "name": "lblP401b",
+        "shape": {
+          "kind": "label",
+          "text": "SODIUM HYPOCHLORITE 10 %",
+          "size": [
+            1,
+            0.06
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          12.724,
+          1.43,
+          6
+        ],
+        "rotation": [
+          0,
+          -1.570796,
+          0
+        ]
+      },
+      {
+        "name": "lblXV101",
+        "shape": {
+          "kind": "label",
+          "text": "XV-101",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -17.2,
+          3.04715,
+          -5.925
+        ]
+      },
+      {
+        "name": "lblXV210A",
+        "shape": {
+          "kind": "label",
+          "text": "XV-210A",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0,
+          5.92415,
+          -3.692
+        ]
+      },
+      {
+        "name": "lblXV211A",
+        "shape": {
+          "kind": "label",
+          "text": "XV-211A",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.35,
+          4.02415,
+          -3.692
+        ]
+      },
+      {
+        "name": "lblXV212A",
+        "shape": {
+          "kind": "label",
+          "text": "XV-212A",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.15,
+          4.04955,
+          -3.69
+        ]
+      },
+      {
+        "name": "lblXV213A",
+        "shape": {
+          "kind": "label",
+          "text": "XV-213A",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.4,
+          3.99715,
+          -3.694
+        ]
+      },
+      {
+        "name": "lblXV214A",
+        "shape": {
+          "kind": "label",
+          "text": "XV-214A",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.45,
+          5.4265,
+          -3.686
+        ]
+      },
+      {
+        "name": "lblXV215A",
+        "shape": {
+          "kind": "label",
+          "text": "XV-215A",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.75,
+          4.02415,
+          -3.692
+        ]
+      },
+      {
+        "name": "lblXV210B",
+        "shape": {
+          "kind": "label",
+          "text": "XV-210B",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          3,
+          5.92415,
+          -3.692
+        ]
+      },
+      {
+        "name": "lblXV211B",
+        "shape": {
+          "kind": "label",
+          "text": "XV-211B",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          4.35,
+          4.02415,
+          -3.692
+        ]
+      },
+      {
+        "name": "lblXV212B",
+        "shape": {
+          "kind": "label",
+          "text": "XV-212B",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          3.15,
+          4.04955,
+          -3.69
+        ]
+      },
+      {
+        "name": "lblXV213B",
+        "shape": {
+          "kind": "label",
+          "text": "XV-213B",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.6,
+          3.99715,
+          -3.694
+        ]
+      },
+      {
+        "name": "lblXV214B",
+        "shape": {
+          "kind": "label",
+          "text": "XV-214B",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.55,
+          5.4265,
+          -3.686
+        ]
+      },
+      {
+        "name": "lblXV215B",
+        "shape": {
+          "kind": "label",
+          "text": "XV-215B",
+          "size": [
+            0.15,
+            0.04
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          3.75,
+          4.02415,
+          -3.692
+        ]
+      },
+      {
+        "name": "T101Body",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 1.52,
+          "height": 3.2
+        },
+        "offset": [
+          -15,
+          1.6,
+          -6
+        ],
+        "hidden": true
+      },
+      {
+        "name": "T301Body",
         "shape": {
           "kind": "box",
           "size": [
             12.6,
             3.6,
-            8.600000000000001
+            8.6
           ]
         },
         "offset": [
           0,
           1.8,
           -4
-        ]
+        ],
+        "hidden": true
+      },
+      {
+        "name": "T102Bund",
+        "shape": {
+          "kind": "box",
+          "size": [
+            3,
+            0.6,
+            2.5
+          ]
+        },
+        "offset": [
+          -15,
+          0.3,
+          4
+        ],
+        "hidden": true
+      },
+      {
+        "name": "T401Bund",
+        "shape": {
+          "kind": "box",
+          "size": [
+            2.5,
+            0.3,
+            2
+          ]
+        },
+        "offset": [
+          14,
+          0.15,
+          6
+        ],
+        "hidden": true
       }
     ],
-    "joints": [],
+    "joints": [
+      {
+        "name": "T101Level",
+        "link": "T101Water1",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.15,
+        "cosmetic": true
+      },
+      {
+        "name": "T103Level1",
+        "link": "T103Water1",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.339286,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level2",
+        "link": "T103Water2",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.678572,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level3",
+        "link": "T103Water3",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.017858,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level4",
+        "link": "T103Water4",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.357144,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level5",
+        "link": "T103Water5",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.69643,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level6",
+        "link": "T103Water6",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 2.035716,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level7",
+        "link": "T103Water7",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 2.375002,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level8",
+        "link": "T103Water8",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 2.714288,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level9",
+        "link": "T103Water9",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.053574,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level10",
+        "link": "T103Water10",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.39286,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level11",
+        "link": "T103Water11",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.732146,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level12",
+        "link": "T103Water12",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 4.071432,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level13",
+        "link": "T103Water13",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 4.410718,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T103Level"
+        }
+      },
+      {
+        "name": "T103Level",
+        "link": "T103Water14",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 4.75,
+        "cosmetic": true
+      },
+      {
+        "name": "F201ALevel1",
+        "link": "F201AWater1",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.375,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "F201ALevel"
+        }
+      },
+      {
+        "name": "F201ALevel",
+        "link": "F201AWater2",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 2.75,
+        "cosmetic": true
+      },
+      {
+        "name": "F201BLevel1",
+        "link": "F201BWater1",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.375,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "F201BLevel"
+        }
+      },
+      {
+        "name": "F201BLevel",
+        "link": "F201BWater2",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 2.75,
+        "cosmetic": true
+      },
+      {
+        "name": "T102Level1",
+        "link": "T102Water1",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.155,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T102Level"
+        }
+      },
+      {
+        "name": "T102Level2",
+        "link": "T102Water2",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.31,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T102Level"
+        }
+      },
+      {
+        "name": "T102Level3",
+        "link": "T102Water3",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.465,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T102Level"
+        }
+      },
+      {
+        "name": "T102Level4",
+        "link": "T102Water4",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.62,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T102Level"
+        }
+      },
+      {
+        "name": "T102Level5",
+        "link": "T102Water5",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.775,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T102Level"
+        }
+      },
+      {
+        "name": "T102Level",
+        "link": "T102Water6",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.93,
+        "cosmetic": true
+      },
+      {
+        "name": "T401Level1",
+        "link": "T401Water1",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.108571,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T401Level"
+        }
+      },
+      {
+        "name": "T401Level2",
+        "link": "T401Water2",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.217142,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T401Level"
+        }
+      },
+      {
+        "name": "T401Level3",
+        "link": "T401Water3",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.325713,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T401Level"
+        }
+      },
+      {
+        "name": "T401Level4",
+        "link": "T401Water4",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.434284,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T401Level"
+        }
+      },
+      {
+        "name": "T401Level5",
+        "link": "T401Water5",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.542855,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T401Level"
+        }
+      },
+      {
+        "name": "T401Level6",
+        "link": "T401Water6",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.651426,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T401Level"
+        }
+      },
+      {
+        "name": "T401Level",
+        "link": "T401Water7",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 0.76,
+        "cosmetic": true
+      },
+      {
+        "name": "T301Level1",
+        "link": "T301Water1",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.05,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T301Level"
+        }
+      },
+      {
+        "name": "T301Level2",
+        "link": "T301Water2",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.05,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T301Level"
+        }
+      },
+      {
+        "name": "T301Level3",
+        "link": "T301Water3",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.05,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T301Level"
+        }
+      },
+      {
+        "name": "T301Level4",
+        "link": "T301Water4",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.05,
+        "cosmetic": true,
+        "mimic": {
+          "joint": "T301Level"
+        }
+      },
+      {
+        "name": "T301Level",
+        "link": "T301Water5",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3.05,
+        "cosmetic": true
+      },
+      {
+        "name": "P101AImpeller",
+        "link": "P101AHub",
+        "type": "revolute",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": -3.141593,
+        "max": 3.141593,
+        "cosmetic": true
+      },
+      {
+        "name": "P101BImpeller",
+        "link": "P101BHub",
+        "type": "revolute",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": -3.141593,
+        "max": 3.141593,
+        "cosmetic": true
+      },
+      {
+        "name": "P203Impeller",
+        "link": "P203Hub",
+        "type": "revolute",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": -3.141593,
+        "max": 3.141593,
+        "cosmetic": true
+      },
+      {
+        "name": "P501AImpeller",
+        "link": "P501AHub",
+        "type": "revolute",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": -3.141593,
+        "max": 3.141593,
+        "cosmetic": true
+      },
+      {
+        "name": "P501BImpeller",
+        "link": "P501BHub",
+        "type": "revolute",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": -3.141593,
+        "max": 3.141593,
+        "cosmetic": true
+      },
+      {
+        "name": "P102Impeller",
+        "link": "P102Hub",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -3.141593,
+        "max": 3.141593,
+        "cosmetic": true
+      },
+      {
+        "name": "P401AImpeller",
+        "link": "P401AHub",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -3.141593,
+        "max": 3.141593,
+        "cosmetic": true
+      },
+      {
+        "name": "P401BImpeller",
+        "link": "P401BHub",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -3.141593,
+        "max": 3.141593,
+        "cosmetic": true
+      },
+      {
+        "name": "B204Impeller",
+        "link": "B204Hub",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -3.141593,
+        "max": 3.141593,
+        "cosmetic": true
+      },
+      {
+        "name": "M103Reel",
+        "link": "M103Reel",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -3.141593,
+        "max": 3.141593,
+        "cosmetic": true
+      },
+      {
+        "name": "XV101Ind",
+        "link": "XV101Indicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV210AInd",
+        "link": "XV210AIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV211AInd",
+        "link": "XV211AIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV212AInd",
+        "link": "XV212AIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV213AInd",
+        "link": "XV213AIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV214AInd",
+        "link": "XV214AIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV215AInd",
+        "link": "XV215AIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV210BInd",
+        "link": "XV210BIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV211BInd",
+        "link": "XV211BIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV212BInd",
+        "link": "XV212BIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV213BInd",
+        "link": "XV213BIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV214BInd",
+        "link": "XV214BIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "XV215BInd",
+        "link": "XV215BIndicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.570796,
+        "cosmetic": true
+      },
+      {
+        "name": "F201ABubbles1",
+        "link": "F201ABubbleLayer1",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3,
+        "cosmetic": true
+      },
+      {
+        "name": "F201ABubbles2",
+        "link": "F201ABubbleLayer2",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3,
+        "cosmetic": true
+      },
+      {
+        "name": "F201ABubbles3",
+        "link": "F201ABubbleLayer3",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3,
+        "cosmetic": true
+      },
+      {
+        "name": "F201AFoam",
+        "link": "F201AFoamFrame",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3,
+        "cosmetic": true
+      },
+      {
+        "name": "F201BBubbles1",
+        "link": "F201BBubbleLayer1",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3,
+        "cosmetic": true
+      },
+      {
+        "name": "F201BBubbles2",
+        "link": "F201BBubbleLayer2",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3,
+        "cosmetic": true
+      },
+      {
+        "name": "F201BBubbles3",
+        "link": "F201BBubbleLayer3",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3,
+        "cosmetic": true
+      },
+      {
+        "name": "F201BFoam",
+        "link": "F201BFoamFrame",
+        "type": "prismatic",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 3,
+        "cosmetic": true
+      }
+    ],
     "bounds": {
       "length": 39.96,
       "width": 29.96,
@@ -31,5 +4616,281 @@
       "centerZ": 0
     }
   },
-  "materials": []
+  "materials": [
+    {
+      "id": "eqConcrete",
+      "albedo": "wwEqTexConcrete",
+      "triplanar": {
+        "space": "world",
+        "scale": 0.6
+      },
+      "metalness": 0,
+      "roughness": 0.92
+    },
+    {
+      "id": "eqConcreteWall",
+      "albedo": "wwEqTexConcrete",
+      "triplanar": {
+        "space": "world",
+        "scale": 0.4,
+        "boost": 1.12
+      },
+      "metalness": 0,
+      "roughness": 0.9
+    },
+    {
+      "id": "eqStainless",
+      "albedo": "wwEqTexMetal",
+      "triplanar": {
+        "space": "object",
+        "scale": 1.5,
+        "boost": 1.1
+      },
+      "metalness": 0.85,
+      "roughness": 0.32
+    },
+    {
+      "id": "eqGalv",
+      "albedo": "wwEqTexMetal",
+      "triplanar": {
+        "space": "object",
+        "scale": 3
+      },
+      "color": [
+        0.76,
+        0.78,
+        0.78
+      ],
+      "metalness": 0.7,
+      "roughness": 0.55
+    },
+    {
+      "id": "eqTankPaint",
+      "albedo": "wwEqTexMetal",
+      "triplanar": {
+        "space": "object",
+        "scale": 1.2,
+        "boost": 1.3
+      },
+      "color": [
+        0.7,
+        0.72,
+        0.7
+      ],
+      "metalness": 0.05,
+      "roughness": 0.48
+    },
+    {
+      "id": "eqFilterPaint",
+      "color": [
+        0.2,
+        0.34,
+        0.48
+      ],
+      "metalness": 0.3,
+      "roughness": 0.45
+    },
+    {
+      "id": "eqHoodPaint",
+      "color": [
+        0.55,
+        0.57,
+        0.55
+      ],
+      "metalness": 0.12,
+      "roughness": 0.5
+    },
+    {
+      "id": "eqSteelGrey",
+      "color": [
+        0.16,
+        0.17,
+        0.18
+      ],
+      "metalness": 0.5,
+      "roughness": 0.5
+    },
+    {
+      "id": "eqMotor",
+      "color": [
+        0.16,
+        0.19,
+        0.21
+      ],
+      "metalness": 0.4,
+      "roughness": 0.48
+    },
+    {
+      "id": "eqPumpBlue",
+      "color": [
+        0.02,
+        0.1,
+        0.38
+      ],
+      "metalness": 0.35,
+      "roughness": 0.42
+    },
+    {
+      "id": "eqYellow",
+      "color": [
+        0.85,
+        0.58,
+        0.02
+      ],
+      "metalness": 0.2,
+      "roughness": 0.45
+    },
+    {
+      "id": "eqHazard",
+      "pattern": {
+        "kind": "stripes",
+        "colors": [
+          [
+            0.85,
+            0.6,
+            0.02
+          ],
+          [
+            0.015,
+            0.015,
+            0.015
+          ]
+        ],
+        "angle": 45
+      },
+      "triplanar": {
+        "space": "world",
+        "scale": 4
+      },
+      "metalness": 0,
+      "roughness": 0.6
+    },
+    {
+      "id": "eqBlack",
+      "color": [
+        0.02,
+        0.02,
+        0.025
+      ],
+      "metalness": 0.2,
+      "roughness": 0.55
+    },
+    {
+      "id": "eqWhite",
+      "color": [
+        0.82,
+        0.82,
+        0.8
+      ],
+      "metalness": 0.05,
+      "roughness": 0.5
+    },
+    {
+      "id": "eqRed",
+      "color": [
+        0.6,
+        0.03,
+        0.02
+      ],
+      "metalness": 0.2,
+      "roughness": 0.45
+    },
+    {
+      "id": "eqGreen",
+      "color": [
+        0.02,
+        0.4,
+        0.06
+      ],
+      "metalness": 0.2,
+      "roughness": 0.45
+    },
+    {
+      "id": "eqHdpe",
+      "color": [
+        0.82,
+        0.82,
+        0.76
+      ],
+      "metalness": 0,
+      "roughness": 0.6
+    },
+    {
+      "id": "eqBundCoat",
+      "color": [
+        0.32,
+        0.34,
+        0.33
+      ],
+      "metalness": 0,
+      "roughness": 0.75
+    },
+    {
+      "id": "eqSand",
+      "color": [
+        0.55,
+        0.43,
+        0.25
+      ],
+      "metalness": 0,
+      "roughness": 0.95
+    },
+    {
+      "id": "eqGravel",
+      "color": [
+        0.3,
+        0.28,
+        0.25
+      ],
+      "metalness": 0,
+      "roughness": 0.95
+    },
+    {
+      "id": "eqBubble",
+      "color": [
+        0.85,
+        0.92,
+        0.95
+      ],
+      "metalness": 0.1,
+      "roughness": 0.2
+    },
+    {
+      "id": "eqDark",
+      "color": [
+        0.03,
+        0.035,
+        0.04
+      ],
+      "metalness": 0,
+      "roughness": 0.9
+    }
+  ],
+  "assets": [
+    {
+      "id": "wwEqPumpSet",
+      "mime": "model/gltf-binary",
+      "file": "assets/0c68faa89faf455da614c763f68dbe2d615ff47dfbe09315253cc876064f3424.glb"
+    },
+    {
+      "id": "wwEqMeteringPump",
+      "mime": "model/gltf-binary",
+      "file": "assets/421c00f6947e30c428088fc36116f56f04fbe8ebd40e8259fccd6149339ad35b.glb"
+    },
+    {
+      "id": "wwEqPolyTank",
+      "mime": "model/gltf-binary",
+      "file": "assets/921c694e063cb0cf8f2bd438787609ba16296b74b6fd73b24c69ea0568aa6586.glb"
+    },
+    {
+      "id": "wwEqTexMetal",
+      "mime": "image/webp",
+      "file": "assets/bc54b4db0869ee6de35e2b0f1bb7fbdc5f326d0eabee713d106325b3f2dc4d4f.webp"
+    },
+    {
+      "id": "wwEqTexConcrete",
+      "mime": "image/webp",
+      "file": "assets/831e3ac59665567e144e9669f8922e3acb41198f83797d83d7a40c0ca22cab1b.webp"
+    }
+  ]
 }

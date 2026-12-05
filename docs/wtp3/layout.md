@@ -29,6 +29,7 @@ A nozzle that moves after it was published is listed here, old and new, so the p
 | `P101A/B_SUCTION`, `_DISCHARGE` | [-11.1052, 0.4917, z] DN150, [-10.9833, 0.7675, z] DN80 | [-10.9931, 0.4377, z] DN100, [-10.8938, 0.6624, z] DN50 | pump model scale 1.35 → 1.1 so the suction flange is the DN100 §3.2 asks for | W3, second nozzle commit (`bbbaeac` → next) |
 | `P203_SUCTION`, `_DISCHARGE` | [4.55, 0.5133, 2.0] DN150, [4.6809, 0.8096, 2.0] DN100 | [4.662, 0.4593, 2.0] DN125, [4.7704, 0.7045, 2.0] DN65 | scale 1.45 → 1.2 (a 4 kW set) | as above |
 | `P501A/B_SUCTION`, `_DISCHARGE` | [8.7827, 0.5958, z] DN200, [8.9272, 0.9226, z] DN100 | [8.9172, 0.5309, z] DN125, [9.0346, 0.7965, z] DN65 | scale 1.6 → 1.3 (a 15 kW 2-pole set) | as above |
+| `T301_LT`, `T301_LSHH`, `T301_LSLL` | [2.0 / 2.6 / 3.2, 3.75, -0.25] | [-4.4 / -3.8 / -3.2, 3.75, -0.25] | the first flight of the stair to the filter platform runs over x 2.27 … 4.96 on the roof's front strip | W3, third nozzle commit |
 
 The DN of a pump nozzle is the flange the downloaded model carries at that scale; piping reduces or increases to the
 line size next to it.
