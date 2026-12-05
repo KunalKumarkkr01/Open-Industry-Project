@@ -1,0 +1,35 @@
+{
+  "id": "ww.plant",
+  "name": "WTP-3 Water Treatment Works",
+  "category": "Equipment",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "wwT301Block",
+        "shape": {
+          "kind": "box",
+          "size": [
+            12.6,
+            3.6,
+            8.600000000000001
+          ]
+        },
+        "offset": [
+          0,
+          1.8,
+          -4
+        ]
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 39.96,
+      "width": 29.96,
+      "top": 11,
+      "centerX": 0,
+      "centerZ": 0
+    }
+  },
+  "materials": []
+}

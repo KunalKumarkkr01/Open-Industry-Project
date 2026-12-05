@@ -1,6 +1,29 @@
 # Water treatment works (WTP-3): build contract, v2
 
-**Changelog.** v2 (this version) closes the 41 findings of `review-process.md` (R1–R19) and `review-control.md`
+**Changelog.** v2.1 applies the coordinator's decisions on the W0 scaffold report (`docs/wtp3/scaffold.md`). The
+changes:
+
+- **Links.** Every TX tag that two links read now has a copy per link (`TX_HB_L12`, `TX_HB_L13`, …,
+  `PLC02::TX_BW_ACTIVE_L12`, `PLC02::TX_BW_ACTIVE_L23`). A `commsLoss` on one link part forces the tags that part
+  reads for every part, so a shared tag let one lost link stale the others.
+- **Counts.** §6.2's count is now 24 process and 27 condition channels.
+- **INIT_ sentinel.** An `INIT_` input's default is −1, meaning "the compiled default", so 0 is a valid override
+  (§5.5, §7.6).
+- **P-102.** `ALM_P102_TRIP` is added, and `ALM_COAG_FAIL` uses it.
+- **No-flow alarms.**
+  - `ALM_<PAIR>_NOFLOW` is now the duty's no-flow trip (C-01-3, C-03-6).
+  - The §7.1 second-pump process alarm is renamed `ALM_<PAIR>_LOWFLOW`.
+  - P-401 has neither.
+- **Filter hand switches.** `PLC02::HS_F201A_OOS` and `PLC02::HS_F201B_OOS` take a filter out of service (step 11).
+- **Layout (§9).**
+  - The eave is 11 m.
+  - The doors and the inside wall faces are as the building code produces them, and the building columns are listed.
+  - The P-501 suctions are at z −1.1 and −0.4.
+  - CP-02 is at x 0.5 … 4.5.
+  - The outgoing main is at z −5.6.
+- **§11.** §11.4 lists the scaffold's extra exports, and §11.5 uses `check-st`.
+
+v2 closes the 41 findings of `review-process.md` (R1–R19) and `review-control.md`
 (C1–C22). The closure table is `docs/wtp3/closure.md`. The main changes: the average day is 45 m³/h; CT is on the
 US EPA peak-hourly basis; the backwash water rate is 20 m/h; the flocculator is a paddle reel on a VFD; the clear-well
 has two permit levels and the filters have an overflow limiter; the backwash sequence has eleven steps; the links
@@ -501,8 +524,8 @@ protects its machines. It does not hide it (§3.6, scenario `shortage-dirty-filt
     - 0.46 m for P-203 at 106 m³/h, so air is drawn in below **−0.34 m**
 
     Both lie below the clear-well floor. LSLL-301 at 0.3 m keeps a margin of 0.64 m.
-  - The suction pipes leave through the walls at y = 0.15 m: P-501's through the east wall, P-203's through the front
-    wall.
+  - The suction pipes leave through the walls at y = 0.15 m: P-501's through the east wall (at z −1.1 for
+    P-501A and −0.4 for P-501B, the sump's quarter points), P-203's through the front wall (at x 5.2).
   - **Volume accounting.** The physics follows the level down to −1.0 m through the 2.25 m² sump.
     - LT-301 reads 0 % at and below the floor.
     - TRUTH_T301_VOLUME is the total stored water, the sump included: 2.25 (h + 1.0) m³ below the floor, and
@@ -735,7 +758,7 @@ gave each mode one realisation, and advanced wear on machines that were stopped 
 | `SIM_<M>_<X>_ONSET_H` | spec `inputs` at t = 0 | Healthy running hours after the enable before wear starts. Default 0. |
 | `SIM_<M>_<X>_SHAPE` | spec `inputs` at t = 0 | 0 linear (default); 1 exponential, w ∝ (e^{3u} − 1)/(e³ − 1) with u the fraction of the life; 2 linear with 2–4 seeded step jumps of 0.05–0.15, the slope scaled so that w reaches 1 at the stated life. |
 | `SIM_<M>_<X>_W0` | spec `inputs` at t = 0 | The wear at step 0 (0–0.95). Default 0. |
-| `SIM_<M>_MAINT` | `equipmentFault` step with an `until` | **A maintenance window.** While it is 1 the machine is isolated: it cannot run, and its `_RUNNING` is false. At the window's end every wear of that machine is 0 (the bearing, diaphragm, gearbox, filter element or media has been replaced), its running hours since replacement restart at 0, and a new onset counts from there if the enable is still 1. The spec sets the matching PLC HMI input `<M>_MAINT` over the same window (§7.1). |
+| `SIM_<M>_MAINT` | `equipmentFault` step with an `until` | **A maintenance window.** While it is 1 the machine is isolated: it cannot run, and its `_RUNNING` is false. At the window's end every wear of that machine is 0 (the bearing, diaphragm, gearbox, filter element or media has been replaced), its running hours since replacement restart at 0, and a new onset counts from there if the enable is still 1. The spec sets the matching PLC HMI input `<M>_MAINT` over the same window (§7.1). For a filter (F201A, F201B) the PLC side is the hand switch `PLC02::HS_F201x_OOS` (§7.3). |
 
 Wear is a function of the machine's **running hours since the enable**, τ (in-service hours for a filter):
 w = W0 for τ < ONSET_H, then follows the shape over LIFE_H. The path, jumps included, is drawn on step 0 from the
@@ -787,16 +810,21 @@ as energy in a band channel. v1 promised "gear-mesh at 15× with sidebands", whi
 
 A TestSpec has no params and no seed. Every start condition is therefore an input that the spec sets at `"at": 0`.
 It reaches the physics on step 0 and each PLC on its first scan (§2.2), and **it is read once, on step 0 or the first
-scan; later values are ignored**. An absent input reads 0, so 0 always means "the default".
+scan; later values are ignored**.
 
-| Input | Side | Default (0 or absent) | Use |
+- **A SIM_ input that is absent reads 0** (the runner writes no value), so for a SIM_ input 0 means "the default".
+- **An `INIT_` input that no test writes keeps its declared initial value, −1.** For an `INIT_` input, any negative
+  value means "the compiled default", the scale-1.0 value of §7.6. Any value ≥ 0 is an override, 0 included, so a
+  run timer or a rotation timer can start at 0 (v2.1).
+
+| Input | Side | Default (SIM_: 0 or absent; INIT_: −1 or absent) | Use |
 |---|---|---|---|
 | `SIM_SEED` | physics | the `seed` param | A different noise realisation per run |
 | `SIM_T101_0` | physics | 60 % | T-101 start level |
 | `SIM_T301_0` | physics | 75 % | Clear-well start level |
 | `SIM_DEPOSIT_A0`, `SIM_DEPOSIT_B0` | physics | 0.25, 0.65 | Filter start deposits as a fraction of σ_T (0.001 for a clean bed) |
 | `SIM_<M>_<X>_W0`, `_LIFE_H`, `_ONSET_H`, `_SHAPE` | physics | §5.2 | The wear path |
-| `INIT_*` | PLC `VAR_INPUT`s | the scale-1.0 values of §7.6 | The PLC's start state: PI integrators, run timers, rotation timers. They stand in for retained memory. |
+| `INIT_*` | PLC `VAR_INPUT`s, declared `:= -1.0` | the scale-1.0 values of §7.6 | The PLC's start state: PI integrators, run timers, rotation timers. They stand in for retained memory. |
 
 The physics and PLC halves of one start condition are always set together by the spec: for example
 `SIM_DEPOSIT_A0` with `PLC02::INIT_BW_RUN_H_A`. §7.6 gives the matching values per scenario family.
@@ -883,11 +911,11 @@ transducer in the MCC, wired to AI.
 **The count against the brief's "about 45 signals".**
 
 - Counting rule: a signal is an analog measurement channel.
-- 25 are process measurements and 26 are machine-condition channels.
+- 24 are process measurements and 27 are machine-condition channels (v2.1: the table's own count; v2 said 25 and 26).
 - The condition channels are three per monitored rotating machine (HF acceleration, velocity, bearing temperature,
   per ISO 13373-1's monitoring of rolling-element machines), on five pumps and the blower. Current is also read from
   the drives and MCC on those six machines and on the flocculator, which has three channels (current, velocity,
-  gear-mesh band).
+  gear-mesh band). That is 18 + 6 + 3 = 27.
 - Most of the six over 45 are the second bearing channel set on the standby pumps. Without it a duty/standby changeover
   would hide a machine from the dataset half the time.
 
@@ -935,21 +963,22 @@ transducer in the MCC, wired to AI.
 
 ### 6.5 HMI, start-state and tuning inputs, and status outputs
 
-Each of these is a `VAR_INPUT` (inputs) or `VAR_OUTPUT` (status) of its PLC, and none has an I/O point. Defaults are
-the values when no test writes them.
+Each of these is a `VAR_INPUT` (inputs) or `VAR_OUTPUT` (status) of its PLC. None has an I/O point except the filter hand
+switches. Defaults are the values when no test writes them. Every `INIT_` input is declared `:= -1.0`: −1 (or any
+negative value) means the compiled default given here, and any value ≥ 0 overrides it (§5.5).
 
 | PLC | HMI inputs (BOOL) | Start-state inputs (`INIT_`, REAL, read on the first scan; §5.5, §7.6) | Tuning inputs (REAL, default) |
 |---|---|---|---|
-| 01 | `RESET`; `P101A_MAINT`, `P101B_MAINT`, `M103_MAINT`, `P102_MAINT` | `INIT_FLOW_SP` 32.2 m³/h (the stored RX03_PROD_SP and FLOW_SP); `INIT_P101_SPEED` 73.8 %; `INIT_ROT_H_P101` −1 (−1 = stagger default) | `ROTATE_H` 8; `CHANGEOVER_S` 20; `FLOC_SPEED_SP` 67 %; `LINK_STALE_S` 1.0 |
-| 02 | `PLC02::RESET`; `PLC02::BW_FORCE_A`, `PLC02::BW_FORCE_B` (a rising edge requests a wash); `PLC02::P203_MAINT`, `PLC02::B204_MAINT` | `INIT_BW_RUN_H_A` 5.7 h; `INIT_BW_RUN_H_B` 14.9 h (in-service hours since each filter's last wash); `INIT_BW_SINCE_H` 5.7 h (since either filter's last wash) | `RUN_MAX_H` 72; `BW_GAP_H` 2; `BW_OWN_GAP_H` 4; `BW_HELD_H` 4; `AIR_S` 180; `BW_WATER_S` 600; `FTW_MIN_S` 600; `FTW_MAX_S` 1800; `LINK_STALE_S` 1.0 |
-| 03 | `PLC03::RESET`; `PLC03::P501A_MAINT`, `PLC03::P501B_MAINT`, `PLC03::P401A_MAINT`, `PLC03::P401B_MAINT` | `INIT_PROD_SP` 32.2 m³/h; `INIT_P501_SPEED` 83.5 %; `INIT_CL_IN_SP` 1.90 mg/L; `INIT_ROT_H_P501` −1; `INIT_ROT_H_P401` −1 | `ROTATE_H` 8; `CHANGEOVER_S` 20; `LINK_STALE_S` 1.0 |
+| 01 | `RESET`; `P101A_MAINT`, `P101B_MAINT`, `M103_MAINT`, `P102_MAINT` | `INIT_FLOW_SP` 32.2 m³/h (the stored RX03_PROD_SP and FLOW_SP); `INIT_P101_SPEED` 73.8 %; `INIT_ROT_H_P101` stagger (§7.1) | `ROTATE_H` 8; `CHANGEOVER_S` 20; `FLOC_SPEED_SP` 67 %; `LINK_STALE_S` 1.0 |
+| 02 | `PLC02::RESET`; `PLC02::BW_FORCE_A`, `PLC02::BW_FORCE_B` (a rising edge requests a wash); `PLC02::P203_MAINT`, `PLC02::B204_MAINT`; `PLC02::HS_F201A_OOS`, `PLC02::HS_F201B_OOS` (hand switch on the filter's local panel, RIO-02 DI-2.6 / DI-3.6: takes the filter out of service, §7.3) | `INIT_BW_RUN_H_A` 5.7 h; `INIT_BW_RUN_H_B` 14.9 h (in-service hours since each filter's last wash); `INIT_BW_SINCE_H` 5.7 h (since either filter's last wash) | `RUN_MAX_H` 72; `BW_GAP_H` 2; `BW_OWN_GAP_H` 4; `BW_HELD_H` 4; `AIR_S` 180; `BW_WATER_S` 600; `FTW_MIN_S` 600; `FTW_MAX_S` 1800; `LINK_STALE_S` 1.0 |
+| 03 | `PLC03::RESET`; `PLC03::P501A_MAINT`, `PLC03::P501B_MAINT`, `PLC03::P401A_MAINT`, `PLC03::P401B_MAINT` | `INIT_PROD_SP` 32.2 m³/h; `INIT_P501_SPEED` 83.5 %; `INIT_CL_IN_SP` 1.90 mg/L; `INIT_ROT_H_P501` stagger; `INIT_ROT_H_P401` stagger | `ROTATE_H` 8; `CHANGEOVER_S` 20; `LINK_STALE_S` 1.0 |
 
 `<M>_MAINT` true means the machine is locked out for maintenance (§7.1). Its falling edge means "maintenance done".
 
 **Status outputs** (not alarms):
 
 - PLC-01: `P101_DUTY_IS_A`, `P101_ROTATING`, `WORKS_STOP`, `FLOW_SP`, `<M>_CM_HOLD` (P101A, P101B, M103), `ALM_ANY`
-- PLC-02: `BW_ACTIVE`, `BW_STEP_A`, `BW_STEP_B` (INT), `BW_REQ_A`, `BW_REQ_B`, `FILTER_LIMITING`, `TX_FLOW_LIMIT`,
+- PLC-02: `BW_ACTIVE`, `BW_STEP_A`, `BW_STEP_B` (INT, 0–11), `BW_REQ_A`, `BW_REQ_B`, `FILTER_LIMITING`, `TX_FLOW_LIMIT`,
   `<M>_CM_HOLD` (P203, B204), `ALM_ANY`
 - PLC-03: `P401_DUTY_IS_A`, `P501_DUTY_IS_A`, `P401_ROTATING`, `P501_ROTATING`, `TX_PROD_SP`, `CL_IN_SP`,
   `<M>_CM_HOLD` (P501A, P501B), `ALM_ANY`
@@ -1016,7 +1045,7 @@ W0 writes `examples/projects/water-works/wwTags.json` from §6, §7 and §8 **be
   - every `tag` in `tests/*.test.json` (inputs, faults, checks) and every column in `tests/*.rules.json` is a table tag
     or a runner column (`<tag>__true`, `fault:…`, `label`)
   - no rules file under `examples/projects/water-works/` uses `skipIfMissing`
-  - the link channel assignments equal §8.2's
+  - the link channel assignments equal §8.2's, and every TX tag is read by exactly one link channel (§8.1)
 
 ---
 
@@ -1047,8 +1076,8 @@ proven, except where v2 of this contract changes them.
   contract; the prose in §7.1–§7.5 explains it.
 - **Normal-day alarms.** A normal day raises none. `ALM_ANY` stays false.
 - **Tuning inputs.** Every tuning value a test may need to shorten is a `VAR_INPUT` with a default (§6.5).
-- **First scan.** Each program has a first-scan bit. On the first scan it loads its `INIT_` inputs (−1 or 0 means
-  "use the compiled default") into its PI integrators, run timers and rotation timers. It never reads them again.
+- **First scan.** Each program has a first-scan bit. On the first scan it loads its `INIT_` inputs (a negative value,
+  the declared −1, means "use the compiled default"; 0 is a valid value) into its PI integrators, run timers and rotation timers. It never reads them again.
 
 ### 7.1 Duty/standby (P-101A/B, P-401A/B, P-501A/B)
 
@@ -1060,7 +1089,7 @@ proven, except where v2 of this contract changes them.
   - P-401: 2/3
 
   So with the default 8 h, P-401 first rotates at 2.7 h, P-501 at 5.3 h and P-101 at 8 h. An `INIT_ROT_H_<pair>` ≥ 0
-  overrides the stagger. [Assumed: 8 h rather than the usual 24–168 h, so every 24 h dataset holds at least two
+  (0 included) overrides the stagger; its default −1 keeps it. [Assumed: 8 h rather than the usual 24–168 h, so every 24 h dataset holds at least two
   planned changeovers per pair, even when a wash defers one.]
 - **Planned rotation** (C2). When the duty's running time since the last change reaches `ROTATE_H`, and all of these
   hold:
@@ -1102,7 +1131,8 @@ proven, except where v2 of this contract changes them.
 - **A process no-flow is not a machine fault** (C16). If the new duty also shows no-flow within 10 min of a no-flow
   changeover, the cause is the process (for example a blocked suction), not the pumps. Then:
   - the second pump's trip is not latched
-  - `ALM_<PAIR>_NOFLOW` latches
+  - `ALM_<PAIR>_LOWFLOW` latches (the process alarm; v2.1 renamed it so that `ALM_<PAIR>_NOFLOW` is only the duty's
+    no-flow trip of C-01-3 and C-03-6)
   - for P-101 the intake stops (a works stop) until RESET
   - for P-501 the duty holds at minimum speed, and supply continuity comes first
 
@@ -1124,14 +1154,14 @@ proven, except where v2 of this contract changes them.
 | C-01-1 | LT101 bad, LSHH101, or no intake pump running for 60 s | Close XV-101 (fail-safe inlet, Q3). LSHH101 latches until RESET. |
 | C-01-2 | Intake permissive | All of these must hold: LT101 > 25 % (restart > 30 %; air is drawn in below 23 %, §3.2); not `HW_HIGH` (below); not `ALM_AIT101_HH`; `FLOW_SP` ≥ 20 m³/h (restart ≥ 25); no works stop. Without it, stop the duty and hold the PI. |
 | C-01-2a | Clear-well high-high, hardwired (C15) | LSHH301_HW sets the latch `HW_HIGH`. The latch clears on RESET, or automatically when `RX03_LT301` is fresh and below 90 %. While link 13 is stale, only RESET clears it. v1 restarted the intake as soon as the switch dropped, so the intake cycled at 97 %. |
-| C-01-3 | No-flow | The duty has run ≥ 20 s, its speed is ≥ 80 %, FT101 is good, and for 10 s FT101 < 20 % of the model flow **Q_exp = √(max(0, 15 s² − 8.3 + 0.03·LT101) / 1.624·10⁻³)** (s as a fraction, LT101 in %; the pump and system curves of §3.2) (C22). Action: duty trip and changeover (dry run, HI 9.6.1); a second no-flow is a process fault (§7.1). |
-| C-01-4 | Coagulant | FT102 < 80 % of the expected flow (stroke × 5.0 L/h) for 5 min while P-102 runs: `ALM_P102_DOSE_LO`. FT102 < 50 % for 15 min, or LT102 < 5 %, or P-102 tripped: `ALM_COAG_FAIL`, a **works stop**. The intake stops, and restarts after RESET once the condition has cleared. Untreated water must not reach direct filters [Assumed: plant practice]. A bad FT102 (`_Q`) alarms only. |
+| C-01-3 | No-flow | The duty has run ≥ 20 s, its speed is ≥ 80 %, FT101 is good, and for 10 s FT101 < 20 % of the model flow **Q_exp = √(max(0, 15 s² − 8.3 + 0.03·LT101) / 1.624·10⁻³)** (s as a fraction, LT101 in %; the pump and system curves of §3.2) (C22). Action: `ALM_P101_NOFLOW` (latched), duty trip (`ALM_P101x_TRIP`) and changeover (dry run, HI 9.6.1); a second no-flow is a process fault, `ALM_P101_LOWFLOW` (§7.1). |
+| C-01-4 | Coagulant | FT102 < 80 % of the expected flow (stroke × 5.0 L/h) for 5 min while P-102 runs: `ALM_P102_DOSE_LO`. FT102 < 50 % for 15 min, or LT102 < 5 %, or P-102 tripped (`ALM_P102_TRIP`: run feedback lost, or the command/feedback discrepancy, for 5 s): `ALM_COAG_FAIL`, a **works stop**. The intake stops, and restarts after RESET once the condition has cleared. Untreated water must not reach direct filters [Assumed: plant practice]. A bad FT102 (`_Q`) alarms only. |
 | C-01-5 | Raw turbidity | AIT101 > 30 NTU for 10 min (good): `ALM_AIT101_HH`, and the intake stops. It clears below 25 NTU for 10 min. A bad AIT101 alarms (`ALM_AIT101_FAULT`) and holds the last dose. |
 | C-01-6 | Flocculator | M-103 runs whenever an intake pump runs, and for 10 min after. A trip (`M103_FLT`, or the discrepancy) gives `ALM_M103_TRIP`; the intake keeps running (in-line coagulation still works, P9). M-103 has no standby. |
 | C-01-7 | Disinfection failed | `RX03_DISINF_FAIL` true: a works stop. The intake stops, so no unchlorinated water enters the clear-well, and restarts after RESET on both PLCs. |
 | C-01-8 | Link stale | §8.3 |
 
-`WORKS_STOP` = C-01-4 or C-01-7 or the P-101 process no-flow.
+`WORKS_STOP` = C-01-4 or C-01-7 or the P-101 process no-flow (`ALM_P101_LOWFLOW`).
 
 ### 7.3 PLC-02: filtration (PROGRAM Filtration, task T02)
 
@@ -1163,14 +1193,14 @@ If both filters ask, the one with the higher DPT goes first.
 
 **Filter limiter** (R2, C6). PLC-02 computes **`TX_FLOW_LIMIT = BASE × clamp((92 − LT_max)/4, 0, 1)`** m³/h, where:
 
-- BASE is 60 with both filters accepting water, 36 with one filter in steps 2–7 or 10, and 0 with none.
+- BASE is 60 with both filters accepting water, 36 with one filter in steps 2–7, 10 or 11, and 0 with none.
 - LT_max is the highest good LT201 of the filters in steps 0, 1, 2, 8 and 9.
 
 The limit is therefore unchanged below 88 % and reaches 0 at 92 % (+7.46), short of the +7.5 overflow. The status
 `FILTER_LIMITING` is true while the limiter cuts BASE by more than 1 %.
 
 **Sequence** (`BW_STEP_x`). `BW_ACTIVE` is true while either filter is in steps 2–9. The filter limit (BASE 36) is
-asserted in steps 2–7 and 10.
+asserted in steps 2–7, 10 and 11.
 
 | Step | Outputs (filter x) | Ends when | Why |
 |---|---|---|---|
@@ -1185,6 +1215,7 @@ asserted in steps 2–7 and 10.
 | 8 Filter-to-waste | XV210 open, XV215 open; BASE back to 60 (both filters accept water) | ≥ `FTW_MIN_S` (600 s), and for 120 s AIT203x < 0.30 NTU **or** AIT203x ≤ AIT203(other) + 0.10 NTU; or `FTW_MAX_S` (1800 s) → 9 | Ripening to waste (IESWTR; R14, C15) |
 | 9 Return | XV215 shut, then XV211 open | ZSC215x made and ZSC211x clear → 0. Clear BW_REQ_x unless it was kept, and zero the filter's run timer. | |
 | 10 Out of service | All six valves of x shut; B-204 and P-203 off if they serve x; BASE 36. Latched. | RESET with no standing fault → 8 (filter-to-waste, so the disturbed bed ripens to waste), BW_REQ_x kept | Every abort but LSLL ends here (C7) |
+| 11 Out of service by hand (v2.1) | `HS_F201x_OOS` true: all six valves of x shut; B-204 and P-203 off if they serve x; BASE 36. A request still latches, but no wash of x starts. Entered from any step; a wash in progress is abandoned. No alarm: the operator chose it. | `HS_F201x_OOS` false → 8 (filter-to-waste, so the bed ripens to waste after the maintenance), BW_REQ_x kept | Filter maintenance lockout; the physics side is `SIM_F201x_MAINT` (§5.2), set over the same window |
 
 - **Valve faults.**
   - Command open with ZSC still made after 15 s, or command shut with ZSC not made after 15 s (40 s for XV212):
@@ -1192,7 +1223,7 @@ asserted in steps 2–7 and 10.
   - In steps 2–9 the fault sends the filter to step 10.
   - **For a stuck-shut XV212 the valve fault comes first**, at 15 s after the open command. The FT204 low monitor
     only starts at 45 s, so `ALM_BW_FLOW_LO` is not raised (C7).
-- **Both filters out** (a filter in step 10 while the other is in steps 3–7 or 10, or both inlets shut): BASE = 0,
+- **Both filters out** (a filter in step 10 or 11 while the other is in steps 3–7, 10 or 11, or both inlets shut): BASE = 0,
   so PLC-01 stops the intake, and `ALM_FILTERS_OUT` is raised.
 - **Signal faults.**
   - A bad DPT202x: `ALM_DPT202x_FAULT`; the level and run-time triggers cover it.
@@ -1221,7 +1252,7 @@ asserted in steps 2–7 and 10.
 | C-03-3 | CT and level | LT301 < 25 % for 60 s: `ALM_CT_LOW` (below the CT volume at the design flow). LT301 < 30 % for 60 s: `ALM_LT301_LO`. No trip: supply continuity comes first, and the alarm tells the operator that disinfection credit is at risk (WHO GDWQ). |
 | C-03-4 | Chlorine | AIT402 < 0.5 mg/L for 5 min: `ALM_AIT402_LO`. AIT402 > 4.0 mg/L for 60 s: `ALM_AIT402_HI` (US EPA MRDL). AIT401 < 0.8 or > 4.5 mg/L for 60 s: `ALM_AIT401_LO`/`_HI` (R17: the high limit sits above the 4.0 ceiling). A bad analyser freezes its loop's output (flow-paced at the last good ratio, Q9). |
 | C-03-5 | Dosing permissive | LT401 > 5 % (restart 8 %), and FT301 good and > 5 m³/h (no dosing into a still clear-well) |
-| C-03-6 | High-lift | PT501 < 3.5 bar for 30 s: `ALM_PT501_LO`. PT501 > 5.0 bar for 15 s: `ALM_PT501_HI`, **alarm only**: v1's "speed held at minimum" made it cycle (C15). The PI handles a closed network; at 60 % speed the shut-off head is about 2.1 bar. With the duty running ≥ 20 s and FT502 < 5 m³/h for 60 s: `ALM_P501_NOFLOW` trip and changeover, then §7.1's process rule. |
+| C-03-6 | High-lift | PT501 < 3.5 bar for 30 s: `ALM_PT501_LO`. PT501 > 5.0 bar for 15 s: `ALM_PT501_HI`, **alarm only**: v1's "speed held at minimum" made it cycle (C15). The PI handles a closed network; at 60 % speed the shut-off head is about 2.1 bar. With the duty running ≥ 20 s and FT502 < 5 m³/h for 60 s: `ALM_P501_NOFLOW` (latched), duty trip (`ALM_P501x_TRIP`) and changeover, then §7.1's process rule (`ALM_P501_LOWFLOW`). P-401 has no no-flow trip: a metering pump's failure shows as its run feedback lost (`ALM_P401x_TRIP`) and in the chlorine alarms (C-03-4), so it has neither `ALM_P401_NOFLOW` nor `ALM_P401_LOWFLOW`. |
 | C-03-7 | Backwash permits | `TX_BW_PERMIT` = LT301 good AND NOT LSLL301 AND LT301 ≥ 47 % (it drops below 45 %). `TX_BW_PERMIT_URGENT` = the same with 37 % (drops below 35 %). Derivation in §3.6. |
 | C-03-8 | PT501 bad | The duty holds its last good speed. `ALM_PT501_FAULT`. The standby is not started. [Assumed: hold-last is safer than full speed against a closed network.] |
 | C-03-9 | Disinfection failed (C16) | `ALM_P401_BOTH_FAILED`, or LT401 < 2 %: `TX_DISINF_FAIL` true, so PLC-01 stops the intake. The high-lift pumps keep supplying the chlorinated water already in the clear-well while AIT402 ≥ 0.3 mg/L. AIT402 < 0.3 mg/L for 5 min (good signal): `ALM_DISINFECTION_LOST`, latched, and both P-501 stop: no undisinfected water to supply [Assumed: plant practice]. RESET with a P-401 available clears both. |
@@ -1238,6 +1269,11 @@ Every scenario starts at a steady operating point derived from **the t = 0 deman
 D(0) = 32.16 × SIM_DEMAND_SCALE m³/h (§3.8). No loop has an error to work off in the first hour. The physics derives
 its own half from the start conditions (P23). The PLC half is the `INIT_` inputs, whose defaults are the 1.0-family
 values. A spec of another family sets them at `"at": 0` from this table.
+
+**The INIT_ sentinel** (v2.1). Every `INIT_` input is declared with the initial value −1. On the first scan, a negative
+value means "use the compiled default", the 1.0-family value in this table. Any value ≥ 0 is used as given, so
+`INIT_BW_RUN_H_A` 0 (a filter just washed) and `INIT_ROT_H_P501` 0 (no running time since the last change) can be
+set. SIM_ inputs keep 0 as their default, because the runner reads an absent SIM_ tag as 0.
 
 **Start values per scenario family** (T-101 at 60 %, clear-well at 75 %, deposits 0.25/0.65, at 5 NTU unless stated):
 
@@ -1327,10 +1363,11 @@ each listed member. Every `ALM_` tag is an output of the PLC named in its row.
 | ALM_<TAG>_FAULT, for every REAL transmitter the PLC uses for control or protection: LT101, FT101, AIT101, FT102, LT102 (01); LT201x, DPT202x, AIT203x, FT204, PT205, PT206 (02); LT301, FT301, AIT401, AIT402, AIT403, LT401, PT501, FT502 (03) | `_Q` false, or > 2 % outside the span | 2 s | good signal and RESET | yes | Per the loop: hold last good / fallback (§7.2–§7.4) |
 | ALM_<M>_CM_FAULT, for every machine with condition channels: P101A/B, M103 (01); P203, B204 (02); P501A/B (03) | Any of the machine's `_CUR`, `_VIB_VEL`, `_VIB_HF`, `_VIB_GMF`, `_TBRG` bad. The over-range test is inhibited for 5 s after the run command rises on DOL motors (R3). | 2 s | good and RESET | yes | None: it never trips the machine |
 | ALM_<M>_VIB_HI, ALM_<M>_HF_HI, ALM_<M>_TBRG_HI, ALM_M103_GMF_HI | Over its §7.7 alarm limit while running, after the 30 s start inhibit | §7.7 | 10 % below the limit, or the machine stopped | no | Sets `<M>_CM_HOLD` (§7.1) |
-| ALM_<M>_TRIP, for P101A/B, M103 (01); P203, B204 (02); P401A/B, P501A/B (03) | `_FLT`; command/feedback discrepancy 5 s; VIB_VEL over its §7.7 trip for 10 s; TBRG ≥ 95 °C for 10 s; no-flow (C-01-3, C-03-6); dosing run feedback lost 5 s | as stated | RESET | yes | Stop; changeover (pairs); sets `<M>_CM_HOLD` if the cause was a condition trip |
+| ALM_<M>_TRIP, for P101A/B, M103, P102 (01); P203, B204 (02); P401A/B, P501A/B (03) | `_FLT`; command/feedback discrepancy 5 s; VIB_VEL over its §7.7 trip for 10 s; TBRG ≥ 95 °C for 10 s; no-flow (C-01-3, C-03-6); dosing run feedback lost 5 s | as stated | RESET | yes | Stop; changeover (pairs); sets `<M>_CM_HOLD` if the cause was a condition trip |
 | ALM_<PAIR>_CHANGEOVER, for P101 (01); P401, P501 (03) | A changeover on fault | 0 | after 60 s | no | — |
 | ALM_<PAIR>_BOTH_FAILED | Duty fault with no standby available | 0 | RESET | yes | P101: works stop. P401: C-03-9. P501: none left to run. |
-| ALM_<PAIR>_NOFLOW | The process no-flow of §7.1 | 0 | RESET | yes | §7.1 |
+| ALM_<PAIR>_NOFLOW, for P101 (01), P501 (03) | The duty's no-flow trip (C-01-3, C-03-6) | as stated | RESET | yes | Duty trip and changeover |
+| ALM_<PAIR>_LOWFLOW, for P101 (01), P501 (03) | The process no-flow of §7.1: the new duty also shows no-flow within 10 min | 0 | RESET | yes | §7.1 (P101: works stop; P501: duty holds at minimum speed) |
 | ALM_LINKnm, for 12 and 13 (01); 12 and 23 (02); 13 and 23 (03) | Link stale (§8.3) | 5 s | 3 s fresh | no | Fallbacks of §8.2 |
 
 **PLC-01**
@@ -1341,7 +1378,7 @@ each listed member. Every `ALM_` tag is an output of the PLC named in its row.
 | ALM_LT101_HH | LT101 > 90 %, or LSHH101 | 10 s | < 88 % and LSHH101 clear, then RESET | yes | Close XV-101 (C-01-1) |
 | ALM_AIT101_HH | AIT101 > 30 NTU | 600 s | < 25 NTU for 600 s | no | Intake stop |
 | ALM_P102_DOSE_LO | FT102 < 80 % of expected, P-102 running | 300 s | > 85 % for 60 s | no | — |
-| ALM_COAG_FAIL | FT102 < 50 % for 15 min; or LT102 < 5 %; or P-102 tripped | as stated | RESET with the cause gone | yes | Works stop |
+| ALM_COAG_FAIL | FT102 < 50 % for 15 min; or LT102 < 5 %; or `ALM_P102_TRIP` | as stated | RESET with the cause gone | yes | Works stop |
 | ALM_LT102_LO | LT102 < 15 % | 60 s | > 17 % | no | — |
 | ALM_CW_HH_HW | LSHH301_HW | 2 s | §7.2 C-01-2a | yes | Intake stop (`HW_HIGH`) |
 
@@ -1397,11 +1434,18 @@ Status tags are never alarms, and `ALM_ANY` excludes nothing that starts with `A
   link type].
 - **Link loss.** `commsLoss` with `part: "link23"` drops one link. `outputs` and `inputs` (hold or off) say what the
   receiving inputs see.
+- **One reader per TX tag** (v2.1). The runner applies a `commsLoss` fault's `outputs` side by tag name, to every part
+  that reads the tag, not only the lost link part. A TX tag read by two links would therefore make a loss of one
+  link stale the other. So every TX tag is read by exactly one link channel. A value two links carry has a copy per
+  link, suffixed with the link (`_L12`, `_L13`, `_L23`), and the source PLC writes all its copies with the same
+  value on every scan. `src/core/wwTags.test.ts` checks the rule.
 - **Naming.**
   - The source PLC's output is `TX_<NAME>`.
   - The destination's input is `RX<src>_<NAME>`, for example `PLC03::RX02_BW_REQ`.
-  - Heartbeats: each PLC publishes `TX_HB` once. Each link carries it to both peers as `RX<src>_HB`.
-- **The heartbeat** (C4, C12). `TX_HB` is an INT that counts **1, 2, … 9999, 1, …: +1 on every scan, never 0**. It
+  - Heartbeats: each PLC publishes one heartbeat per link it is on, `TX_HB_L<nm>` (PLC-01: `TX_HB_L12`, `TX_HB_L13`;
+    PLC-02: `TX_HB_L12`, `TX_HB_L23`; PLC-03: `TX_HB_L13`, `TX_HB_L23`), from one counter. The receiver's input stays
+    `RX<src>_HB`.
+- **The heartbeat** (C4, C12). Each `TX_HB_L<nm>` is an INT that counts **1, 2, … 9999, 1, …: +1 on every scan, never 0**. It
   travels on a REAL channel, which holds every integer up to 2²⁴ exactly in float32. The receiver compares it as an
   integer.
 
@@ -1412,30 +1456,30 @@ until the first fresh heartbeat. "If stale" is the value the receiver's logic us
 
 | Link | Channel | From → to | Source tag | Destination tag | Type | Initial | Meaning | If stale |
 |---|---|---|---|---|---|---|---|---|
-| 12 | rAtoB1 | 01 → 02 | TX_HB | PLC02::RX01_HB | INT on REAL | 0 | Heartbeat | — |
+| 12 | rAtoB1 | 01 → 02 | TX_HB_L12 | PLC02::RX01_HB | INT on REAL | 0 | Heartbeat | — |
 | 12 | rAtoB2 | 01 → 02 | TX_FT101 | PLC02::RX01_FT101 | REAL | 0 | Intake flow; confirms the flow limit before a wash | The confirmation is replaced by 180 s after the limit was asserted |
-| 12 | rBtoA1 | 02 → 01 | PLC02::TX_HB | RX02_HB | INT on REAL | 0 | Heartbeat | — |
+| 12 | rBtoA1 | 02 → 01 | PLC02::TX_HB_L12 | RX02_HB | INT on REAL | 0 | Heartbeat | — |
 | 12 | rBtoA2 | 02 → 01 | PLC02::TX_FLOW_LIMIT | RX02_FLOW_LIMIT | REAL | 60 | Maximum intake flow the filters accept (§7.3 limiter) | 36: assume a filter may be out |
-| 12 | bBtoA1 | 02 → 01 | PLC02::TX_BW_ACTIVE | RX02_BW_ACTIVE | BOOL | false | A filter is in wash steps 2–9; P-101's planned rotation waits (C12) | true: defer the rotation |
-| 13 | rAtoB1 | 01 → 03 | TX_HB | PLC03::RX01_HB | INT on REAL | 0 | Heartbeat | — |
+| 12 | bBtoA1 | 02 → 01 | PLC02::TX_BW_ACTIVE_L12 | RX02_BW_ACTIVE | BOOL | false | A filter is in wash steps 2–9; P-101's planned rotation waits (C12) | true: defer the rotation |
+| 13 | rAtoB1 | 01 → 03 | TX_HB_L13 | PLC03::RX01_HB | INT on REAL | 0 | Heartbeat | — |
 | 13 | rAtoB2 | 01 → 03 | TX_FLOW_LIMIT | PLC03::RX01_FLOW_LIMIT | REAL | 60 | PLC-01's effective limit (its fresh-or-fallback RX02_FLOW_LIMIT) | 36 |
 | 13 | bAtoB1 | 01 → 03 | TX_INTAKE_RUN | PLC03::RX01_INTAKE_RUN | BOOL | true | An intake pump runs | true, with the level integrator held |
-| 13 | rBtoA1 | 03 → 01 | PLC03::TX_HB | RX03_HB | INT on REAL | 0 | Heartbeat | — |
+| 13 | rBtoA1 | 03 → 01 | PLC03::TX_HB_L13 | RX03_HB | INT on REAL | 0 | Heartbeat | — |
 | 13 | rBtoA2 | 03 → 01 | PLC03::TX_PROD_SP | RX03_PROD_SP | REAL | `INIT_PROD_SP` (source), `INIT_FLOW_SP` (receiver) | Production flow setpoint, m³/h | The last fresh value for 10 min, then 45 m³/h |
 | 13 | rBtoA3 | 03 → 01 | PLC03::TX_LT301 | RX03_LT301 | REAL | 75 | Clear-well level, for clearing `HW_HIGH` (C15) | Not used: only RESET clears `HW_HIGH` |
 | 13 | bBtoA1 | 03 → 01 | PLC03::TX_DISINF_FAIL | RX03_DISINF_FAIL | BOOL | false | Disinfection has failed: works stop (C16) | The last fresh value |
-| 23 | rAtoB1 | 02 → 03 | PLC02::TX_HB | PLC03::RX02_HB | INT on REAL | 0 | Heartbeat | — |
+| 23 | rAtoB1 | 02 → 03 | PLC02::TX_HB_L23 | PLC03::RX02_HB | INT on REAL | 0 | Heartbeat | — |
 | 23 | bAtoB1 | 02 → 03 | PLC02::TX_BW_REQ | PLC03::RX02_BW_REQ | BOOL | false | A wash waits for the permit (HMI and dataset) | false |
-| 23 | bAtoB2 | 02 → 03 | PLC02::TX_BW_ACTIVE | PLC03::RX02_BW_ACTIVE | BOOL | false | A filter is in steps 2–9; P-501's planned rotation waits | true: defer the rotation |
-| 23 | rBtoA1 | 03 → 02 | PLC03::TX_HB | PLC02::RX03_HB | INT on REAL | 0 | Heartbeat | — |
+| 23 | bAtoB2 | 02 → 03 | PLC02::TX_BW_ACTIVE_L23 | PLC03::RX02_BW_ACTIVE | BOOL | false | A filter is in steps 2–9; P-501's planned rotation waits | true: defer the rotation |
+| 23 | rBtoA1 | 03 → 02 | PLC03::TX_HB_L23 | PLC02::RX03_HB | INT on REAL | 0 | Heartbeat | — |
 | 23 | bBtoA1 | 03 → 02 | PLC03::TX_BW_PERMIT | PLC02::RX03_BW_PERMIT | BOOL | false | Normal permit (§3.6) | **false**: no new wash starts. A wash already past step 3 completes; LSLL301_HW protects P-203. |
 | 23 | bBtoA2 | 03 → 02 | PLC03::TX_BW_PERMIT_URGENT | PLC02::RX03_BW_PERMIT_URGENT | BOOL | false | Urgent permit (§3.6) | false |
 
 Every TX value updates on every scan of its source (100 ms). These hardwired signals do not depend on any link:
 LSHH301_HW (→ PLC-01) and LSLL301_HW (→ PLC-02).
 
-The step ranges are the same everywhere: `BW_ACTIVE` covers steps 2–9, and the filter limit covers steps 2–7 and 10
-(§7.3). v1 used 2–8, 2–7 and 2–6 in different places (C12).
+The step ranges are the same everywhere: `BW_ACTIVE` covers steps 2–9, and the filter limit covers steps 2–7, 10
+and 11 (§7.3). v1 used 2–8, 2–7 and 2–6 in different places (C12).
 
 ### 8.3 Freshness and staleness (`LINK_RX`)
 
@@ -1465,9 +1509,30 @@ One `LINK_RX` instance per link end. On every scan:
 ## 9. Layout
 
 The hall is laid out in world metres. +X is downstream (west → east), +Y is up, and +Z is the front, the camera
-side, where tag plates face. The building is OIP's built-in building, **4 × 3 × 1 sections: 40 × 30 m, 12 m eave**,
-centred at (0, 0, 0). The inside wall faces are at x = ±19.8 and z = ±14.8: the same 0.2 m offset as v2's
-building in plant-layout.md [Verify on the placed building].
+side, where tag plates face. The building is OIP's built-in building, **4 × 3 sections: 40 × 30 m, an 11 m eave and a
+portal roof** (`roofStyle` portal, 6°, ridge along x at z = 0), centred at (0, 0, 0), with no interior columns.
+
+- **Why 11 m** (v2.1; v2 had 12 m). The highest fixed item is the mixer monorail beam at +10.8 (top about +11.1).
+  The monorail must lift the M-103 drive (top about +9.3) clear of the bridge: hook about +10.1 plus the hoist's
+  headroom. The roof sits higher where the beam is, at z = −4: the rafters' underside is at eave + 11 × tan 6° =
+  eave + 1.16. But the building hangs a lamp and a fan in every 10 m cell, the fan's bottom 1.3 m under the purlins
+  (`src/render/parts/building.ts` PORTAL_FAN_DROP), and the purlins sit 0.45 m on the rafters. The fan's bottom is
+  therefore at eave + 0.31 at z = −4.
+  - 11 m puts it at +11.3, above the beam.
+  - 10 m would put it at +10.3, into the hoist's path.
+
+  A lower monorail does not work: the drive must clear its bridge. A mobile gantry would have to stand on the
+  +3.6 roof and reach +10, so it does not work either. 11 m is therefore the lowest eave that works; the
+  building's lamps and fans cannot be switched off (scaffold.md).
+- **Inside faces, measured from the building's wall modules** (`public/models/building/Wall_*.glb`, placed by
+  `rebuildTiled` with their exterior face on the footprint edge):
+  - **The cladding's inner face** is 0.017 m inside the footprint: **x = ±19.98, z = ±14.98**.
+  - **The wall columns** stand on every 10 m grid line: x = −20, −10, 0, 10, 20 on the ±z walls, and z = −15, −5, 5,
+    15 on the ±x walls. Each is 0.4 m wide (0.2 m each side of the line). Each projects **1.0 m inward**, to
+    z = ±13.98 and x = ±18.98. Between +8 and +9 a bracket projects 2.43 m.
+  - Nothing may stand within those column envelopes.
+- **Doors.** The building cuts each door in the middle of a 10 m wall cell, so the doors stand at the cell centres
+  (the rule cells are in `scene.json`). See the Doors row below.
 
 These positions are the contract. `parts/_shared/wwLayout.js` exports them (§11). A change goes through the
 coordinator, so the visuals, piping and instruments agents never move each other's equipment.
@@ -1519,15 +1584,15 @@ The position is the centre of the footprint at its base; y is the base elevation
 | Clear-well compartments and sump | inside x −6.0 … 6.0; compartment k at z −8.0 + 1.6(k−1) … −8.0 + 1.6k | baffle walls 0.2 m, structural, up to the roof | Compartment 1 at the back, 5 at the front; serpentine openings at alternate ends; sump inside x 4.5 … 6.0, z −1.5 … 0.0, floor −1.0 (R12) |
 | P-203 backwash pump | (5.2, 0, 2.0) | 1.6 × 0.7 | Suction from the compartment-5 sump through the front wall (z = 0.3) at x 5.2, y 0.15; riser to the roof gallery at x 4.6 |
 | B-204 blower in acoustic hood | (−2.5, 0, 2.2) | 1.8 × 1.3 × 1.6 h | Inlet filter on the hood's west face; air main up to the gallery |
-| P-501A | (9.5, 0, −6.6) | 2.0 × 0.8, plinth 0.25 | Suction from the compartment-5 sump through the east wall (x = 6.3) at y 0.15 (§3.6) |
+| P-501A | (9.5, 0, −6.6) | 2.0 × 0.8, plinth 0.25 | Suction from the compartment-5 sump through the east wall (x = 6.3) at y 0.15, **z −1.1** (§3.6). P-501B's leaves at **z −0.4**. Both suction lines run north to the pumps in a covered floor trench along the clear-well's east wall (x 6.4 … 7.2; it passes under the foot of the roof stair), so the 2.2 m gap between the clear-well and the skid stays walkable [Assumed: trench] |
 | P-501B | (9.5, 0, −4.0) | 2.0 × 0.8, plinth 0.25 | |
-| Outgoing main, FT-502, PT-501, NRVs | x 11.5 … 20, y 1.0, z −5.3 | DN150 | Leaves through the east wall at z = −5.3 |
+| Outgoing main, FT-502, PT-501, NRVs | x 11.5 … 20, y 1.0, z −5.6 | DN150 | Leaves through the east wall at z = −5.6. v2's z −5.3 grazed the wall column at z −5 ± 0.2. |
 | AIT-402/403 sample panel | (13.0, 0, −2.0) | 1.0 × 0.4 wall panel | Fed from the outgoing main |
-| T-401 hypochlorite tank in bund | (14.0, 0, 6.0) | Ø 0.8, h 1.0; bund 2.5 × 2.0 | Dock door on the east wall at z = 6 |
+| T-401 hypochlorite tank in bund | (14.0, 0, 6.0) | Ø 0.8, h 1.0; bund 2.5 × 2.0 | Dock door on the east wall at z = 10 |
 | P-401A/B + panel | (12.4, 0.8, 5.4) / (12.4, 0.8, 6.6) | on the bund wall | Dosing line to the clear-well inlet on the roof |
 | AIT-401 sample panel | on the roof, (−0.4, 3.6, −7.6) | 0.8 × 0.4 | Samples compartment 1 after the drop |
 | CP-01 + VFD-101A/B + VFD-103 + MCC-01 | front face at z = −14.2 (0.6 deep, back at −14.8), x −17.0 … −12.0 | line-up 5.0 m (PLC 1.2, 3 VFDs 0.6 each, MCC 2.0) | HMI-01 on the PLC door |
-| CP-02 + MCC-02 | front at z = −14.2, x −2.0 … 2.0 | PLC 1.2, MCC 2.8 (P-203, B-204 starters) | HMI-02 on the PLC door |
+| CP-02 + MCC-02 | front at z = −14.2, x 0.5 … 4.5 (v2's −2.0 … 2.0 stood in the wall column at x 0) | PLC 1.2, MCC 2.8 (P-203, B-204 starters) | HMI-02 on the PLC door |
 | CP-03 + VFD-501A/B | front at z = −14.2, x 12.0 … 16.0 | PLC 1.2, 2 VFDs 0.8 each, MCC 1.2 | HMI-03 on the PLC door |
 | RIO-01 | (−12.0, 1.4, −10.6), on a rack post | 0.6 × 0.6 box | |
 | RIO-02 | on the roof gallery rail, (4.9, 5.0, −2.4) | 0.6 × 0.6 | |
@@ -1535,7 +1600,7 @@ The position is the centre of the footprint at its base; y is the base elevation
 | Pipe rack | z −11.0, x −18 … 18, posts every 6 m | steel top +4.5 | Cable ladders: instrument +3.2, power +3.6 |
 | LINK-12/13/23 parts | Inside the cabinets: CP-01 (link12), CP-03 (link13, link23) | no geometry beyond a small network switch | |
 | Overflow routes (R18) | T-103 (+8.25), each filter (+7.5) and T-301 (+3.0) overflow to the works drain; T-101's (+3.0) too | | W4 draws each route and lists it in `docs/wtp3/piping.md` |
-| Doors | Personnel: back wall, x = 6, z = −15. West door: x = −20, z = 4 (coagulant delivery). East dock door: x = 20, z = 6 (hypochlorite delivery). Emergency exit: front wall, x = −6, z = 15. | | |
+| Doors (at the cell centres, v2.1) | Personnel: back wall, x = 5, z = −15. West dock door: x = −20, z = 0 (coagulant delivery). East dock door: x = 20, z = 10 (hypochlorite delivery). Emergency exit: front wall, x = −5, z = 15. | | |
 
 ### 9.3 Walkways and clearances
 
@@ -1649,7 +1714,7 @@ run is 22 h.
 | p401a-trip | SIM_P401A_TRIP at 1800 | P401B takes over within 5 s; AIT401 > 1.0 always |
 | both-intake-failed | SIM_P101A_TRIP at 1800, SIM_P101B_TRIP at 1900; **run 23400** (C22) | ALM_P101_BOTH_FAILED; XV101 closes after 60 s; LT301 falls; ev[15000, 18500] ALM_CT_LOW (25 % at about 17400 s); LSLL301 at about 21400 s stops the high-lift pumps; no overflow |
 | both-p401-failed | SIM_P401A_TRIP at 1800, SIM_P401B_TRIP at 1900; run 28800 | ALM_P401_BOTH_FAILED; RX03_DISINF_FAIL true on PLC-01 and the intake stops within 5 s; the high-lift pumps keep supplying while AIT402 ≥ 0.3; ALM_DISINFECTION_LOST when it is not (C16) |
-| p101-noflow-process | sensorStuck FT101 at 0 from 1800 to 5400, RESET at 5460: to the PLC, both pumps show no flow, as with a blocked main | The first no-flow (A) changes over and trips A; the second (B, within 10 min) raises ALM_P101_NOFLOW, latches no trip on P-101B and stops the intake (C16); recovery after RESET |
+| p101-noflow-process | sensorStuck FT101 at 0 from 1800 to 5400, RESET at 5460: to the PLC, both pumps show no flow, as with a blocked main | The first no-flow (A) changes over and trips A; the second (B, within 10 min) raises ALM_P101_LOWFLOW, latches no trip on P-101B and stops the intake (C16); recovery after RESET |
 
 **Links**
 
@@ -1876,7 +1941,8 @@ variant (`water-treatment-skab`) are not touched.
 | Physics ↔ visuals | `wwEquipment.js` (W3) exports `wwEquipmentRig()` → `{ links, joints, lamps }`, `wwEquipmentGeometry(g)` → meshes, `WW_EQUIPMENT_MATERIALS`, `WW_EQUIPMENT_ASSETS`, and `wwDriveEquipment(ctx, view)`. **`view`** is built by the physics each step (W1) and frozen in shape here: `{ levelsM: { T101, T102, T103, F201A, F201B, T301, T401 }, speeds: { P101A, P101B, P102, M103, P203, B204, P401A, P401B, P501A, P501B } (0–1; M103 is the reel's speed fraction of its 7.8 rpm maximum), valves: { XV101, XV210A … XV215B } (0–1 open, following each actuator's stroke: XV-212 30 s, the others 5 s), running: { …same keys } (bool), airScour: { F201A, F201B } (0–1), backwashing: { F201A, F201B } (0–1) }`. The visuals drive water columns, impeller and coupling rotation, valve indicators, bubbles in a scouring filter and running lamps from it. |
 | Physics ↔ instruments | `wwInstruments.js` (W4) exports `WW_INSTRUMENT_PARAMS`, `WW_INSTRUMENT_ASSETS`, `WW_INSTRUMENT_JOINTS`, `WW_INSTRUMENT_LAMPS`, `wwInstrumentGeometry(g)`, and `wwCreateInstrumentDriver(site).drive(ctx, tx, view)`. `tx` maps each §6.2 bare tag to its reported value (what the PLC sees, before test faults). |
 | Visuals ↔ piping | `wwLayout.js` (W3) exports every equipment origin from §9.2 and every nozzle as `WW_NOZZLES[<name>] = { at: [x, y, z], dir: [x, y, z], dn }`. Piping draws from nozzle to nozzle and owns every flange at a nozzle (the WTP-B rule). Instruments seat on the anchors that `docs/wtp3/piping.md` lists. |
-| Part.js composition | `ww.plant/part.js` (W1) imports the three modules above and only calls them. Visual changes never need a part.js edit, except to add an asset id, which W1 adds on request. |
+| Scaffold additions (v2.1) | So that no workstream edits another's file:<br>• `wwInstruments.js` also exports `wwInstrumentRig()` → `{ links, joints }` (the joints named in `WW_INSTRUMENT_JOINTS`) and `WW_INSTRUMENT_MATERIALS`.<br>• `wwPiping.js` (W4) exports `wwPipingRig()` → `{ links }` and `wwPipingGeometry(g)` → meshes. ww.plant draws the pipework.<br>• The instrument driver's `site` is `{ equipment: WW_EQUIPMENT, nozzles: WW_NOZZLES }` from `wwLayout.js`.<br>• `src/editor/shippedPrograms.test.ts` compiles a program split over several files as one program, each controller's share on its own.<br>• `tests/scaffold-truth-tags.test.json` stays in the tests list: it reads every TRUTH_ tag, which keeps check-wiring clean. |
+| Part.js composition | `ww.plant/part.js` (W1) imports `wwEquipment.js`, `wwInstruments.js`, `wwPiping.js` and `wwLayout.js` and only calls them. Visual changes never need a part.js edit, except to add an asset id, which W1 adds on request. |
 | Hall ↔ control | `ww.hall` (W3) reads only PLC outputs (alarms, commands, status) for cabinet lamps and HMI text. Its tag list is in `docs/wtp3/layout.md`. |
 | Tests ↔ all | Scenario names and checks in §10. A failing check means a reasoned report to the coordinator, not a silent loosening. |
 
@@ -1885,12 +1951,14 @@ variant (`water-treatment-skab`) are not touched.
 - `npx tsc -b`
 - `npx vitest run` (only the six known failures; `wwTags.test.ts` green)
 - `npm run build-parts -- --check examples/projects/water-works/parts/<folder>`
+- `npm run check-st -- examples/projects/water-works`
 - `npm run validate-project -- examples/projects/water-works`
 - `npm run check-wiring -- examples/projects/water-works`
 - `npm run test-project -- examples/projects/water-works` (the specs that exist)
 - WTP-B 21/21 and SKAB 2/2; WTP-B's rules files unchanged through `check-dataset.mjs`
 
-`check-st` is not used on this project until E2 lands.
+`check-st` checks this project since E2 landed (`docs/wtp3/platform-gaps.md`): it compiles each controller's share of
+the program on its own.
 
 ---
 
