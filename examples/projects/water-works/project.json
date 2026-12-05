@@ -1,0 +1,58 @@
+{
+  "version": 7,
+  "name": "WTP-3 Water Treatment Works",
+  "scene": "scene.json",
+  "packages": [
+    "parts/ww.plant",
+    "parts/ww.hall",
+    "parts/ww.link"
+  ],
+  "controller": {
+    "tasks": [
+      {
+        "name": "T01",
+        "intervalMs": 100,
+        "priority": 10
+      },
+      {
+        "name": "T02",
+        "intervalMs": 100,
+        "priority": 10,
+        "plc": "PLC02"
+      },
+      {
+        "name": "T03",
+        "intervalMs": 100,
+        "priority": 10,
+        "plc": "PLC03"
+      }
+    ],
+    "programs": [
+      {
+        "name": "Main",
+        "task": "T01"
+      },
+      {
+        "name": "Filtration",
+        "type": "Filtration",
+        "task": "T02"
+      },
+      {
+        "name": "ClearwellDist",
+        "type": "ClearwellDist",
+        "task": "T03"
+      }
+    ]
+  },
+  "program": [
+    "plc/lib.st",
+    "plc/plc02.st",
+    "plc/plc03.st",
+    "plc/plc01.st"
+  ],
+  "tests": [
+    "tests/startup.test.json",
+    "tests/scaffold-link-loss.test.json",
+    "tests/scaffold-truth-tags.test.json"
+  ]
+}

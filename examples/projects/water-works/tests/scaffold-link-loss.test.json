@@ -1,0 +1,23 @@
+{
+  "name": "Scaffold links: the lost link alarms on both ends 6 s after it drops (hold, then off) and clears 3 s after it returns. A loss also freezes the TX tags it reads for every link (docs/wtp3/scaffold.md), so only the lost link's own alarms are checked",
+  "duration": 100,
+  "faults": [
+    { "at": 30, "until": 50, "kind": "commsLoss", "part": "link23", "inputs": "hold", "outputs": "hold" },
+    { "at": 70, "until": 80, "kind": "commsLoss", "part": "link12", "inputs": "off", "outputs": "off" }
+  ],
+  "checks": [
+    { "always": true, "from": 1, "until": 35.5, "tag": "PLC02::ALM_LINK23", "equals": false },
+    { "always": true, "from": 1, "until": 35.5, "tag": "PLC03::ALM_LINK23", "equals": false },
+    { "eventually": true, "from": 35.5, "until": 37, "tag": "PLC02::ALM_LINK23", "equals": true },
+    { "eventually": true, "from": 35.5, "until": 37, "tag": "PLC03::ALM_LINK23", "equals": true },
+    { "always": true, "from": 55, "until": 70, "tag": "PLC02::ALM_LINK23", "equals": false },
+    { "always": true, "from": 55, "until": 70, "tag": "PLC03::ALM_LINK23", "equals": false },
+    { "always": true, "from": 1, "until": 30, "tag": "ALM_LINK12", "equals": false },
+    { "always": true, "from": 1, "until": 30, "tag": "PLC02::ALM_LINK12", "equals": false },
+    { "eventually": true, "from": 75.5, "until": 77, "tag": "ALM_LINK12", "equals": true },
+    { "eventually": true, "from": 75.5, "until": 77, "tag": "PLC02::ALM_LINK12", "equals": true },
+    { "always": true, "from": 55, "until": 70, "tag": "ALM_LINK12", "equals": false },
+    { "always": true, "from": 85, "tag": "ALM_LINK12", "equals": false },
+    { "always": true, "from": 85, "tag": "PLC02::ALM_LINK12", "equals": false }
+  ]
+}

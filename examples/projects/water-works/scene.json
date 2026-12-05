@@ -1,0 +1,187 @@
+{
+  "version": 4,
+  "parts": [
+    {
+      "id": "bld_1",
+      "type": "building",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "lengthSections": 4,
+        "widthSections": 3,
+        "heightSections": 1,
+        "eaveHeight": 12,
+        "roofStyle": "portal",
+        "columnSpacing": 0,
+        "rules": [
+          {
+            "wall": "personnel_door",
+            "run": 1,
+            "gap": 0,
+            "count": 1,
+            "start": 2,
+            "doorCount": 1,
+            "trailer": false
+          },
+          {
+            "wall": "personnel_door",
+            "run": 1,
+            "gap": 0,
+            "count": 1,
+            "start": 5,
+            "doorCount": 1,
+            "trailer": false
+          },
+          {
+            "wall": "dock_door",
+            "run": 1,
+            "gap": 0,
+            "count": 1,
+            "start": 9,
+            "doorCount": 1,
+            "trailer": false
+          },
+          {
+            "wall": "dock_door",
+            "run": 1,
+            "gap": 0,
+            "count": 1,
+            "start": 13,
+            "doorCount": 1,
+            "trailer": false
+          }
+        ],
+        "floorVisible": true,
+        "wallsVisible": true,
+        "roofVisible": true,
+        "brightness": 1,
+        "backgroundColor": "#9fb1c4"
+      },
+      "name": "Building",
+      "locked": true
+    },
+    {
+      "id": "plant",
+      "type": "part",
+      "packageId": "ww.plant",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {}
+    },
+    {
+      "id": "hall",
+      "type": "part",
+      "packageId": "ww.hall",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {}
+    },
+    {
+      "id": "link12",
+      "type": "part",
+      "packageId": "ww.link",
+      "position": [
+        -16.4,
+        1,
+        -14.5
+      ],
+      "rotationY": 0,
+      "params": {
+        "bBtoA1In": "PLC02::TX_BW_ACTIVE",
+        "bBtoA1Out": "RX02_BW_ACTIVE",
+        "rAtoB1In": "TX_HB",
+        "rAtoB1Out": "PLC02::RX01_HB",
+        "rAtoB2In": "TX_FT101",
+        "rAtoB2Out": "PLC02::RX01_FT101",
+        "rBtoA1In": "PLC02::TX_HB",
+        "rBtoA1Out": "RX02_HB",
+        "rBtoA2In": "PLC02::TX_FLOW_LIMIT",
+        "rBtoA2Out": "RX02_FLOW_LIMIT"
+      }
+    },
+    {
+      "id": "link13",
+      "type": "part",
+      "packageId": "ww.link",
+      "position": [
+        12.4,
+        1,
+        -14.5
+      ],
+      "rotationY": 0,
+      "params": {
+        "bAtoB1In": "TX_INTAKE_RUN",
+        "bAtoB1Out": "PLC03::RX01_INTAKE_RUN",
+        "bBtoA1In": "PLC03::TX_DISINF_FAIL",
+        "bBtoA1Out": "RX03_DISINF_FAIL",
+        "rAtoB1In": "TX_HB",
+        "rAtoB1Out": "PLC03::RX01_HB",
+        "rAtoB2In": "TX_FLOW_LIMIT",
+        "rAtoB2Out": "PLC03::RX01_FLOW_LIMIT",
+        "rBtoA1In": "PLC03::TX_HB",
+        "rBtoA1Out": "RX03_HB",
+        "rBtoA2In": "PLC03::TX_PROD_SP",
+        "rBtoA2Out": "RX03_PROD_SP",
+        "rBtoA3In": "PLC03::TX_LT301",
+        "rBtoA3Out": "RX03_LT301"
+      }
+    },
+    {
+      "id": "link23",
+      "type": "part",
+      "packageId": "ww.link",
+      "position": [
+        12.8,
+        1,
+        -14.5
+      ],
+      "rotationY": 0,
+      "params": {
+        "bAtoB1In": "PLC02::TX_BW_REQ",
+        "bAtoB1Out": "PLC03::RX02_BW_REQ",
+        "bAtoB2In": "PLC02::TX_BW_ACTIVE",
+        "bAtoB2Out": "PLC03::RX02_BW_ACTIVE",
+        "bBtoA1In": "PLC03::TX_BW_PERMIT",
+        "bBtoA1Out": "PLC02::RX03_BW_PERMIT",
+        "bBtoA2In": "PLC03::TX_BW_PERMIT_URGENT",
+        "bBtoA2Out": "PLC02::RX03_BW_PERMIT_URGENT",
+        "rAtoB1In": "PLC02::TX_HB",
+        "rAtoB1Out": "PLC03::RX02_HB",
+        "rBtoA1In": "PLC03::TX_HB",
+        "rBtoA1Out": "PLC02::RX03_HB"
+      }
+    }
+  ],
+  "plcs": [
+    {
+      "name": "PLC01",
+      "runsOn": "app",
+      "protocol": "serve",
+      "connect": true
+    },
+    {
+      "name": "PLC02",
+      "runsOn": "app",
+      "protocol": "serve",
+      "connect": true
+    },
+    {
+      "name": "PLC03",
+      "runsOn": "app",
+      "protocol": "serve",
+      "connect": true
+    }
+  ]
+}

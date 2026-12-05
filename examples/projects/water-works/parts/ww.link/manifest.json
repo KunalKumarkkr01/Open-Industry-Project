@@ -1,0 +1,34 @@
+{
+  "id": "ww.link",
+  "name": "WTP-3 PLC-to-PLC link",
+  "category": "Equipment",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "wwLinkSwitch",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.2,
+            0.05,
+            0.12
+          ]
+        },
+        "offset": [
+          0,
+          0.025,
+          0
+        ]
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.2,
+      "width": 0.12,
+      "top": 0.05,
+      "bottom": 0
+    }
+  },
+  "materials": []
+}
