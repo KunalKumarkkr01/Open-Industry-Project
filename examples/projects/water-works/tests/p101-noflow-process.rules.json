@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "no intake pump runs while ALM_P101_LOWFLOW stands", "kind": "whileThen", "when": [{"tag": "ALM_P101_LOWFLOW", "op": "==", "value": true},{"tag": "ALM_P101_LOWFLOW", "op": "==", "value": 0, "change": 5}], "then": [{"tag": "P101A_RUN", "op": "==", "value": false},{"tag": "P101B_RUN", "op": "==", "value": false}]}
+  ]
+}

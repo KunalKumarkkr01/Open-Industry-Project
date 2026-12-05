@@ -1,0 +1,20 @@
+{
+  "name": "M-103 gearbox wear, 12 running hours: GMF rises, GMF_HI after w 0.5, current +6-12 %, floc G unchanged until w 0.9",
+  "duration": 86400,
+  "inputs": [
+    {"at": 0, "tag": "SIM_M103_GEARBOX_LIFE_H", "value": 12}
+  ],
+  "faults": [
+    {"at": 600, "kind": "equipmentFault", "tag": "SIM_M103_GEARBOX", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 22499, "tag": "ALM_M103_GMF_HI", "equals": false},
+    {"eventually": true, "from": 22500, "until": 26820, "tag": "ALM_M103_GMF_HI", "equals": true},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0},
+    {"always": true, "from": 600, "until": 86400, "tag": "P101A_RUNNING", "equals": true}
+  ]
+}

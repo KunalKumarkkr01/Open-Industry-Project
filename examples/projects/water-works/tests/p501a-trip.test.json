@@ -1,0 +1,19 @@
+{
+  "name": "P-501A trips: P-501B takes over within 5 s and the outlet pressure recovers",
+  "duration": 5400,
+  "inputs": [
+    {"at": 3600, "tag": "PLC03::RESET", "value": true},
+    {"at": 3601, "tag": "PLC03::RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 1800, "until": 3590, "kind": "equipmentFault", "tag": "SIM_P501A_TRIP", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "from": 600, "until": 1799, "tag": "PLC03::P501_DUTY_IS_A", "equals": true},
+    {"eventually": true, "from": 1800, "until": 1805, "tag": "PLC03::P501B_RUNNING", "equals": true},
+    {"eventually": true, "from": 1800, "until": 1805, "tag": "PLC03::ALM_P501A_TRIP", "equals": true},
+    {"always": true, "from": 1800, "tag": "PLC03::PT501", "min": 2.8},
+    {"always": true, "from": 1860, "tag": "PLC03::PT501", "min": 3.8, "max": 4.2},
+    {"always": true, "from": 3610, "tag": "PLC03::ALM_P501A_TRIP", "equals": false}
+  ]
+}

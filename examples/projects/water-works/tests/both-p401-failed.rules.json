@@ -1,0 +1,7 @@
+{
+  "rules": [
+    {"name": "the intake stops within 5 s of RX03_DISINF_FAIL", "kind": "order", "first": {"tag": "RX03_DISINF_FAIL", "op": "==", "value": true}, "then": [{"tag": "P101A_RUN", "op": "==", "value": false},{"tag": "P101B_RUN", "op": "==", "value": false}], "within": 5, "firstOnly": true, "from": 1800},
+    {"name": "a high-lift pump runs while AIT402 >= 0.3 and the switch is clear (C16)", "kind": "whileThen", "when": [{"tag": "PLC03::AIT402", "op": ">=", "value": 0.3},{"tag": "PLC03::ALM_DISINFECTION_LOST", "op": "==", "value": false},{"tag": "PLC03::LSLL301", "op": "==", "value": false}], "then": {"any": [{"tag": "PLC03::P501A_RUN", "op": "==", "value": true},{"tag": "PLC03::P501B_RUN", "op": "==", "value": true}]}, "from": 1900},
+    {"name": "both P-501 stopped once ALM_DISINFECTION_LOST stands", "kind": "whileThen", "when": [{"tag": "PLC03::ALM_DISINFECTION_LOST", "op": "==", "value": true},{"tag": "PLC03::ALM_DISINFECTION_LOST", "op": "==", "value": 0, "change": 2}], "then": [{"tag": "PLC03::P501A_RUN", "op": "==", "value": false},{"tag": "PLC03::P501B_RUN", "op": "==", "value": false}], "minRows": 0}
+  ]
+}

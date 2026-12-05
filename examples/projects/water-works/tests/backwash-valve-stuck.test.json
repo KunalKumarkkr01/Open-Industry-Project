@@ -1,0 +1,24 @@
+{
+  "name": "XV-212A stuck shut: the valve fault in 20 s, no BW_FLOW_LO (C7), A out (step 10) with the limit at 36 until RESET, then filter-to-waste and back",
+  "duration": 7200,
+  "inputs": [
+    {"at": 900, "tag": "PLC02::BW_FORCE_A", "value": true},
+    {"at": 901, "tag": "PLC02::BW_FORCE_A", "value": false},
+    {"at": 5460, "tag": "PLC02::RESET", "value": true},
+    {"at": 5461, "tag": "PLC02::RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 900, "until": 5400, "kind": "equipmentFault", "tag": "SIM_XV212A_STUCK", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "tag": "PLC02::ALM_BW_FLOW_LO", "equals": false},
+    {"eventually": true, "from": 900, "until": 5400, "tag": "PLC02::ALM_XV212A_FAIL", "equals": true},
+    {"always": true, "from": 5462, "tag": "PLC02::ALM_XV212A_FAIL", "equals": false},
+    {"at": 7200, "tag": "PLC02::BW_STEP_A", "equals": 0},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "AIT401 within CL_IN_SP +-0.3 mg/L from 30 min after the onset", "kind": "fractionOfTime", "cond": [{"tag": "PLC03::AIT401", "op": ">=", "value": {"tag": "PLC03::CL_IN_SP", "offset": -0.3}},{"tag": "PLC03::AIT401", "op": "<=", "value": {"tag": "PLC03::CL_IN_SP", "offset": 0.3}}], "minFraction": 1, "from": 2400, "to": 14400}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "C9: a wash given a false permit (LT301 stuck at 60 %) at a real 16 % clear-well: LSLL301_HW stops P-203 within 1 s with link 23 down; the filter goes to step 7 with its request kept",
+  "duration": 3600,
+  "inputs": [
+    {"at": 0, "tag": "SIM_T301_0", "value": 16},
+    {"at": 0, "tag": "SIM_DEMAND_SCALE", "value": 1.6},
+    {"at": 0, "tag": "INIT_FLOW_SP", "value": 51.5},
+    {"at": 0, "tag": "INIT_P101_SPEED", "value": 84.9},
+    {"at": 0, "tag": "PLC03::INIT_PROD_SP", "value": 51.5},
+    {"at": 0, "tag": "PLC03::INIT_P501_SPEED", "value": 87},
+    {"at": 0, "tag": "PLC03::INIT_CL_IN_SP", "value": 1.51},
+    {"at": 600, "tag": "PLC02::BW_FORCE_A", "value": true},
+    {"at": 601, "tag": "PLC02::BW_FORCE_A", "value": false}
+  ],
+  "faults": [
+    {"at": 1, "until": 3600, "kind": "sensorStuck", "tag": "PLC03::LT301", "value": 60},
+    {"at": 900, "kind": "commsLoss", "part": "link23", "inputs": "hold", "outputs": "hold"}
+  ],
+  "checks": [
+    {"eventually": true, "from": 1100, "until": 1300, "tag": "PLC02::P203_RUNNING", "equals": true},
+    {"eventually": true, "from": 1300, "until": 2000, "tag": "PLC02::LSLL301_HW", "equals": true},
+    {"always": true, "tag": "PLC02::ALM_DPT202A_FAULT", "equals": false},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

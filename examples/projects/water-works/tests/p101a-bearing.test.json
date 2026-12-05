@@ -1,0 +1,28 @@
+{
+  "name": "P-101A bearing wear, 12 running hours (A stays duty): HF, then velocity, then temperature; HF_HI, VIB_HI and the trip in their wear windows; B takes over",
+  "duration": 86400,
+  "inputs": [
+    {"at": 0, "tag": "SIM_P101A_BEARING_LIFE_H", "value": 12},
+    {"at": 0, "tag": "ROTATE_H", "value": 1000}
+  ],
+  "faults": [
+    {"at": 600, "kind": "equipmentFault", "tag": "SIM_P101A_BEARING", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 15499, "tag": "ALM_P101A_HF_HI", "equals": false},
+    {"eventually": true, "from": 15500, "until": 20500, "tag": "ALM_P101A_HF_HI", "equals": true},
+    {"always": true, "from": 60, "until": 25999, "tag": "ALM_P101A_VIB_HI", "equals": false},
+    {"eventually": true, "from": 26000, "until": 31500, "tag": "ALM_P101A_VIB_HI", "equals": true},
+    {"always": true, "from": 60, "until": 36999, "tag": "ALM_P101A_TRIP", "equals": false},
+    {"eventually": true, "from": 37000, "until": 42000, "tag": "ALM_P101A_TRIP", "equals": true},
+    {"always": true, "from": 60, "until": 36999, "tag": "P101_DUTY_IS_A", "equals": true},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0},
+    {"at": 86000, "tag": "P101A_CM_HOLD", "equals": true},
+    {"at": 86000, "tag": "P101B_RUNNING", "equals": true},
+    {"at": 86000, "tag": "TRUTH_P101A_HEALTH", "equals": 2}
+  ]
+}

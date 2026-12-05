@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "CL_IN_SP falls from 3600 to 43200 s", "kind": "fallsBetween", "tag": "PLC03::CL_IN_SP", "t1": 3600, "t2": 43200, "window": 600}
+  ]
+}

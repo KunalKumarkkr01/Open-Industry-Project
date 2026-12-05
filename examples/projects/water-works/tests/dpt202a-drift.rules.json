@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"name": "A's first wash request comes on the drifted reading: the true DPT is below 0.17 bar then (C21)", "kind": "atStarts", "anchor": {"tag": "PLC02::BW_REQ_A", "op": "==", "value": true}, "then": {"tag": "PLC02::DPT202A__true", "op": "<", "value": 0.17}, "from": 600, "to": 72000},
+    {"name": "never two washes of A within 4 h (BW_OWN_GAP_H)", "kind": "countStarts", "when": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 3}, "minGap": 14400}
+  ]
+}

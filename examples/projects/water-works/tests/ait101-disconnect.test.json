@@ -1,0 +1,17 @@
+{
+  "name": "AIT101 wire break: fault alarm, the dose held at the last good value and flow-paced, no works stop; recovery",
+  "duration": 7200,
+  "inputs": [
+    {"at": 3660, "tag": "RESET", "value": true},
+    {"at": 3661, "tag": "RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 600, "until": 3600, "kind": "sensorDisconnect", "tag": "AIT101", "lo": 0, "hi": 100}
+  ],
+  "checks": [
+    {"eventually": true, "from": 600, "until": 603, "tag": "ALM_AIT101_FAULT", "equals": true},
+    {"always": true, "tag": "WORKS_STOP", "equals": false},
+    {"always": true, "tag": "ALM_AIT101_HH", "equals": false},
+    {"always": true, "from": 3662, "tag": "ALM_AIT101_FAULT", "equals": false}
+  ]
+}

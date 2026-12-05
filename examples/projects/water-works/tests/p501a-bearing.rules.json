@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {"name": "P501A_VIB_HF rises across w 0.24, 0.49, 0.74 (window 600 s)", "kind": "risesAcross", "tag": "PLC03::P501A_VIB_HF", "at": [10795,21595,32395], "window": 600},
+    {"name": "P501A_VIB_HF crosses 1.0 g before P501A_VIB_VEL crosses 4.0 mm/s (P-F order)", "kind": "order", "first": {"tag": "PLC03::P501A_VIB_HF", "op": ">=", "value": 1}, "then": {"tag": "PLC03::P501A_VIB_VEL", "op": ">=", "value": 4}, "firstOnly": true, "from": 600},
+    {"name": "P501A_TBRG flat (2 %) before w 0.5", "kind": "withinAcross", "tag": "PLC03::P501A_TBRG", "at": [3600,9240,15720,21336], "window": 600, "relTolerance": 0.02},
+    {"name": "P501A_TBRG rises after w 0.5", "kind": "risesAcross", "tag": "PLC03::P501A_TBRG", "at": [22200,28680,35160], "window": 600},
+    {"name": "TRUTH_P501A_HEALTH goes 0 -> 1 -> 2", "kind": "sequence", "tag": "TRUTH_P501A_HEALTH", "values": [0,1,2], "from": 1},
+    {"name": "TRUTH_P501A_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P501A_HEALTH", "wear": ["TRUTH_P501A_BEARING"], "from": 1},
+    {"name": "TRUTH_P501A_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P501A_RUL_H", "runh": "TRUTH_P501A_RUNH", "tolerance": 0.001, "from": 1},
+    {"name": "the duty changes over within 5 s of ALM_P501A_TRIP", "kind": "order", "first": {"tag": "PLC03::ALM_P501A_TRIP", "op": "==", "value": true}, "then": {"tag": "PLC03::P501_DUTY_IS_A", "op": "==", "value": false}, "within": 5, "firstOnly": true, "from": 600}
+  ]
+}

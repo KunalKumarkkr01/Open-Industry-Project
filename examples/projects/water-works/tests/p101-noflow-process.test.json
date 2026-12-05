@@ -1,0 +1,20 @@
+{
+  "name": "FT101 stuck at 0 (a blocked main to the PLC): A trips on no-flow, B shows no-flow too, LOWFLOW stops the intake with no B trip; recovery after RESET",
+  "duration": 7200,
+  "inputs": [
+    {"at": 5460, "tag": "RESET", "value": true},
+    {"at": 5461, "tag": "RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 1800, "until": 5400, "kind": "sensorStuck", "tag": "FT101", "value": 0}
+  ],
+  "checks": [
+    {"eventually": true, "from": 1800, "until": 1840, "tag": "ALM_P101_NOFLOW", "equals": true},
+    {"eventually": true, "from": 1800, "until": 1840, "tag": "ALM_P101A_TRIP", "equals": true},
+    {"eventually": true, "from": 1820, "until": 2400, "tag": "ALM_P101_LOWFLOW", "equals": true},
+    {"always": true, "tag": "ALM_P101B_TRIP", "equals": false},
+    {"eventually": true, "from": 1820, "until": 2400, "tag": "WORKS_STOP", "equals": true},
+    {"always": true, "from": 5462, "tag": "ALM_P101_LOWFLOW", "equals": false},
+    {"eventually": true, "from": 5460, "until": 5520, "tag": "P101A_RUNNING", "equals": true}
+  ]
+}

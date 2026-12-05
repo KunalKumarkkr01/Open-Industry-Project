@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {"name": "P101A_VIB_HF rises across w 0.24, 0.49, 0.74 (window 600 s)", "kind": "risesAcross", "tag": "P101A_VIB_HF", "at": [10795,21595,32395], "window": 600},
+    {"name": "P101A_VIB_HF crosses 1.0 g before P101A_VIB_VEL crosses 4.0 mm/s (P-F order)", "kind": "order", "first": {"tag": "P101A_VIB_HF", "op": ">=", "value": 1}, "then": {"tag": "P101A_VIB_VEL", "op": ">=", "value": 4}, "firstOnly": true, "from": 600},
+    {"name": "P101A_TBRG flat (2 %) before w 0.5", "kind": "withinAcross", "tag": "P101A_TBRG", "at": [3600,9240,15720,21336], "window": 600, "relTolerance": 0.02},
+    {"name": "P101A_TBRG rises after w 0.5", "kind": "risesAcross", "tag": "P101A_TBRG", "at": [22200,28680,35160], "window": 600},
+    {"name": "TRUTH_P101A_HEALTH goes 0 -> 1 -> 2", "kind": "sequence", "tag": "TRUTH_P101A_HEALTH", "values": [0,1,2], "from": 1},
+    {"name": "TRUTH_P101A_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P101A_HEALTH", "wear": ["TRUTH_P101A_BEARING"], "from": 1},
+    {"name": "TRUTH_P101A_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P101A_RUL_H", "runh": "TRUTH_P101A_RUNH", "tolerance": 0.001, "from": 1},
+    {"name": "the duty changes over within 5 s of ALM_P101A_TRIP", "kind": "order", "first": {"tag": "ALM_P101A_TRIP", "op": "==", "value": true}, "then": {"tag": "P101_DUTY_IS_A", "op": "==", "value": false}, "within": 5, "firstOnly": true, "from": 600},
+    {"name": "FT101 within 3 % of FLOW_SP on 99 % of rows up to the trip (flow unchanged by wear)", "kind": "fractionOfTime", "cond": [{"tag": "FT101", "op": ">=", "value": {"tag": "FLOW_SP", "scale": 0.97}},{"tag": "FT101", "op": "<=", "value": {"tag": "FLOW_SP", "scale": 1.03}}], "minFraction": 0.99, "from": 3600, "to": 37000},
+    {"name": "FT101 back within 5 % of FLOW_SP 120 s after the trip", "kind": "atStarts", "anchor": {"tag": "ALM_P101A_TRIP", "op": "==", "value": true}, "offset": 120, "then": [{"tag": "FT101", "op": ">=", "value": {"tag": "FLOW_SP", "scale": 0.95}},{"tag": "FT101", "op": "<=", "value": {"tag": "FLOW_SP", "scale": 1.05}}]}
+  ]
+}

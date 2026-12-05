@@ -1,0 +1,26 @@
+{
+  "name": "R2: A washes at 1.6 x demand while B is nearly terminal: the limiter keeps B below its +7.5 overflow",
+  "duration": 7200,
+  "inputs": [
+    {"at": 0, "tag": "SIM_DEMAND_SCALE", "value": 1.6},
+    {"at": 0, "tag": "INIT_FLOW_SP", "value": 51.5},
+    {"at": 0, "tag": "INIT_P101_SPEED", "value": 84.9},
+    {"at": 0, "tag": "PLC03::INIT_PROD_SP", "value": 51.5},
+    {"at": 0, "tag": "PLC03::INIT_P501_SPEED", "value": 87},
+    {"at": 0, "tag": "PLC03::INIT_CL_IN_SP", "value": 1.51},
+    {"at": 0, "tag": "SIM_DEPOSIT_A0", "value": 0.97},
+    {"at": 0, "tag": "SIM_DEPOSIT_B0", "value": 0.95},
+    {"at": 0, "tag": "PLC02::INIT_BW_RUN_H_A", "value": 22.2},
+    {"at": 0, "tag": "PLC02::INIT_BW_RUN_H_B", "value": 21.8},
+    {"at": 0, "tag": "PLC02::INIT_BW_SINCE_H", "value": 21.8},
+    {"at": 600, "tag": "PLC02::BW_FORCE_A", "value": true},
+    {"at": 601, "tag": "PLC02::BW_FORCE_A", "value": false}
+  ],
+  "checks": [
+    {"always": true, "from": 1, "tag": "PLC02::LT201B", "max": 92.9},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"eventually": true, "from": 600, "tag": "PLC02::FILTER_LIMITING", "equals": true},
+    {"eventually": true, "from": 600, "tag": "FT101", "max": 35.9}
+  ]
+}

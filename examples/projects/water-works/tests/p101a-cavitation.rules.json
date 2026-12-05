@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "the intake stops (C-01-2) before the level reaches the 23 % air limit", "kind": "whileThen", "when": {"tag": "LT101", "op": "<", "value": 23}, "then": [{"tag": "P101A_RUNNING", "op": "==", "value": false},{"tag": "P101B_RUNNING", "op": "==", "value": false}], "from": 3600, "to": 7200, "minRows": 0}
+  ]
+}

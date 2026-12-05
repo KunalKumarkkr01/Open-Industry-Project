@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {"name": "P-101 rotates 3 times by 14000 s, an hour apart", "kind": "countStarts", "when": {"tag": "P101_ROTATING", "op": "==", "value": true}, "to": 14000, "min": 3, "max": 3, "minGap": 3480},
+    {"name": "P-501 rotates 4 times by 14000 s, an hour apart", "kind": "countStarts", "when": {"tag": "PLC03::P501_ROTATING", "op": "==", "value": true}, "to": 14000, "min": 4, "max": 4, "minGap": 3480},
+    {"name": "P-401 rotates 4 times by 14000 s, an hour apart", "kind": "countStarts", "when": {"tag": "PLC03::P401_ROTATING", "op": "==", "value": true}, "to": 14000, "min": 4, "max": 4, "minGap": 3480},
+    {"name": "P-101: both run CHANGEOVER_S + 2 s +-2 s at each handover", "kind": "durations", "when": [{"tag": "P101A_RUNNING", "op": "==", "value": true},{"tag": "P101B_RUNNING", "op": "==", "value": true}], "min": 20, "max": 24, "minCount": 3},
+    {"name": "P-501: both run CHANGEOVER_S + 2 s +-2 s at each handover", "kind": "durations", "when": [{"tag": "PLC03::P501A_RUNNING", "op": "==", "value": true},{"tag": "PLC03::P501B_RUNNING", "op": "==", "value": true}], "min": 20, "max": 24, "minCount": 3},
+    {"name": "P-401: both run CHANGEOVER_S + 2 s +-2 s at each handover", "kind": "durations", "when": [{"tag": "PLC03::P401A_RUNNING", "op": "==", "value": true},{"tag": "PLC03::P401B_RUNNING", "op": "==", "value": true}], "min": 20, "max": 24, "minCount": 3},
+    {"name": "FT101 within 10 % of FLOW_SP through each P-101 changeover", "kind": "whileThen", "when": {"tag": "P101_ROTATING", "op": "==", "value": true}, "then": [{"tag": "FT101", "op": ">=", "value": {"tag": "FLOW_SP", "scale": 0.9}},{"tag": "FT101", "op": "<=", "value": {"tag": "FLOW_SP", "scale": 1.1}}]},
+    {"name": "PT501 within 4.0 +-0.3 bar through each P-501 changeover", "kind": "whileThen", "when": {"tag": "PLC03::P501_ROTATING", "op": "==", "value": true}, "then": [{"tag": "PLC03::PT501", "op": ">=", "value": 3.7},{"tag": "PLC03::PT501", "op": "<=", "value": 4.3}]}
+  ]
+}

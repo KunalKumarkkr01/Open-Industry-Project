@@ -1,0 +1,38 @@
+{
+  "name": "P-101A worn, tripped, then replaced: health 4 in the maintenance window, then 0; wear 0; hold cleared; A back in rotation; REPLACED pulses once",
+  "duration": 64800,
+  "inputs": [
+    {"at": 0, "tag": "SIM_P101A_BEARING_LIFE_H", "value": 12},
+    {"at": 0, "tag": "ROTATE_H", "value": 1000},
+    {"at": 45000, "tag": "P101A_MAINT", "value": true},
+    {"at": 48600, "tag": "P101A_MAINT", "value": false},
+    {"at": 48600, "tag": "ROTATE_H", "value": 2},
+    {"at": 48660, "tag": "RESET", "value": true},
+    {"at": 48661, "tag": "RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 600, "until": 45000, "kind": "equipmentFault", "tag": "SIM_P101A_BEARING", "from": 1, "to": 1, "rampSeconds": 0.001},
+    {"at": 45000, "until": 48600, "kind": "equipmentFault", "tag": "SIM_P101A_MAINT", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 15499, "tag": "ALM_P101A_HF_HI", "equals": false},
+    {"eventually": true, "from": 15500, "until": 20500, "tag": "ALM_P101A_HF_HI", "equals": true},
+    {"always": true, "from": 60, "until": 25999, "tag": "ALM_P101A_VIB_HI", "equals": false},
+    {"eventually": true, "from": 26000, "until": 31500, "tag": "ALM_P101A_VIB_HI", "equals": true},
+    {"always": true, "from": 60, "until": 36999, "tag": "ALM_P101A_TRIP", "equals": false},
+    {"eventually": true, "from": 37000, "until": 42000, "tag": "ALM_P101A_TRIP", "equals": true},
+    {"always": true, "from": 60, "until": 36999, "tag": "P101_DUTY_IS_A", "equals": true},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0},
+    {"always": true, "from": 45001, "until": 48599, "tag": "TRUTH_P101A_HEALTH", "equals": 4},
+    {"always": true, "from": 48601, "tag": "TRUTH_P101A_HEALTH", "equals": 0},
+    {"always": true, "from": 48601, "tag": "TRUTH_P101A_BEARING", "max": 0},
+    {"always": true, "from": 48601, "tag": "P101A_CM_HOLD", "equals": false},
+    {"always": true, "from": 48662, "tag": "ALM_P101A_TRIP", "equals": false},
+    {"always": true, "from": 45005, "until": 48599, "tag": "P101A_RUNNING", "equals": false},
+    {"eventually": true, "from": 48600, "until": 57000, "tag": "P101_DUTY_IS_A", "equals": true}
+  ]
+}

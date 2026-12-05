@@ -5,7 +5,8 @@
 //
 //   - the PLC programs' VAR_INPUT / VAR_OUTPUT, per controller, with the same direction and type, both ways
 //   - every tag param of every part (as built, in behavior.js) and every tag value on the scene's placements
-//   - every tag the tests name (inputs, faults, checks) and every column the dataset rules name
+//   - every tag the tests name (inputs, faults, checks), the PdM matrix specs under datasets/ included, and every
+//     column the dataset rules name
 //   - no rules file of the works uses skipIfMissing
 //   - the link channels equal §8.2's, in the table and on the scene's link placements
 //
@@ -306,10 +307,10 @@ describe('the links are §8.2', () => {
 })
 
 describe('the tests and the dataset rules name only table tags', () => {
-  it('every input, fault and check tag of every spec is a table tag or a runner column', () => {
+  it('every input, fault and check tag of every spec (tests/ and the PdM matrix in datasets/) is a table tag or a runner column', () => {
     const problems: string[] = []
     const partIds = new Set(SCENE.parts.map((p) => p.id))
-    for (const file of jsonFiles('tests', '.test.json')) {
+    for (const file of [...jsonFiles('tests', '.test.json'), ...jsonFiles('datasets', '.test.json')]) {
       const spec = readJson<{ inputs?: { tag: string }[]; faults?: { tag?: string; statusTag?: string; part?: string }[]; checks?: { tag: string }[] }>(file)
       for (const i of spec.inputs ?? []) if (!BY_NAME.has(i.tag)) problems.push(`${file}: input ${i.tag}`)
       for (const f of spec.faults ?? []) {

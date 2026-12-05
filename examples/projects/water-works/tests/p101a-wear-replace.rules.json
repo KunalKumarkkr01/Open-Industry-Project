@@ -1,0 +1,9 @@
+{
+  "rules": [
+    {"name": "TRUTH_P101A_HEALTH goes 0 -> 1 -> 2 -> 4 -> 0", "kind": "sequence", "tag": "TRUTH_P101A_HEALTH", "values": [0,1,2,4,0], "from": 1},
+    {"name": "TRUTH_P101A_REPLACED pulses once (C19)", "kind": "countStarts", "when": {"tag": "TRUTH_P101A_REPLACED", "op": "==", "value": true}, "min": 1, "max": 1},
+    {"name": "the REPLACED pulse lasts about a second", "kind": "durations", "when": {"tag": "TRUTH_P101A_REPLACED", "op": "==", "value": true}, "max": 2},
+    {"name": "TRUTH_P101A_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P101A_HEALTH", "wear": ["TRUTH_P101A_BEARING"], "from": 1},
+    {"name": "TRUTH_P101A_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P101A_RUL_H", "runh": "TRUTH_P101A_RUNH", "tolerance": 0.001, "from": 1}
+  ]
+}

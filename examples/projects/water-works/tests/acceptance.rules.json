@@ -1,0 +1,8 @@
+{
+  "rules": [
+    {"name": "HF_HI before VIB_HI", "kind": "order", "first": {"tag": "ALM_P101A_HF_HI", "op": "==", "value": true}, "then": {"tag": "ALM_P101A_VIB_HI", "op": "==", "value": true}, "firstOnly": true, "from": 900},
+    {"name": "TRUTH_P101A_HEALTH goes 1 -> 2 (W0 0.5)", "kind": "sequence", "tag": "TRUTH_P101A_HEALTH", "values": [1,2], "from": 1},
+    {"name": "TRUTH_P101A_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P101A_HEALTH", "wear": ["TRUTH_P101A_BEARING"], "from": 1},
+    {"name": "TRUTH_P101A_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P101A_RUL_H", "runh": "TRUTH_P101A_RUNH", "tolerance": 0.001, "from": 1}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "FT101 within 5 % of FLOW_SP from 120 s after the trip", "kind": "fractionOfTime", "cond": [{"tag": "FT101", "op": ">=", "value": {"tag": "FLOW_SP", "scale": 0.95}},{"tag": "FT101", "op": "<=", "value": {"tag": "FLOW_SP", "scale": 1.05}}], "minFraction": 1, "from": 1920, "to": 5400}
+  ]
+}

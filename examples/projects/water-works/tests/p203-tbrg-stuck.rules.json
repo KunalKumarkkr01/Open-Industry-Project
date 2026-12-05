@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "the washes run: at least 8 in 24 h (one every 2 h from 2 h)", "kind": "countStarts", "when": {"any": [{"tag": "PLC02::BW_STEP_A", "op": "==", "value": 3},{"tag": "PLC02::BW_STEP_B", "op": "==", "value": 3}]}, "min": 8}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Demand x1.15: pressure held, clear-well above 32 %, CT kept, no alarm, production at 60 at least half the time",
+  "duration": 86400,
+  "inputs": [
+    {"at": 0, "tag": "SIM_DEMAND_SCALE", "value": 1.15},
+    {"at": 0, "tag": "INIT_FLOW_SP", "value": 37},
+    {"at": 0, "tag": "INIT_P101_SPEED", "value": 76.3},
+    {"at": 0, "tag": "PLC03::INIT_PROD_SP", "value": 37},
+    {"at": 0, "tag": "PLC03::INIT_P501_SPEED", "value": 84.2},
+    {"at": 0, "tag": "PLC03::INIT_CL_IN_SP", "value": 1.76}
+  ],
+  "checks": [
+    {"always": true, "from": 3600, "tag": "PLC03::LT301", "min": 32},
+    {"always": true, "from": 1, "tag": "TRUTH_CT", "min": 15},
+    {"always": true, "from": 60, "tag": "ALM_ANY", "equals": false},
+    {"always": true, "from": 60, "tag": "PLC02::ALM_ANY", "equals": false},
+    {"always": true, "from": 60, "tag": "PLC03::ALM_ANY", "equals": false},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {"name": "TRUTH_P101B_BEARING flat (one second of wear, 2.5e-5) on consecutive rows with B stopped", "kind": "changeWhile", "tag": "TRUTH_P101B_BEARING", "when": {"tag": "P101B_RUNNING", "op": "==", "value": false}, "direction": "flat", "tolerance": 0.000025, "from": 1},
+    {"name": "TRUTH_P101B_BEARING never falls (no maintenance in this run)", "kind": "changeWhile", "tag": "TRUTH_P101B_BEARING", "direction": "nonDecreasing", "tolerance": 0, "from": 1},
+    {"name": "no B signature while B is stopped: P101B_VIB_HF at most its healthy 0.3 g", "kind": "whileThen", "when": [{"tag": "P101B_RUNNING", "op": "==", "value": false},{"tag": "P101B_RUNNING", "op": "==", "value": 0, "change": 5}], "then": {"tag": "P101B_VIB_HF", "op": "<=", "value": 0.3}, "from": 600},
+    {"name": "TRUTH_P101B_HEALTH goes 0 -> 1 -> 2", "kind": "sequence", "tag": "TRUTH_P101B_HEALTH", "values": [0,1,2], "from": 1},
+    {"name": "TRUTH_P101B_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P101B_HEALTH", "wear": ["TRUTH_P101B_BEARING"], "from": 1},
+    {"name": "TRUTH_P101B_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P101B_RUL_H", "runh": "TRUTH_P101B_RUNH", "tolerance": 0.001, "from": 1}
+  ]
+}

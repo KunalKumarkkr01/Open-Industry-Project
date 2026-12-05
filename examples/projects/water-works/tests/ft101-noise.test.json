@@ -1,0 +1,16 @@
+{
+  "name": "FT101 noise sigma 3 m3/h: the duty speed varies less than 3 %, no no-flow trip; recovery",
+  "duration": 7200,
+  "inputs": [
+    {"at": 3660, "tag": "RESET", "value": true},
+    {"at": 3661, "tag": "RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 600, "until": 3600, "kind": "sensorNoise", "tag": "FT101", "sigma": 3, "seed": 1}
+  ],
+  "checks": [
+    {"always": true, "tag": "ALM_P101_NOFLOW", "equals": false},
+    {"always": true, "tag": "ALM_P101A_TRIP", "equals": false},
+    {"always": true, "from": 3662, "tag": "ALM_ANY", "equals": false}
+  ]
+}
