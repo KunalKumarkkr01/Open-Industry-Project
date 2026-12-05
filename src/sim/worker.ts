@@ -56,6 +56,8 @@ function dropPlc(keep = false): void {
   plc = null
   plcRuns = null
   plcKept = false
+  // no controller reads anything now (ctx.readPlcInput is undefined again)
+  world?.setBehaviorPlcInputs({})
 }
 /** The kept controller restarted for `runs`, or null (it is then ended): none kept, other programs, or one that
  *  cannot restart. */

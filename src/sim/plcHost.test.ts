@@ -392,3 +392,28 @@ describe('an event task', () => {
     expect(host.snapshot().scansRun).toBe(2)
   })
 })
+
+describe('PlcHost: what the parts read of the inputs (ctx.readPlcInput)', () => {
+  /** a stub port that also keeps the input tables it is handed */
+  class SeenPort extends StubPort {
+    seen: Record<string, number | boolean>[] = []
+    setBehaviorPlcInputs(tags: Record<string, number | boolean>): void {
+      this.seen.push(tags)
+    }
+  }
+
+  it('hands the parts the writes it latched, and a held force in place of what a part wrote', () => {
+    const host = new PlcHost(ECHO, STEP)
+    const port = new SeenPort()
+    port.writes = { Go: false }
+    host.interleave(port, STEP)
+    expect(port.seen.at(-1)).toEqual({ Go: false })
+    host.setForces({ Go: true })
+    host.interleave(port, STEP)
+    expect(port.seen.at(-1)).toEqual({ Go: true })
+    expect(port.held).toEqual({ Run: true })
+    host.setForces({})
+    host.interleave(port, STEP)
+    expect(port.seen.at(-1)).toEqual({ Go: false })
+  })
+})

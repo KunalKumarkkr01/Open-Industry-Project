@@ -527,6 +527,7 @@ export class SimWorld implements SimCore<BoxFrame> {
     // behavior; a behavior reads the tag names it knows from its params.
     const tags = bus.tags
     const driven = bus.driven // (output ownership: set between steps, never inside one)
+    const plcInputs = bus.plcInputs // (what the controller read: set between steps, never inside one)
     // the conveying decks that went stopped→running this tick: a box that slept on a stopped belt must be woken
     // or the surface velocity below never reaches it (see wakeCargoOn). Edge-triggered, so no work at steady state.
     const started: BehaviorRecord[] = []
@@ -544,7 +545,7 @@ export class SimWorld implements SimCore<BoxFrame> {
     for (const b of behaviors) {
       // a waiting part with nothing new to be handed is left out before its input is put together (partSleep.ts)
       let unasked = false
-      if (calm && stillWaiting(b, tags, driven, conveyorSpeeds, senseRev, sensors, this.loadCells)) {
+      if (calm && stillWaiting(b, tags, driven, conveyorSpeeds, plcInputs, senseRev, sensors, this.loadCells)) {
         if (!waitCheck.on) {
           this.countWaiting(b, dt)
           continue
@@ -623,6 +624,7 @@ export class SimWorld implements SimCore<BoxFrame> {
       inp.forward = b.fwd
       inp.tags = tags
       inp.driven = driven
+      inp.plcInputs = plcInputs
       inp.beams = beams
       inp.zones = zones
       inp.zoneAges = zoneAges
@@ -657,6 +659,7 @@ export class SimWorld implements SimCore<BoxFrame> {
           this.worstScriptCall.step = this.clock.step
         }
       }
+      if (parsed?.readPlcInputs) bus.plcInputsWanted = true
       if (!parsed) {
         // a throwing step() would vanish here - report it (deduped: one entry, a bumped count) so the
         // author sees why the part froze at its last-good output instead of debugging a silent stall.
@@ -848,6 +851,19 @@ export class SimWorld implements SimCore<BoxFrame> {
   /** {@link behaviorTagWrites} as one write at a time, with no table built (BehaviorBus.eachTagWrite). */
   eachBehaviorTagWrite(put: (name: string, value: number | boolean) => void): void {
     this.bus.eachTagWrite(put)
+  }
+
+  /** The table the controller was handed as its inputs for its latest scan, for ctx.readPlcInput: the parts' tag
+   *  writes with any test fault or held force on them. Held by reference; the host hands a table it does not write
+   *  again. Read by parts on the next step. */
+  setBehaviorPlcInputs(tags: Record<string, number | boolean>): void {
+    this.bus.setPlcInputTags(tags)
+  }
+
+  /** Has any part read ctx.readPlcInput? A host that hands its controller the parts' writes one at a time
+   *  (sim/plcThread.ts) builds the table for them only then. */
+  get plcInputsWanted(): boolean {
+    return this.bus.plcInputsWanted
   }
 
   /** Output ownership: hold the global tag keys the attached controller drives (ctx.tagDriven). */

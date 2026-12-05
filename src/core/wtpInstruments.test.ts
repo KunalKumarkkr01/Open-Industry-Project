@@ -1,6 +1,6 @@
 // examples/projects/water-treatment/parts/_shared/wtpInstruments.js: what the plant's gauges and tag bubbles show.
 // The needles must read against the printed faces, the derived gauge pressures must follow the hydraulics, and every
-// bubble must show what the part writes to the PLC (the transmitter values), never a truth value.
+// bubble must show what the PLC reads (the transmitter values, with any fault or force on them), never a truth value.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -13,10 +13,14 @@ interface Instruments {
   needleAngle: (bar: number, span: number) => number
   gaugePressures: (out: Out, p202Speed: number, z: Elev) => Record<'PI101' | 'PI202' | 'PI201' | 'PI203', number>
   gaugeElevations: (site: unknown) => Elev
-  instrumentDisplays: (tx: Record<string, number>, fb: Out, pi: Record<string, number>) => Record<string, string>
+  instrumentDisplays: (tx: Record<string, number>, fb: Out, pi: Record<string, number>, bad?: Set<string>) => Record<string, string>
+  plcView: (tx: Record<string, number>, fb: Out, readPlc: ReadPlc) => { tx: Record<string, number>; fb: Out; bad: Set<string> }
+  badRims: (bad: Set<string>) => Record<string, boolean>
+  INSTRUMENT_LAMPS: string[]
   ioCaption: (tags: string[]) => string
-  createInstrumentDriver: (site: unknown) => { drive: (ctx: FakeCtx, tx: Record<string, number>, out: Out & { t: number }, plant: Record<string, number>) => void }
+  createInstrumentDriver: (site: unknown) => { drive: (ctx: FakeCtx, tx: Record<string, number>, out: Out & { t: number }, plant: Record<string, number>, readPlc?: ReadPlc) => void }
 }
+type ReadPlc = (tag: string) => number | boolean | undefined
 interface FakeCtx { params: Record<string, unknown>; joints: Record<string, number>; lamps: Record<string, boolean>; display: (name: string, value: string) => void }
 interface Physics {
   WTP: { BAR_PER_M: number; ALKALINITY_MG: number; RAW_INFLOW_LPM: number; DEMAND_LPM: number; DAY_S: number; BACKWASH_RATE_M_H: number }
@@ -122,6 +126,31 @@ describe('tag bubbles', () => {
     expect(d.tagFT101).toBe('FT-101  ---- l/min')
   })
 
+  it('read the PLC view where the controller has a reading, and the part\'s own value where it has none', () => {
+    const plc: Record<string, number | boolean> = { FT101: 80, LT101_Q: false, ZSC201: false }
+    const v = I.plcView(tx, out({ xv201Closed: true }), (t) => plc[t])
+    expect(v.tx.FT101).toBe(80)
+    expect(v.tx.LT101).toBe(tx.LT101)
+    expect(v.fb.xv201Closed).toBe(false)
+    expect([...v.bad]).toEqual(['LT101'])
+    // no controller scanning: everything as the part wrote it, and nothing bad
+    const none = I.plcView(tx, out({ xv201Closed: true }), () => undefined)
+    expect(none.tx).toEqual(tx)
+    expect(none.fb.xv201Closed).toBe(true)
+    expect(none.bad.size).toBe(0)
+  })
+
+  it('mark a bad tag after its value, on every bubble that shows it', () => {
+    const d = I.instrumentDisplays({ ...tx, P101_VIB_VEL: -2.5 }, out({}), pi, new Set(['P101_VIB_VEL']))
+    expect(d.tagVT101).toBe('VT-101  0.21 g  -2.5 mm/s  BAD')
+    expect(d.tagFT101).toBe('FT-101  125.0 l/min')
+    expect(I.badRims(new Set(['P101_VIB_VEL']))).toMatchObject({ tagVT101Bad: true, tagFT101Bad: false })
+    // a red rim for every wired bubble, declared as the part's lamps; none for the local gauges
+    expect(Object.keys(I.badRims(new Set()))).toHaveLength(17)
+    for (const name of Object.keys(I.badRims(new Set()))) expect(I.INSTRUMENT_LAMPS).toContain(name)
+    expect(I.INSTRUMENT_LAMPS).not.toContain('tagPI101Bad')
+  })
+
   it('show the switch states the part writes', () => {
     const d = I.instrumentDisplays(tx, out({ lshh101: true, xv101Open: true, xv201Closed: false }), pi)
     expect(d.tagLSHH101).toBe('LSHH-101  TRIP')
@@ -145,9 +174,24 @@ describe('the step driver', () => {
     expect(ctx.joints.PI101Needle).not.toBeCloseTo(I.needleAngle(0, 4), 3)
     expect(ctx.joints.XV101Indicator).toBeCloseTo(Math.PI / 2, 6)
     expect(ctx.joints.XV201Indicator).toBeCloseTo(Math.PI / 4, 6)
-    expect(ctx.lamps).toEqual({ LSHH101Led: false, LSHH301Led: true })
+    expect(ctx.lamps).toMatchObject({ LSHH101Led: false, LSHH301Led: true, tagFT101Bad: false })
     expect(shown.tagFT101).toBe('FT-101  125.0 l/min')
     expect(Object.keys(shown)).toHaveLength(21)
+  })
+
+  it("shows what the PLC reads: a stuck value on the bubble, and a disconnect's value with BAD and a lit red rim", () => {
+    const shown: Record<string, string> = {}
+    const ctx: FakeCtx = { params: { showInstrumentTags: true }, joints: {}, lamps: {}, display: (n, v) => (shown[n] = v) }
+    const plc: Record<string, number | boolean> = { FT101: 80, FT101_Q: true, LT301: -25, LT301_Q: false, LSHH101: true }
+    const o = { ...out({ flow: 125, lshh101: false }), t: 10 }
+    I.createInstrumentDriver(INSTRUMENT_SITE).drive(ctx, { FT101: 125, LT301: 60 }, o, { p202Speed: 0, xv101: 0, xv201: 0, xv202: 0 }, (t) => plc[t])
+    expect(shown.tagFT101).toBe('FT-101  80.0 l/min')
+    expect(shown.tagLT301).toBe('LT-301  -25.0 %  BAD')
+    expect(shown.tagLSHH101).toBe('LSHH-101  TRIP')
+    expect(ctx.lamps.tagFT101Bad).toBe(false)
+    expect(ctx.lamps.tagLT301Bad).toBe(true)
+    // the switch's own LED follows the plant, not the PLC's reading
+    expect(ctx.lamps.LSHH101Led).toBe(false)
   })
 
   it('publishes no captions while the tags are hidden', () => {

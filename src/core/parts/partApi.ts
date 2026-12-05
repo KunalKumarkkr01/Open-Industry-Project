@@ -763,6 +763,17 @@ export interface PartContext<P extends ParamSchema = ParamSchema, J extends stri
    * only on program attach/detach, never mid-scan.
    */
   tagDriven(name: string): boolean
+  /**
+   * What the controller read for `name` on its latest scan: the value the program sees, which is what the part
+   * wrote with anything between the part and the PLC applied on top - a project test's signal fault (a stuck,
+   * drifting, noisy or disconnected transmitter, `<TAG>_Q` dropping to false on a disconnect) or a held force
+   * (force_tag, the Watch dock). Read-only, for what a part shows: a live value on a tag bubble, a process value on
+   * an HMI. It also reads tags other parts write, as long as the controller is handed them. `undefined` while no
+   * controller is scanning (the sim stopped, no program, before the first scan) and for a tag it was not handed:
+   * fall back to the part's own value then. Never feed it back into the physics: a part's model runs on its own
+   * state, and a faulted reading is what the PLC sees, not what the process does.
+   */
+  readPlcInput(name: string): number | boolean | undefined
   /** write a PLC tag the program reads as an input: a boolean for a BOOL tag, a finite number for INT/REAL */
   writeTag(name: string, value: boolean | number): void
   /** read a numeric PLC tag (INT/REAL) - e.g. a commanded setpoint or selector; absent reads as 0 */

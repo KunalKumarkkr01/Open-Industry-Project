@@ -49,6 +49,9 @@ interface Instance {
   again: { v: boolean }
   /** the part read a conveyor's speed this step: one that did not is not called for a speed changing (partSleep.ts) */
   readSpeeds: { v: boolean }
+  /** the part read the controller's inputs this step (ctx.readPlcInput): one that did not is not called for them
+   *  changing (partSleep.ts) */
+  readPlcInputs: { v: boolean }
   out: {
     sv: [number, number, number]
     tags: Record<string, TagVal>
@@ -70,8 +73,9 @@ interface Instance {
   /** host tag tables held by reference (never copied): cur = this tick's, prev = last tick's (backs
    *  ctx.rising/falling), driven = the controller's output-ownership set. Safe to share because hosts
    *  replace a table object when its values change (never mutate one in place) and the ctx closures only
-   *  read elements, so a script can never reach the objects. stepDirect pointer-swaps these each tick. */
-  tags: { cur: Record<string, TagVal>; prev: Record<string, TagVal>; driven: Record<string, TagVal> }
+   *  read elements, so a script can never reach the objects. stepDirect pointer-swaps these each tick.
+   *  plcIn = the tags the controller was handed as its inputs (ctx.readPlcInput). */
+  tags: { cur: Record<string, TagVal>; prev: Record<string, TagVal>; driven: Record<string, TagVal>; plcIn: Record<string, TagVal> }
   /** host-applied (clamped) joint state from the previous tick, read by ctx.measured.joints (closed-loop feedback) */
   measuredJoints: Record<string, number>
   /** host gripper held-state from the previous tick (true = actually carrying cargo), read by ctx.measured.grips */
@@ -271,6 +275,9 @@ export interface BehaviorInput {
   tags?: Record<string, TagVal>
   /** controller-driven (program output) tags, keyed like `tags` - values unused, presence = driven */
   driven?: Record<string, TagVal>
+  /** the tags the controller was handed as its inputs for its latest scan, keyed like `tags`: the parts' writes with
+   *  any test fault or held force on them (ctx.readPlcInput). Absent when no controller is scanning. */
+  plcInputs?: Record<string, TagVal>
   beams?: Record<string, BeamHit>
   zones?: Record<string, number>
   /** summed age (sim seconds) of the cargo counted in `zones`, keyed alike */
@@ -330,6 +337,8 @@ export interface BehaviorOutput {
   idle?: boolean
   /** the part read a conveyor's speed this step (ctx.conveyorRunning / conveyorSpeed) */
   readSpeeds?: boolean
+  /** the part read the controller's inputs this step (ctx.readPlcInput) */
+  readPlcInputs?: boolean
 }
 
 /** What ctx.countTravel hands the host: the speed, the tags' keys ('' for one the part did not name) and the pitch. */
@@ -436,7 +445,7 @@ export function create(source: string, paramsJson = '{}', jointsJson?: string, a
     // host tag tables by reference (cur = this tick, prev = last tick, driven = output ownership) - the
     // ctx closures below read through this box, so stepDirect retargets the references each tick (same
     // ref-swap pattern as inConveyorSpeeds) instead of copying tables per part per tick
-    const tagsBox: { cur: Record<string, TagVal>; prev: Record<string, TagVal>; driven: Record<string, TagVal> } = { cur: {}, prev: {}, driven: {} }
+    const tagsBox: { cur: Record<string, TagVal>; prev: Record<string, TagVal>; driven: Record<string, TagVal>; plcIn: Record<string, TagVal> } = { cur: {}, prev: {}, driven: {}, plcIn: {} }
     const readBoolTag = (v: TagVal | undefined): boolean => (typeof v === 'number' ? v !== 0 : (v ?? false))
     const sensed: Instance['sensed'] = { beams: NO_BEAMS, zones: NO_COUNTS, zoneAges: NO_COUNTS, zoneMarks: NO_MARKS, zoneMix: NO_MIX, weights: NO_COUNTS }
     // the tally a zone filter picks out (ZoneFilter), or undefined for no usable filter: read field by field, so the
@@ -488,6 +497,7 @@ export function create(source: string, paramsJson = '{}', jointsJson?: string, a
     }
     const again = { v: false }
     const readSpeeds = { v: false }
+    const readPlcInputs = { v: false }
     const ctx: MutableContext = {
       dt: 0,
       simTime: 0,
@@ -717,6 +727,11 @@ export function create(source: string, paramsJson = '{}', jointsJson?: string, a
       // presence-keyed: the host hands in the controller's output tags projected exactly like the value
       // table, so this resolves scoped/absolute names identically to readTag
       tagDriven: (name: string) => tagsBox.driven[tagKey(name)] !== undefined,
+      // what the controller read for the tag on its latest scan (faults and forces included), or undefined
+      readPlcInput: (name: string) => {
+        readPlcInputs.v = true
+        return tagsBox.plcIn[tagKey(name)]
+      },
       // a number goes the way writeNumber sends it; anything else that is not `true` writes FALSE
       writeTag: (name: string, value: boolean | number) => {
         if (typeof value === 'number') {
@@ -826,7 +841,7 @@ export function create(source: string, paramsJson = '{}', jointsJson?: string, a
     // gave (a joint, a lamp), so an author's "start pose" would silently never happen; a throw would also leave the
     // half-built instance registered. At the first step it sees the real pose, params and tags, and its commands
     // stay in that tick's output unless step() overrides them.
-    instances.set(handle, { def, ctx, out, tags: tagsBox, measuredJoints, measuredGrips, heldWidths, sensed, inUsed, inConveyorSpeeds, servos, again, readSpeeds, needsInit: typeof def.init === 'function' })
+    instances.set(handle, { def, ctx, out, tags: tagsBox, measuredJoints, measuredGrips, heldWidths, sensed, inUsed, inConveyorSpeeds, servos, again, readSpeeds, readPlcInputs, needsInit: typeof def.init === 'function' })
     return handle
   } catch (e) {
     fail(e instanceof Error ? e.message : String(e))
@@ -960,6 +975,7 @@ export function stepDirect(handle: number, input: BehaviorInput, dt: number): Be
     tb.prev = tb.cur
     tb.cur = input.tags ?? EMPTY_TAGS
     tb.driven = input.driven ?? EMPTY_TAGS
+    tb.plcIn = input.plcInputs ?? EMPTY_TAGS
     const sn = inst.sensed
     sn.beams = input.beams ?? NO_BEAMS
     sn.zones = input.zones ?? NO_COUNTS
@@ -1004,6 +1020,7 @@ export function stepDirect(handle: number, input: BehaviorInput, dt: number): Be
     inst.out.travel = null
     inst.again.v = false
     inst.readSpeeds.v = false
+    inst.readPlcInputs.v = false
     const t2 = timed ? now() : 0
 
     if (inst.needsInit) {
@@ -1047,6 +1064,7 @@ export function stepDirect(handle: number, input: BehaviorInput, dt: number): Be
       // (both absent when false, like the fields above: the string boundary's output is then what it was)
       idle: inst.def.react !== undefined && !inst.again.v && inst.servos.size === 0 ? true : undefined,
       readSpeeds: inst.readSpeeds.v ? true : undefined,
+      readPlcInputs: inst.readPlcInputs.v ? true : undefined,
     }
   } catch (e) {
     fail(e instanceof Error ? e.message : String(e))

@@ -27,6 +27,10 @@ export interface PlcWorldPort {
   eachBehaviorTagWrite?(put: (name: string, value: number | boolean) => void): void
   /** PLC→part: hold the scan's output tags for behaviors to read on their next step */
   setBehaviorInputTags(tags: Record<string, number | boolean>): void
+  /** what the controller is handed as its inputs, for behaviors to read on their next step (ctx.readPlcInput) */
+  setBehaviorPlcInputs?(tags: Record<string, number | boolean>): void
+  /** has any part read ctx.readPlcInput: a host that builds no input table of its own builds one only then */
+  readonly plcInputsWanted?: boolean
   /** physics steps taken so far: 0 means no part has published a tag yet (see {@link PlcHost.interleave}) */
   readonly stepCount: number
 }
@@ -92,6 +96,23 @@ function driveable(tags: Readonly<Record<string, TagValue>>): Record<string, num
   return out
 }
 
+/**
+ * The inputs a controller is handed, as a part reads them (ctx.readPlcInput): the parts' tag writes, with each held
+ * force on a tag they write in place of what they wrote (the program reads the forced value).
+ * In: the writes the controller is handed, the held forces (program variable names, as LocalPlcLink.setForces takes
+ * them). Out: `writes` itself when no force is on one of its tags, else a copy with the forced values.
+ * Example: plcInputView({ FT101: 125 }, { FT101: 0 }) is { FT101: 0 }; plcInputView(w, {}) is w.
+ */
+export function plcInputView(writes: Record<string, number | boolean>, forces: Readonly<Record<string, TagValue>>): Record<string, number | boolean> {
+  let out: Record<string, number | boolean> | null = null
+  for (const k in forces) {
+    const v = forces[k]
+    if (typeof v === 'string' || !Object.hasOwn(writes, k)) continue
+    ;(out ??= { ...writes })[k] = v!
+  }
+  return out ?? writes
+}
+
 /** Most scans one physics step may drain. The UI floors the scan time at 1 ms (MIN_SCAN_MS),
  *  which needs ceil(16.7/1) = 17 per 60 Hz step - 64 leaves generous slack, while still
  *  bounding a pathological direct caller. Sim time can't backlog (each step adds exactly one
@@ -141,6 +162,8 @@ export class PlcHost {
   /** the output image last handed on, and what the world was given of it ({@link driveable}) */
   #drivenFrom: Readonly<Record<string, TagValue>> | null = null
   #driven: Record<string, number | boolean> = {}
+  /** the held forces, last set by {@link setForces}: what the parts read of the inputs shows them (plcInputView) */
+  #forces: Readonly<Record<string, TagValue>> = {}
 
   /** Compile + attach a program. Throws StError on a compile error (the main thread validated
    *  the same source before shipping it, so a throw here is only a defensive backstop). */
@@ -229,6 +252,7 @@ export class PlcHost {
   /** Hold variables at a value across scans until released (LocalPlcLink.setForces); the whole table each time. */
   setForces(forces: Readonly<Record<string, TagValue>>): void {
     this.#link.setForces(forces)
+    this.#forces = forces
   }
 
   /** retune the cycle time live (the ST editor's scan-ms field); applies from the next step. A
@@ -268,7 +292,9 @@ export class PlcHost {
   interleave(world: PlcWorldPort, stepSec: number): void {
     if (world.stepCount === 0) return
     const t0 = performance.now()
-    this.#ctl.setExternalInputs(world.behaviorTagWrites())
+    const writes = world.behaviorTagWrites()
+    this.#ctl.setExternalInputs(writes)
+    world.setBehaviorPlcInputs?.(plcInputView(writes, this.#forces))
     const t1 = performance.now()
     const { scans } = this.#engine.advance(stepSec)
     const t2 = performance.now()

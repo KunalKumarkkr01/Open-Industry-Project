@@ -21,6 +21,11 @@ export class BehaviorBus {
   // once on attach / cleared on detach. Values are just `true`: behaviors read it with the same lookup as
   // the value table.
   private drivenTags: Record<string, number | boolean> = {}
+  // What the controller was handed as its inputs for its latest scan (ctx.readPlcInput): the parts' writes with any
+  // test fault or held force applied. Set by whoever runs the controller, held by reference, never written in place.
+  private plcInputTags: Record<string, number | boolean> = {}
+  /** Some part has read {@link plcInputs} on this world: a host that builds no input table of its own builds one. */
+  plcInputsWanted = false
   // C-interaction: part ids "used" since the last tick; tickBehaviors delivers ctx.used()=true once, then clears.
   private readonly pendingUse = new Set<string>()
   /** part id -> the conveyor's current commanded speed (m/s), for spawner interlocks. Kept
@@ -84,6 +89,17 @@ export class BehaviorBus {
   /** the driven-key table the current tick hands every behavior */
   get driven(): Record<string, number | boolean> {
     return this.drivenTags
+  }
+
+  /** Hold the table the controller was handed as its inputs for its latest scan (ctx.readPlcInput). By reference: a
+   *  host hands a table it does not write again. */
+  setPlcInputTags(tags: Record<string, number | boolean>): void {
+    this.plcInputTags = tags
+  }
+
+  /** the controller-input table the current tick hands every behavior */
+  get plcInputs(): Record<string, number | boolean> {
+    return this.plcInputTags
   }
 
   // Whether a part's tags may be written: only while the parts run (SimWorld.step). The scans for the next step

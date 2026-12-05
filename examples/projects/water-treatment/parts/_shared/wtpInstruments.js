@@ -17,10 +17,11 @@
 //     and their needles on revolute joints.
 //
 // Live values. A label link with `textFrom` shows what the step publishes with ctx.display, so each bubble reads its
-// transmitter's value as the part writes it to the PLC tag (the `tx` values: calibration error, noise and NE 43
-// saturation included), never a TRUTH_ value. A signal fault from a project test (sensorStuck, sensorDrift,
-// sensorDisconnect) is applied by the test runner between the part's tag and the PLC, so no part can see it; there
-// are no signal faults in Play. The gauges are local and unwired: they show the process pressure itself.
+// transmitter's value as the PLC reads it (ctx.readPlcInput): the `tx` value the part writes (calibration error,
+// noise and NE 43 saturation included), with anything between the part and the PLC on top - a project test's signal
+// fault (sensorStuck, sensorDrift, sensorNoise, sensorDisconnect) or a force held in the editor. Never a TRUTH_ value.
+// While no controller is scanning the bubbles show `tx` itself. A tag whose `<TAG>_Q` quality bit the PLC reads as
+// false (a disconnect) shows BAD after its value, and its bubble's rim lights red. The gauges are local and unwired: they show the process pressure itself.
 //
 // Gauge pressures. The physics gives P-101's discharge pressure (bar g at the pump's eye), the flow, F-201's
 // differential pressure and the backwash flow, but no pressure at F-201 or P-202. gaugePressures derives them,
@@ -192,6 +193,37 @@ export function ioCaption(tags) {
   return cab === PLC_NAME ? `${PLC_NAME} · ${points.join('/')}` : `${PLC_NAME} · ${cab} · ${points.join('/')}`
 }
 
+// the switch states the bubbles show, by contract tag: the step result's field that holds each
+const FEEDBACK_FIELDS = { LSHH101: 'lshh101', LSHH301: 'lshh301', ZSO101: 'xv101Open', ZSC201: 'xv201Closed', ZSC202: 'xv202Closed' }
+// the reader for a step with no controller reading: every tag reads as not read
+const NO_PLC = () => undefined
+const NO_BAD = new Set()
+
+/**
+ * What the PLC reads of the part's outputs: each transmitter value and switch state replaced by the controller's own
+ * reading where it has one (so a test's signal fault or a held force shows), and the tags whose quality bit it reads
+ * as bad.
+ * In: tx and fb as instrumentDisplays takes them; readPlc(tag), the controller's reading of a contract tag, or
+ * undefined when it has none (no controller scanning). Out: { tx, fb, bad }, bad a Set of contract tags.
+ * Example: plcView({ FT101: 125 }, fb, (t) => (t === 'FT101' ? 80 : t === 'FT101_Q' ? false : undefined)) gives
+ * tx.FT101 80 and bad { 'FT101' }.
+ */
+export function plcView(tx, fb, readPlc) {
+  const seenTx = { ...tx }
+  const seenFb = { ...fb }
+  const bad = new Set()
+  for (const tag in tx) {
+    const v = readPlc(tag)
+    if (typeof v === 'number') seenTx[tag] = v
+    if (readPlc(`${tag}_Q`) === false) bad.add(tag)
+  }
+  for (const tag in FEEDBACK_FIELDS) {
+    const v = readPlc(tag)
+    if (v !== undefined) seenFb[FEEDBACK_FIELDS[tag]] = v === true || (typeof v === 'number' && v !== 0)
+  }
+  return { tx: seenTx, fb: seenFb, bad }
+}
+
 /** A number with fixed decimals, or the dash a display shows for a bad reading. */
 function fmt(v, d) {
   return Number.isFinite(v) ? v.toFixed(d) : '----'
@@ -225,15 +257,32 @@ const INSTRUMENTS = [
 ]
 
 /**
- * The live captions of every tag bubble, from the part's own outputs only (never a TRUTH_ value).
- * In: tx (the transmitter values the part writes to the PLC), fb (the switch states it writes: { lshh101, lshh301,
- * xv101Open, xv201Closed, xv202Closed }), pi (the gauge readings from gaugePressures).
- * Out: { 'tag<ID>': 'TAG  value unit' } for ctx.display.
- * Example: instrumentDisplays({ FT101: 125.31, ... }, fb, pi).tagFT101 is 'FT-101  125.3 l/min'.
+ * The live captions of every tag bubble, from the part's outputs as the PLC reads them (never a TRUTH_ value).
+ * In: tx (the transmitter values), fb (the switch states: { lshh101, lshh301, xv101Open, xv201Closed, xv202Closed }),
+ * pi (the gauge readings from gaugePressures), bad (optional: the contract tags whose quality reads bad, plcView).
+ * Out: { 'tag<ID>': 'TAG  value unit' } for ctx.display, with '  BAD' after a bad tag's value.
+ * Example: instrumentDisplays({ FT101: 125.31, ... }, fb, pi).tagFT101 is 'FT-101  125.3 l/min'; with
+ * bad = new Set(['FT101']) and FT101 -62.5 it is 'FT-101  -62.5 l/min  BAD'.
  */
-export function instrumentDisplays(tx, fb, pi) {
+export function instrumentDisplays(tx, fb, pi, bad = NO_BAD) {
   const out = {}
-  for (const it of INSTRUMENTS) out[`tag${it.id}`] = `${it.tag}  ${it.value(tx, fb, pi)}`
+  for (const it of INSTRUMENTS) out[`tag${it.id}`] = `${it.tag}  ${it.value(tx, fb, pi)}${it.io.some((t) => bad.has(t)) ? '  BAD' : ''}`
+  return out
+}
+
+/** The lamp that lights a wired instrument's bubble rim red while its quality reads bad. */
+function badLamp(it) {
+  return `tag${it.id}Bad`
+}
+
+/**
+ * Each wired bubble's red-rim lamp: lit while one of its tags reads bad.
+ * In: bad, the Set plcView gives. Out: { 'tag<ID>Bad': boolean } for ctx.lamps.
+ * Example: badRims(new Set(['FT101'])).tagFT101Bad is true, .tagLT101Bad false.
+ */
+export function badRims(bad) {
+  const out = {}
+  for (const it of INSTRUMENTS) if (it.io.length > 0) out[badLamp(it)] = it.io.some((t) => bad.has(t))
   return out
 }
 
@@ -273,7 +322,8 @@ export const INSTRUMENT_MATERIALS = [
 
 // the needles' and the valve indicators' joints, and the level switches' LEDs
 export const INSTRUMENT_JOINTS = ['PI101Needle', 'PI202Needle', 'PI201Needle', 'PI203Needle', 'XV101Indicator', 'XV201Indicator', 'XV202Indicator']
-export const INSTRUMENT_LAMPS = ['LSHH101Led', 'LSHH301Led']
+// and each wired tag bubble's red rim (badRims)
+export const INSTRUMENT_LAMPS = ['LSHH101Led', 'LSHH301Led', ...INSTRUMENTS.filter((it) => it.io.length > 0).map(badLamp)]
 // each gauge: its link, its needle's joint, its face, and how far it is turned on its stem about +Y (PI-202 faces
 // front-right, out from behind HV-202's handwheel)
 const GAUGES = [
@@ -400,7 +450,8 @@ function instrumentPlaces(s) {
 
 // ---- the rig ------------------------------------------------------------------------------------------------------
 
-// a bubble's two lines and its rim (m)
+// a bubble's two lines and its rim (m), and the rim's colour while a tag of it reads bad (linear r,g,b)
+const BAD_RIM = [1, 0.02, 0.02]
 const BUBBLE_W = 0.5
 const VALUE_H = 0.085
 const IO_H = 0.05
@@ -410,7 +461,8 @@ const DOME = [0.82, 0.88, 0.92]
 
 /**
  * One instrument's floating tag bubble: a coloured rim, the live value line (textFrom the step's display), the I/O
- * line, and a leader down to the instrument, all hidden by showInstrumentTags.
+ * line, and a leader down to the instrument, all hidden by showInstrumentTags. A wired instrument's rim is a lamp that
+ * lights red while its quality reads bad (badRims); dark, it shows its kind's colour (the lamp's offColor).
  * In: the instrument, its { anchor, bubble }. Out: rig links.
  * Example: bubbleLinks(FT-101's entry, place) gives tagFT101Rim, tagFT101Value, tagFT101Io and its leader links.
  */
@@ -421,7 +473,7 @@ function bubbleLinks(it, place) {
   const rimH = inner + 2 * RIM
   const look = { collision: 'none', showParam: SHOW }
   const links = [
-    { name: `tag${it.id}Rim`, shape: { kind: 'box', size: fix8v([BUBBLE_W + 2 * RIM, rimH, 0.008]) }, offset: fix8v([bx, by, bz]), color, metalness: 0.1, roughness: 0.5, ...look },
+    { name: `tag${it.id}Rim`, shape: { kind: 'box', size: fix8v([BUBBLE_W + 2 * RIM, rimH, 0.008]) }, offset: fix8v([bx, by, bz]), metalness: 0.1, roughness: 0.5, ...look, ...(it.io.length > 0 ? { lamps: [{ emissive: BAD_RIM, offColor: color, name: badLamp(it) }] } : { color }) },
     { name: `tag${it.id}Value`, shape: { kind: 'label', text: it.tag, textFrom: `tag${it.id}`, size: [BUBBLE_W, VALUE_H], color: INK }, offset: fix8v([bx, by + inner / 2 - VALUE_H / 2, bz + 0.0045]), showParam: SHOW },
     { name: `tag${it.id}Io`, shape: { kind: 'label', text: ioCaption(it.io), size: [BUBBLE_W, IO_H], color: [0.18, 0.2, 0.24] }, offset: fix8v([bx, by - inner / 2 + IO_H / 2, bz + 0.0045]), showParam: SHOW },
   ]
@@ -894,17 +946,20 @@ const DISPLAY_PERIOD_S = 0.25
 
 /**
  * The step's half of the instruments: turns the gauge needles and the valve indicators, lights the level switches'
- * LEDs, and publishes every bubble's caption each tick (rebuilt every DISPLAY_PERIOD_S).
- * In: the site. Out: { drive(ctx, tx, out, plant) }, one per placed part.
+ * LEDs, and publishes every bubble's caption and rim each tick (rebuilt every DISPLAY_PERIOD_S) from what the PLC
+ * reads (plcView).
+ * In: the site. Out: { drive(ctx, tx, out, plant, readPlc?) }, one per placed part; readPlc(tag) is the controller's
+ * reading of a contract tag or undefined (omitted: the bubbles show tx and the switch states as written).
  * Example: in the part's step, `instruments ??= createInstrumentDriver(INSTRUMENT_SITE)` then
- * `instruments.drive(ctx, tx, out, plant)` after the transmitters are written.
+ * `instruments.drive(ctx, tx, out, plant, (t) => ctx.readPlcInput(t))` after the transmitters are written.
  */
 export function createInstrumentDriver(site) {
   const z = gaugeElevations(site)
   let shown = null
+  let rims = null
   let nextAt = -Infinity
   return {
-    drive(ctx, tx, out, plant) {
+    drive(ctx, tx, out, plant, readPlc = NO_PLC) {
       const pi = gaugePressures(out, plant.p202Speed, z)
       for (const [name, joint, face] of GAUGES) ctx.joints[joint] = needleAngle(pi[`PI${name.slice(2)}`], GAUGE_FACES[face].max)
       ctx.joints.XV101Indicator = fix8(plant.xv101 * (HALF_TURN / 2))
@@ -914,10 +969,13 @@ export function createInstrumentDriver(site) {
       ctx.lamps.LSHH301Led = out.lshh301
       if (!ctx.params[SHOW]) return
       if (!shown || out.t >= nextAt) {
-        shown = instrumentDisplays(tx, out, pi)
+        const seen = plcView(tx, out, readPlc)
+        shown = instrumentDisplays(seen.tx, seen.fb, pi, seen.bad)
+        rims = badRims(seen.bad)
         nextAt = out.t + DISPLAY_PERIOD_S
       }
       for (const name in shown) ctx.display(name, shown[name])
+      for (const name in rims) ctx.lamps[name] = rims[name]
     },
   }
 }
