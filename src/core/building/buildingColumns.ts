@@ -55,5 +55,5 @@ export const BUILDING_ROOF_DECK_RISE = 5.743
 
 /** a column runs from the floor to the underside of the roof deck */
 export function interiorColumnHeight(part: Pick<BuildingPart, 'params'>): number {
-  return buildingEaveHeight(part.params.heightSections) + BUILDING_ROOF_DECK_RISE
+  return buildingEaveHeight(part.params) + BUILDING_ROOF_DECK_RISE
 }

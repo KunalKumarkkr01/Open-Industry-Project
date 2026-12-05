@@ -22,7 +22,7 @@ import { packageParamSpecs, switchValue, visibleWhenHolds } from '../packagePara
 import { resizePart } from './partGeometry'
 import { getPackage } from './partRegistry'
 import { partInUnits } from '../scene/sceneUnits'
-import { WALL_RULE_NUMBERS, WALL_VARIANTS } from '../types'
+import { WALL_RULE_NUMBERS, WALL_VARIANTS, liftAboveZero } from '../types'
 import type { BuildingWallRule, ParamSpec, PartInstance, SdkPart, SdkPartParams, WallVariant } from '../types'
 
 export type ParamArgs = Record<string, unknown>
@@ -159,6 +159,7 @@ export function paramArgValue(spec: ParamSpec, value: unknown): unknown {
       if (typeof value !== 'number' || !Number.isFinite(value)) throw bad(`a number${range} (e.g. ${key}=${spec.default})`)
       if ((realBound(spec.min) && value < spec.min) || (!spec.rest && realBound(spec.max) && value > spec.max)) throw bad(`a number${range}`)
       if (Number.isInteger(spec.step) && spec.step >= 1 && value % spec.step !== 0) throw bad(`a whole number${spec.step > 1 ? ` in steps of ${spec.step}` : ''}${range}`)
+      if (liftAboveZero(spec, value) !== value) throw bad(`0 (unset) or a number from ${spec.minAboveZero}${range ? ` to ${spec.max}${unit}` : ''}`)
       return value
     }
     case 'boolean':

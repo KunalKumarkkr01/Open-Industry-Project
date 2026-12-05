@@ -5,6 +5,7 @@ import { clamp, isHexColor, isHexColorA, normalizeHexColorList, splitHexAlpha } 
 import { isRealBound, partParamSpecs } from '../../../core/packageParams'
 import { locatedVariables } from '../../../plc/locatedIndex'
 import { METRIC_DISPLAY, unitView, type DisplayUnits } from '../../../core/units'
+import { liftAboveZero } from '../../../core/types'
 import type { BuildingWallRule, NumberParamSpec, ParamSpec, ParamValue, PartInstance, SdkPart } from '../../../core/types'
 
 export function isArrayKind(k: ParamSpec['kind']): boolean {
@@ -369,10 +370,11 @@ export function shownNumber(spec: NumberParamSpec, v: number): number {
   return k === 1 ? v : Number((v * k).toPrecision(12))
 }
 
-/** a number param's value as the field commits it: integer-step params stay on the step grid, then clamped */
+/** a number param's value as the field commits it: integer-step params stay on the step grid, then clamped (and
+ *  lifted to the spec's minAboveZero, for a param whose 0 means unset) */
 export function normalizeNumber(spec: NumberParamSpec, raw: number): number {
   const v = Number.isInteger(spec.step) && spec.step >= 1 ? Math.round(raw / spec.step) * spec.step : raw
-  return clamp(v, spec.min, spec.max)
+  return liftAboveZero(spec, clamp(v, spec.min, spec.max))
 }
 
 // --- property clipboard compatibility (Copy / Paste Property) ---

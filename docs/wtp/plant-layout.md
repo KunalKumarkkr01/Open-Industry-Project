@@ -9,14 +9,15 @@ face). The plant stands at the world origin unturned, so these are also world co
 
 ## The hall
 
-- **Building:** OIP's built-in building at its smallest size, 2 × 2 × 1 sections: 20 × 20 m, with a 12 m eave.
-  Its centre is at (0.8, 0, 2.6), so the inside faces of the walls are at x = -9.0 and 10.6 and at z = -7.2 and
-  12.4.
-- **Why that size:** the building is tiled from 10 m wall modules that are 12 m tall, and 2 × 2 × 1 is the
-  smallest size it allows.
+- **Building:** OIP's built-in building at its smallest footprint, 2 × 2 sections: 20 × 20 m, with a 7 m eave
+  (`eaveHeight` 7). Its centre is at (0.8, 0, 2.6), so the inside faces of the walls are at x = -9.0 and 10.6 and at
+  z = -7.2 and 12.4.
+- **Why that size:** the building is tiled from 10 m wall modules, and 2 × 2 is the smallest footprint it allows.
+  The wall modules are 12 m tall; a 7 m eave cuts them at 7 m, a small water treatment hall's eave.
   - Along x, the 14.4 m plant slab leaves walkways of about 2.4 m at the inlet end and 2.8 m at the dosing end.
-  - The 12 m eave leaves more than 6 m over T-301's roof railing, which tops out at about 5.6 m.
-  - The LED high-bay lights hang at 9 m, more than 3 m above the railing, with room under them for a hall crane.
+  - The 7 m eave leaves 1.4 m over T-301's roof railing, which tops out at about 5.6 m. The roof trusses' lower
+    chords hang 1.875 m above the eave, at 8.9 m, and the roof's wall band closes the walls up to 13 m.
+  - The LED high-bay lights hang at 7 m, 1.4 m above the railing and 1.9 m under the trusses.
 - **Space behind the plant:** the slab ends at z = -4.57. Behind it are the cable rack, the remote I/O stands and a
   2 m aisle in front of the control panel line-up, which stands against the back wall.
 - **Space in front of the plant:** the open floor in front (z = 2.1 to 12.4) is the main walkway and the camera

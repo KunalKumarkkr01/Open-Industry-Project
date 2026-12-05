@@ -129,6 +129,14 @@ describe('normalizeNumber', () => {
     expect(normalizeNumber(num('n', 'N', 2, 1, 8, 2, ''), 11)).toBe(8)
     expect(normalizeNumber(num('s', 'S', 0, -3, 3, 0.1, ''), 1.234)).toBe(1.234)
   })
+
+  it('keeps 0 for a param whose 0 means unset, and lifts a value under its floor to the floor', () => {
+    const eave = { ...num('eaveHeight', 'Eave height', 0, 0, 48, 0.1, 'm'), minAboveZero: 4.5 }
+    expect(normalizeNumber(eave, 0)).toBe(0)
+    expect(normalizeNumber(eave, 2)).toBe(4.5)
+    expect(normalizeNumber(eave, 7)).toBe(7)
+    expect(normalizeNumber(eave, -1)).toBe(0)
+  })
 })
 
 describe('sharedParam', () => {

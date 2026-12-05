@@ -7,7 +7,7 @@ import { createSdkPart, defaultBuilding } from '../core/scene/scene'
 import { GROUND_SIZE, SCENE_VERSION } from '../core/types'
 import type { PartInstance } from '../core/types'
 import { buildPackage } from './buildPackage'
-import { groundHalfExtent } from './buildingColliders'
+import { buildingBoxes, groundHalfExtent } from './buildingColliders'
 import { SimWorld } from './world'
 
 const J = await initJolt()
@@ -35,6 +35,17 @@ describe('groundHalfExtent', () => {
     b.position = [0, 0, 20]
     b.rotationY = Math.PI / 2 // the 60 m length now runs along z, from -10 to 50
     expect(groundHalfExtent([b], GROUND_SIZE / 2)).toBeGreaterThan(50)
+  })
+})
+
+describe('buildingBoxes', () => {
+  it('stands the perimeter walls from the floor to the eave, a set eaveHeight included', () => {
+    const b = defaultBuilding('b')
+    b.params.rules = []
+    const span = (): number[][] => buildingBoxes(b).map((w) => [w.y - w.hy, w.y + w.hy])
+    expect(span()).toEqual([[0, 12], [0, 12], [0, 12], [0, 12]])
+    b.params.eaveHeight = 7
+    expect(span()).toEqual([[0, 7], [0, 7], [0, 7], [0, 7]])
   })
 })
 

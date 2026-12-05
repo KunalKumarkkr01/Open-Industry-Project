@@ -11,7 +11,7 @@ import { validatePartPackage } from '../parts/partValidate'
 import { upgradeStoredPackage } from '../parts/partUpgrade'
 import type { PartPackage } from '../parts/partPackage'
 import { conveyorCenterOffsetX } from '../parts/partGeometry'
-import { DEFAULT_SIM_HZ, MAX_SIM_HZ, MIN_SIM_HZ, PART_DEFS, SCENE_VERSION, STAIRS_LANDING_DEPTH, WALL_RULE_NUMBERS, WALL_VARIANTS, toSimRate } from '../types'
+import { DEFAULT_SIM_HZ, MAX_SIM_HZ, MIN_SIM_HZ, PART_DEFS, SCENE_VERSION, STAIRS_LANDING_DEPTH, WALL_RULE_NUMBERS, WALL_VARIANTS, liftAboveZero, toSimRate } from '../types'
 import type {
   BuildingPart,
   BuildingWallRule,
@@ -127,7 +127,7 @@ function validateParam(spec: ParamSpec, v: unknown): ParamValue {
       // A `rest` param (host-resolved placement fact, e.g. a conveyor's standHeight) can legitimately exceed
       // its manual-slider max when the deck stands on a tall surface. Clamp only the floor so load never shrinks
       // it below the deck it pairs with - a shrunk standHeight floats the legs off the floor on reload.
-      return spec.rest ? Math.max(spec.min, snapped) : clamp(snapped, spec.min, spec.max)
+      return spec.rest ? Math.max(spec.min, snapped) : liftAboveZero(spec, clamp(snapped, spec.min, spec.max))
     }
     case 'boolean':
       return typeof v === 'boolean' ? v : (spec.whenAbsent ?? spec.default) // (absent is not "new": ParamSpec.whenAbsent)
@@ -175,6 +175,7 @@ function paramRepair(spec: ParamSpec, raw: unknown, out: ParamValue): string | n
     case 'number': {
       if (!isFiniteNumber(raw)) return `${shown} is not a number, so it loads as the default ${String(out)}`
       if (raw === out) return null
+      if (out === spec.minAboveZero) return `${raw} is above 0 but below ${spec.minAboveZero} (0 = unset), so it loads as ${String(out)}`
       const outside = raw < spec.min || (!spec.rest && raw > spec.max)
       return outside ? `${raw} is outside ${spec.min} to ${spec.max}, so it loads as ${String(out)}` : `${raw} is not a whole step of ${spec.step}, so it loads as ${String(out)}`
     }

@@ -6,7 +6,8 @@
 //                     (core/parts/partParamArgs.ts): a param its `visibleWhen` switch hides is warned about, and
 //                     `length` / `width` / `height` on a part with no param of that name resize it through its own
 //                     resize path (a belt's length lives in its `segments`).
-//                     On the building (core/building/buildingEdit.ts): its size, its wall rules as a JSON list
+//                     On the building (core/building/buildingEdit.ts): its size (`eaveHeight=7` for a 7 m eave), its
+//                     wall rules as a JSON list
 //                     (`rules=[{"wall":"dock_door","run":1,"gap":0,"count":3,"start":2,"doorCount":2,"trailer":true}]`)
 //                     and `openDoors`, the dock doors that start open, by the keys --docks prints
 //                     (`openDoors=18:0,18:1`; '' = all shut). Open doors the new rules no longer cut are dropped.

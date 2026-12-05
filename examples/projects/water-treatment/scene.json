@@ -28,6 +28,7 @@
         "lengthSections": 2,
         "widthSections": 2,
         "heightSections": 1,
+        "eaveHeight": 7,
         "columnSpacing": 0,
         "rules": [
           {

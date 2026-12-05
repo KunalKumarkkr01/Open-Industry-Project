@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { PART_DEFS, SCENE_VERSION } from '../types'
-import type { ParamValue, PartInstance, PartType, SceneJSON } from '../types'
+import { BUILDING_MAX_EAVE_HEIGHT, BUILDING_MIN_EAVE_HEIGHT, PART_DEFS, SCENE_VERSION, buildingEaveHeight } from '../types'
+import type { BuildingPart, ParamValue, PartInstance, PartType, SceneJSON } from '../types'
 import {
   cloneScene,
   createSdkPart,
@@ -149,6 +149,7 @@ describe('createPart', () => {
       lengthSections: 4,
       widthSections: 3,
       heightSections: 1,
+      eaveHeight: 0,
       columnSpacing: 0,
       rules: [], // list (wallRules) default, deep-copied per instance
       floorVisible: true, // booleans
@@ -576,6 +577,7 @@ describe('building', () => {
       lengthSections: 4,
       widthSections: 3,
       heightSections: 1,
+      eaveHeight: 0,
       columnSpacing: 0,
       rules: [],
       floorVisible: true,
@@ -584,6 +586,42 @@ describe('building', () => {
       brightness: 1,
       backgroundColor: '#9fb1c4',
     })
+  })
+
+  // eaveHeight came after documents were saved without it: they load to the eave heightSections gives, as before
+  it('loads a building saved before eaveHeight at its heightSections eave, and round-trips a set eave', () => {
+    const old = createPart('building', 'bld_1', [0, 0, 0]) as BuildingPart
+    delete (old.params as Partial<BuildingPart['params']>).eaveHeight
+    old.params.heightSections = 2
+    const loaded = validateScene({ version: SCENE_VERSION, parts: [old] })
+    expect(loaded.ok && loaded.repairs).toBeUndefined()
+    const back = expectValid(loaded).parts[0] as BuildingPart
+    expect(back.params.eaveHeight).toBe(0)
+    expect(buildingEaveHeight(back.params)).toBe(24)
+
+    const low = createPart('building', 'bld_1', [0, 0, 0]) as BuildingPart
+    low.params.eaveHeight = 7
+    const again = expectValid(validateScene(JSON.parse(serializeScene({ version: SCENE_VERSION, parts: [low] })))).parts[0] as BuildingPart
+    expect(again.params).toEqual(low.params)
+    expect(buildingEaveHeight(again.params)).toBe(7)
+  })
+
+  it('holds a loaded eaveHeight to 0 or the eave range, and says so', () => {
+    const load = (eaveHeight: unknown): { eave: unknown; repairs: string[] } => {
+      const part = createPart('building', 'bld_1', [0, 0, 0])
+      ;(part.params as unknown as Record<string, unknown>).eaveHeight = eaveHeight
+      const res = validateScene({ version: SCENE_VERSION, parts: [part] })
+      return { eave: (expectValid(res).parts[0] as BuildingPart).params.eaveHeight, repairs: (res.ok && res.repairs) || [] }
+    }
+    expect(load(0)).toEqual({ eave: 0, repairs: [] })
+    expect(load(6.5)).toEqual({ eave: 6.5, repairs: [] })
+    expect(load(BUILDING_MIN_EAVE_HEIGHT).eave).toBe(BUILDING_MIN_EAVE_HEIGHT)
+    const tooLow = load(2)
+    expect(tooLow.eave).toBe(BUILDING_MIN_EAVE_HEIGHT)
+    expect(tooLow.repairs.join(' ')).toMatch(/eaveHeight: 2 is above 0 but below 4\.5/)
+    expect(load(-3).eave).toBe(0)
+    expect(load(500).eave).toBe(BUILDING_MAX_EAVE_HEIGHT)
+    expect(load('high')).toEqual({ eave: 0, repairs: [expect.stringMatching(/not a number/)] })
   })
 
   it('rejects a second building', () => {
