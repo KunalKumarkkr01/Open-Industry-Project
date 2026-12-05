@@ -186,7 +186,10 @@ Never hand-edit scene.json; these go through the same checks the editor does.
   exactly; `--cargo 5,10` lists where every box is at those times, with its tilt, heading, velocity and what it touches. Prefer `passed` + `color` probes, tag-vs-tag
   checks and `from`/`until` windows over exact counts at exact times: [project-tests.md](project-tests.md). Each test
   prints how fast it ran (`ran 720s in 72.8s, 9.9x real time`), and long tests run several at a time (`--jobs <n>`
-  sets how many, `--jobs 1` one after another).
+  sets how many, `--jobs 1` one after another). `--sample-hz <n> --csv <dir>` writes each test's run as a dataset
+  CSV, streamed to disk so a run of days fits in the memory of a short one; `--columns <tag,tag,...>` picks its tag
+  columns apart from `--trace`, and `--gzip` writes `<test>.csv.gz` ([project-tests.md](project-tests.md) "The runner").
+  Where a run's time goes, and what was done about it: [perf/test-runner.md](perf/test-runner.md).
 - **`npm run check-flow -- <project-folder> [--seconds N] [--input Tag=v@t] [--json]`** - what physically happened on
   the line: boxes dropped or lost, tipped, eye flickers with the tags that toggled, boxes still on a running
   conveyor. These are facts, never verdicts: a row former's stall is normal accumulation. `test-project` prints the

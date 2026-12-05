@@ -26,13 +26,13 @@ import { openProjectTests } from './lib/projectTestRun.mjs'
 const started = performance.now()
 const args = process.argv.slice(2)
 const USAGE =
-  'usage: npm run test-project -- <project-folder> [--only <file-or-name>] [--trace <tag,tag,...|all>] [--cargo <t,t,...>] [--context <seconds>] [--jobs <n>] [--sample-hz <n> --csv <dir>] [--json]'
+  'usage: npm run test-project -- <project-folder> [--only <file-or-name>] [--trace <tag,tag,...|all>] [--cargo <t,t,...>] [--context <seconds>] [--jobs <n>] [--sample-hz <n> --csv <dir> [--columns <tag,tag,...|all>] [--gzip]] [--json]'
 // the exit codes (docs/project-tests.md "The runner")
 const EXIT_FAILED = 1
 const EXIT_USAGE = 2
 const EXIT_UNRUNNABLE = 3
 // flags that take a value, and the one that does not
-const valued = new Set(['--only', '--trace', '--context', '--cargo', '--jobs', '--sample-hz', '--csv'])
+const valued = new Set(['--only', '--trace', '--context', '--cargo', '--jobs', '--sample-hz', '--csv', '--columns'])
 const flag = (name) => {
   const i = args.indexOf(name)
   return i >= 0 ? (args[i + 1] ?? null) : null
@@ -55,10 +55,16 @@ const cargoTimes = cargoArg === null ? null : cargoArg.split(',').map((t) => Num
 const jobsArg = flag('--jobs')
 const jobs = jobsArg === null ? null : Number(jobsArg)
 // --sample-hz with --csv: a dataset, one CSV per test in <dir>, sampled at a fixed rate (scripts/lib/projectTestRun.mjs).
-// Its tag columns are the --trace tags, or every tag when --trace is not given
+// Its tag columns are the --columns tags, else the --trace tags, else every tag. The rows are spooled to disk as the
+// run goes (scripts/lib/datasetFile.mjs), so a run of days writes its CSV in the memory a short one does
 const sampleHzArg = flag('--sample-hz')
 const sampleHz = sampleHzArg === null ? null : Number(sampleHzArg)
 const csvDir = flag('--csv')
+// --columns: the dataset's tag columns, in this order, or `all` of them; apart from --trace, which prints a trace
+const columnsArg = flag('--columns')
+const columns = columnsArg === null ? null : columnsArg === 'all' ? 'all' : columnsArg.split(',').map((t) => t.trim()).filter(Boolean)
+// --gzip: write <test>.csv.gz
+const gzip = args.includes('--gzip')
 const target = args.find((a, i) => !a.startsWith('--') && !valued.has(args[i - 1]))
 // `ran 720s in 81.4s, 8.8x real time (sim 52.0s, checks 20.1s, setup 9.3s)`: how fast the run was, and whether the
 // time went to the simulation (physics steps and program scans), to reading and checking each step, or to building
@@ -75,6 +81,8 @@ if (
   (jobs !== null && (!Number.isInteger(jobs) || jobs < 1)) ||
   (sampleHz === null) !== (csvDir === null) ||
   (sampleHz !== null && !(sampleHz > 0 && Number.isFinite(sampleHz))) ||
+  ((columnsArg !== null || gzip) && csvDir === null) ||
+  (columns !== null && columns !== 'all' && columns.length === 0) ||
   (traceArg !== null && traceTags !== 'all' && traceTags.length === 0) ||
   (cargoTimes !== null && (cargoTimes.length === 0 || cargoTimes.some((t) => !Number.isFinite(t) || t < 0)))
 ) {
@@ -97,7 +105,7 @@ if (!stats.isDirectory()) {
 // a note is not part of the report: with --json it goes to stderr, so stdout is the JSON alone
 const note = json ? console.error : console.log
 // what a worker needs to open the same tests (scripts/lib/projectTestWorker.mjs)
-const asked = { target, only, traceTags, cargoTimes, context, ...(csvDir !== null ? { dataset: { hz: sampleHz, dir: csvDir } } : {}) }
+const asked = { target, only, traceTags, cargoTimes, context, ...(csvDir !== null ? { dataset: { hz: sampleHz, dir: csvDir, ...(columns !== null ? { columns } : {}), ...(gzip ? { gzip } : {}) } } : {}) }
 const opened = await openProjectTests(asked)
 
 let failures = 0

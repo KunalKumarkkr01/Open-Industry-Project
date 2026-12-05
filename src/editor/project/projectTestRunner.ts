@@ -33,7 +33,7 @@ import { LocalPlcLink } from '../../plc/link/plcLink'
 import { moduleProgram, type PlcModule } from '../../plc/moduleProgram'
 import { wiredBindings } from '../../plc/wiring'
 import { controllerFor, controllerRuns, runnableSource } from '../../plc/controller'
-import { CONTROLLER_SEP, controllerTag, partsForController, tagsForController } from '../../core/io/controllerTag'
+import { CONTROLLER_SEP, controllerTag, partsForController } from '../../core/io/controllerTag'
 import { sceneSettings } from '../../core/scene/scenePlcs'
 import type { Controller } from '../../core/controller'
 import { TaskScheduler } from '../../plc/scanEngine'
@@ -78,6 +78,19 @@ function wiredFields(part: PartInstance): { key: string; section: 'VAR_INPUT' | 
 }
 
 const offValue = (type: string | null): TestValue => (type === 'BOOL' ? false : 0)
+
+/**
+ * Tables laid over each other into one: every key of each, the later table's value winning, each key where it first
+ * appeared. The same table `{ ...a, ...b, ...c }` builds, copied a key at a time, which on tables of a few hundred
+ * tags is about three times as fast as spreading them (docs/perf/test-runner.md).
+ * In: the tables, the bottom one first. Out: a fresh table.
+ * Example: layered([{ a: 1, b: 2 }, { b: 3, c: 4 }]) is { a: 1, b: 3, c: 4 }.
+ */
+export function layered<V>(tables: readonly Readonly<Record<string, V>>[]): Record<string, V> {
+  const out: Record<string, V> = {}
+  for (const t of tables) for (const k in t) out[k] = t[k]!
+  return out
+}
 
 /**
  * Resolve each fault against the scene: which tag keys it forces, and to what. A fault names a device, so
@@ -246,11 +259,59 @@ export function runProjectTest(
     const name = r.controller
     const link = linkFor(name, runnableSource(r.source, r.table), partsForController(scene.parts, name))
     const ctl = new SimController(link)
-    return [{ name, link, ctl, scheduler: new TaskScheduler(ctl, { periodSec: defaultMs / 1000, maxCatchUp: MAX_SCANS_PER_STEP }), out: {} as Record<string, TestValue> }]
+    return [{
+      name,
+      link,
+      ctl,
+      scheduler: new TaskScheduler(ctl, { periodSec: defaultMs / 1000, maxCatchUp: MAX_SCANS_PER_STEP }),
+      out: {} as Record<string, TestValue>,
+      // the link's own output table `out` was built from: it hands back the same frozen table until an output changes
+      outFrom: null as Readonly<Record<string, unknown>> | null,
+      // each of its inputs as the parts spell it (`PLC02::LT201`), for the list of the link's own names `inNames`
+      inNames: null as readonly string[] | null,
+      inKeys: [] as string[],
+    }]
   })
-  /** `tags` with `name` put on every key, as the parts spell another controller's tags */
-  const named = (tags: Readonly<Record<string, unknown>>, name: string): Record<string, SampleValue> =>
-    Object.fromEntries(Object.entries(tags).map(([k, v]) => [controllerTag(name, k), v as SampleValue]))
+  // each controller's tag names as the parts spell them, worked out once a name
+  const spelled = new Map<string, Map<string, string>>()
+  /**
+   * `tags` with `name` put on every key, as the parts spell another controller's tags: the same keys, values and
+   * order as Object.fromEntries over its entries would give, without a pair array a tag.
+   * In: a controller's table and its name. Out: a fresh table. Example: named({ LT201: 2 }, 'PLC02') is { 'PLC02::LT201': 2 }.
+   */
+  const named = (tags: Readonly<Record<string, unknown>>, name: string): Record<string, SampleValue> => {
+    let keys = spelled.get(name)
+    if (!keys) spelled.set(name, (keys = new Map()))
+    const out: Record<string, SampleValue> = {}
+    for (const k in tags) {
+      let key = keys.get(k)
+      if (key === undefined) keys.set(k, (key = controllerTag(name, k)))
+      out[key] = tags[k] as SampleValue
+    }
+    return out
+  }
+  /**
+   * What another controller reads of the step's input table: each of its inputs, under its own name. The link looks up
+   * only its inputs (LocalPlcLink `cycle`), so this hands it the values tagsForController would, without walking every
+   * tag of the line for each controller on each step.
+   * In: the controller's entry of `others` and the input table. Out: a fresh table of its inputs that have a value.
+   * Example: inputsOf(plc02, { 'PLC02::LT201': 3.1, LT101: 2 }) is { LT201: 3.1 } when LT201 is an input of PLC02.
+   * A controller's input with no value in the table is left out, as tagsForController leaves it out.
+   */
+  const inputsOf = (o: { name: string; link: LocalPlcLink; inNames: readonly string[] | null; inKeys: string[] }, inputs: Readonly<Record<string, TestValue>>): Record<string, TestValue> => {
+    const own: Record<string, TestValue> = {}
+    const names = o.link.inputs
+    // (a link bound again has a new list of inputs)
+    if (o.inNames !== names) {
+      o.inNames = names
+      o.inKeys = names.map((t) => controllerTag(o.name, t))
+    }
+    for (let k = 0; k < names.length; k++) {
+      const v = inputs[o.inKeys[k]!]
+      if (v !== undefined) own[names[k]!] = v
+    }
+    return own
+  }
   // Output ownership: the other half of attaching a program, and required.
   //
   // Feeding tag values (setBehaviorInputTags, below) is only what the app's `setTags` does. Attaching also
@@ -275,7 +336,10 @@ export function runProjectTest(
   // on a large line, and the checks read a few of them. So once every checked tag has appeared (TestEvaluator.needsNames) a
   // sample holds the tags the checks and the trace read, each looked up where it is. `wanted` is null for a trace of
   // every tag, and `narrow` false for a program that can only hand over its whole table (the walker).
-  const recorders = [opts?.trace, opts?.dataset].filter((r) => r !== undefined)
+  // A dataset of every tag keeps one row a sample period, so the whole table is built for it on the steps where a row
+  // is due (below) and does not widen what every other step's sample holds.
+  const datasetOfAll = opts?.dataset !== undefined && opts.dataset.tags === null
+  const recorders = [opts?.trace, datasetOfAll ? undefined : opts?.dataset].filter((r) => r !== undefined)
   const wanted = recorders.some((r) => r.tags === null) ? null : [...new Set([...evaluator.reads, ...recorders.flatMap((r) => [...r.tags!])])].filter((k) => k.charCodeAt(0) !== 0)
   const plcRead = wanted && plc ? plc.tagReader(wanted) : null
   // another controller's tags are spelled with its name in front (controllerTag)
@@ -312,6 +376,14 @@ export function runProjectTest(
   // a later input for the same tag replaces it. Sorted so we can drain by time.
   const queue = [...(spec.inputs ?? [])].sort((a, b) => a.at - b.at)
   const overlay: Record<string, TestValue> = {}
+  // counts the scheduled inputs applied to `overlay`, which is written in place: what the parts' table below was built
+  // from is told by this number
+  let overlayRev = 0
+  // The table the parts are handed (PLC outputs, the overlay, the faults on their side), and what it was built from.
+  // Built again only when one of those is another table; else the bus is handed the same object, which it knows at once
+  // to hold the same values (BehaviorBus.setInputTags).
+  let toParts: Readonly<Record<string, TestValue>> | null = null
+  const toPartsFrom = { plcOut: null as unknown, outs: others.map(() => null as unknown), overlayRev: -1, faultToPart: null as unknown }
   // Nothing is scheduled yet and no fault is declared: each side reads the other's table as it stands, with no copy
   // of it made. False from the first scheduled input on.
   let plain = faults.length === 0
@@ -334,6 +406,7 @@ export function runProjectTest(
       while (queue.length > 0 && queue[0]!.at <= time + EPS) {
         const inp = queue.shift()!
         overlay[inp.tag] = inp.value
+        overlayRev++
         plain = false
       }
 
@@ -348,7 +421,10 @@ export function runProjectTest(
       // PLC scan (part→PLC inputs = the parts' tags of the last step + the test overlay); outputs hold between scans.
       // Not before the parts' first step, which is when they first publish: Play's rule (sim/plcHost.ts interleave)
       if (ctl && scheduler && world.stepCount > 0) {
-        const inputs = plain ? worldTags : { ...worldTags, ...overlay, ...faultToPlc }
+        // The overlay and the faults are written over the parts' table itself: it is this step's own (a fresh one each
+        // step, read again by nothing once the next is taken), and it ends up with the keys, the values and the key
+        // order a copy of it with them spread over would have, without copying every tag of the line each step
+        const inputs = plain ? worldTags : Object.assign(worldTags as Record<string, TestValue>, overlay, faultToPlc)
         ctl.setExternalInputs(inputs)
         // what a part reads of the controller's inputs (ctx.readPlcInput): the faulted table, as in Play
         world.setBehaviorPlcInputs(inputs as Record<string, TestValue>)
@@ -357,8 +433,15 @@ export function runProjectTest(
         // the link's own table: frozen, and the same one until an output changes (LocalPlcLink)
         if (scanned) plcOut = ctl.processImage.outputs as Readonly<Record<string, TestValue>>
         for (const o of others) {
-          o.ctl.setExternalInputs(tagsForController(inputs, o.name))
-          if (o.scheduler.advance(dt).scans > 0) o.out = named(o.ctl.processImage.outputs, o.name) as Record<string, TestValue>
+          o.ctl.setExternalInputs(inputsOf(o, inputs))
+          if (o.scheduler.advance(dt).scans > 0) {
+            // named again only when the link built another output table: the same table holds the same values
+            const outputs = o.ctl.processImage.outputs
+            if (outputs !== o.outFrom) {
+              o.outFrom = outputs
+              o.out = named(outputs, o.name) as Record<string, TestValue>
+            }
+          }
         }
         if (ls && lsCtl && lsScheduler && plc && lsPlc) {
           lsCtl.setExternalInputs(inputs)
@@ -388,7 +471,20 @@ export function runProjectTest(
       // PLC outputs + the test overlay drive the parts, then advance the physics one tick
       // (the bus keeps its table when the one handed to it holds the same values, so the link's own table costs nothing
       // on a step where no output changed)
-      const toParts = plain && others.length === 0 ? plcOut : { ...plcOut, ...Object.assign({}, ...others.map((o) => o.out)), ...overlay, ...faultToPart }
+      if (plain && others.length === 0) toParts = plcOut
+      else if (
+        toParts === null ||
+        toPartsFrom.plcOut !== plcOut ||
+        toPartsFrom.overlayRev !== overlayRev ||
+        toPartsFrom.faultToPart !== faultToPart ||
+        others.some((o, k) => o.out !== toPartsFrom.outs[k])
+      ) {
+        toParts = layered([plcOut, ...others.map((o) => o.out), overlay, faultToPart])
+        toPartsFrom.plcOut = plcOut
+        toPartsFrom.overlayRev = overlayRev
+        toPartsFrom.faultToPart = faultToPart
+        others.forEach((o, k) => (toPartsFrom.outs[k] = o.out))
+      }
       world.setBehaviorInputTags(toParts as Record<string, TestValue>)
       const t1 = performance.now()
       world.step()
@@ -406,17 +502,23 @@ export function runProjectTest(
       const probed = frame ? probes.values(frame, needsMarks ? world.cargoMarks() : undefined) : NO_FAULT
       // A faulted input reads what the PLC reads (stuck, or lost to comms) - what the device really sensed is a probe's
       // to say. A dead actuator's command reads what the PLC commanded: the program's own view, from its watch.
+      /** every tag of the step, each from the last layer that holds it (and the equipment faults' tags) */
+      const wholeSample = (): Record<string, SampleValue> => {
+        const whole: Record<string, SampleValue> = layered<SampleValue>([
+          worldTags,
+          ...(plc ? [plc.tagView as Record<string, SampleValue>] : []),
+          ...others.map((o) => named(o.link.tagView, o.name)),
+          overlay,
+          faultToPlc,
+          probed,
+        ])
+        for (const k of equipmentTags) if (!Object.hasOwn(whole, k)) whole[k] = Object.hasOwn(faultToPart, k) ? faultToPart[k]! : 0
+        return whole
+      }
       let sample: Record<string, SampleValue>
-      if (!narrow || evaluator.needsNames) {
-        sample = {
-          ...worldTags,
-          ...(plc ? (plc.tagView as Record<string, SampleValue>) : {}),
-          ...Object.assign({}, ...others.map((o) => named(o.link.tagView, o.name))),
-          ...overlay,
-          ...faultToPlc,
-          ...probed,
-        }
-      } else {
+      const sampledWhole = !narrow || evaluator.needsNames
+      if (sampledWhole) sample = wholeSample()
+      else {
         // the same table, for the keys that are read: each from the last of those layers that holds it
         sample = {}
         const fromPlc = plcRead?.()
@@ -434,14 +536,17 @@ export function runProjectTest(
           if (v !== undefined) sample[key] = v as SampleValue
         }
         Object.assign(sample, probed)
+        for (const k of equipmentTags) if (!Object.hasOwn(sample, k)) sample[k] = Object.hasOwn(faultToPart, k) ? faultToPart[k]! : 0
       }
-      for (const k of equipmentTags) if (!Object.hasOwn(sample, k)) sample[k] = Object.hasOwn(faultToPart, k) ? faultToPart[k]! : 0
       evaluator.sample(simTime, sample)
-      if (opts?.dataset) {
+      // a step that keeps no row is skipped whole: the sampler would only find no row due
+      if (opts?.dataset && opts.dataset.due(simTime)) {
         // the true value is the part's reading this step's faults were applied to, the one the PLC read without them
         const truth: Record<string, SampleValue> = {}
         for (const k of touched) if (Object.hasOwn(liveToPlc, k)) truth[k] = liveToPlc[k]!
-        opts.dataset.sample(simTime, { tags: sample, truth, active: (spec.faults ?? []).map((f) => faultActive(f, time)) })
+        // a dataset of every tag reads the whole table, which the checks' sample holds only while it is whole
+        const tags = datasetOfAll && !sampledWhole ? wholeSample() : sample
+        opts.dataset.sample(simTime, { tags, truth, active: (spec.faults ?? []).map((f) => faultActive(f, time)) })
       }
       if (frame) opts?.onFrame?.(frame, frameExtras)
       // the trace also shows each fault coming and going (`actuatorDead(m1)  FALSE -> 1.000s TRUE`), so a failure's

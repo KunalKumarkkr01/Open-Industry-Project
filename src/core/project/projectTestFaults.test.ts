@@ -192,4 +192,14 @@ describe('DatasetSampler', () => {
     expect(s.csv()).toBe('t,a,b,label\n0,"x,y",2,normal\n0.25,"x,y",2,normal\n0.5,"x,y",2,normal\n')
     expect(() => new DatasetSampler(0, 'all', [])).toThrow(/positive number/)
   })
+
+  it('says when a row is due, and keeps none on a step before it', () => {
+    const s = new DatasetSampler(2, 'all', [])
+    expect(s.due(0)).toBe(true)
+    s.sample(0, { tags: { a: 1 }, truth: {}, active: [] })
+    expect(s.due(0.25)).toBe(false)
+    s.sample(0.25, { tags: { a: 2 }, truth: {}, active: [] })
+    expect(s.length).toBe(1)
+    expect(s.due(0.5 - 1e-12)).toBe(true) // within the sampler's tolerance of 0.5 s
+  })
 })
