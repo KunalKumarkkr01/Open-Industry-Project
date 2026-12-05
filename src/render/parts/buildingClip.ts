@@ -5,6 +5,13 @@ import type { Matrix4 } from 'three'
 const ON_CUT = 1e-5
 
 /**
+ * A plane a module's geometry is cut by, in the module's frame: the cut keeps every point where
+ * a * x + b * y + c * z + d <= 0. [0, 1, 0, -h] keeps what is at or below height h; a sloped plane keeps what is under a
+ * roof's pitch.
+ */
+export type CutPlane = readonly [a: number, b: number, c: number, d: number]
+
+/**
  * The part of a module's geometry at or below a height, for a wall layer cut short of its full 12 m (a building
  * whose eave is not a whole number of layers, core/types/base.ts buildingWallLayers). Every triangle wholly below the
  * cut is kept, every one wholly above it is dropped, and each one the cut crosses is clipped to it. A new corner on
@@ -22,13 +29,31 @@ const ON_CUT = 1e-5
  * Example: clipBelow(child.geometry, child.local, tpl.anchor.y + 7) is a 12 m wall module's lowest 7 m.
  */
 export function clipBelow(geometry: BufferGeometry, local: Matrix4, cutY: number): BufferGeometry {
+  return clipBelowPlane(geometry, local, [0, 1, 0, -cutY])
+}
+
+/**
+ * The part of a module's geometry on the kept side of any plane: clipBelow's cut, tilted. A gable wall under a pitched
+ * roof is cut by the roof's two slopes in turn, which keeps what is under both.
+ * In: the geometry, its transform into the module frame, and the plane in that frame. Out: a new geometry, or the
+ * source itself when nothing of it lies beyond the plane.
+ * Example: clipBelowPlane(g, local, [0, 1, 0.1, -8]) keeps what is under y = 8 - 0.1 z, a roof falling toward +z.
+ */
+export function clipBelowPlane(geometry: BufferGeometry, local: Matrix4, plane: CutPlane): BufferGeometry {
+  const [a, b, c, d] = plane
   const pos = geometry.getAttribute('position')
   const n = pos.count
   const e = local.elements
   const above = new Float64Array(n)
   let anyAbove = false
   for (let i = 0; i < n; i++) {
-    above[i] = e[1]! * pos.getX(i) + e[5]! * pos.getY(i) + e[9]! * pos.getZ(i) + e[13]! - cutY
+    const x = pos.getX(i)
+    const y = pos.getY(i)
+    const z = pos.getZ(i)
+    const mx = e[0]! * x + e[4]! * y + e[8]! * z + e[12]!
+    const my = e[1]! * x + e[5]! * y + e[9]! * z + e[13]!
+    const mz = e[2]! * x + e[6]! * y + e[10]! * z + e[14]!
+    above[i] = a * mx + b * my + c * mz + d
     if (above[i]! > ON_CUT) anyAbove = true
   }
   if (!anyAbove) return geometry
@@ -95,7 +120,7 @@ export function clipBelow(geometry: BufferGeometry, local: Matrix4, cutY: number
   const clipped = new BufferGeometry()
   for (const { name, size, values } of lists) clipped.setAttribute(name, new BufferAttribute(new Float32Array(values), size))
   clipped.setIndex(new BufferAttribute(count > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1))
-  clipped.name = `${geometry.name || 'module'}:cut${cutY.toFixed(2)}`
+  clipped.name = `${geometry.name || 'module'}:cut${plane.map((v) => v.toFixed(3)).join(',')}`
   clipped.computeBoundingBox()
   clipped.computeBoundingSphere()
   return clipped

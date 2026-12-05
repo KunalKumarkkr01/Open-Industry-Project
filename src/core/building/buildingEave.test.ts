@@ -17,6 +17,7 @@ import type { BuildingPart } from '../types'
 import { BUILDING_ROOF_DECK_RISE, interiorColumnHeight } from './buildingColumns'
 import { DOCK_OPENING_HEIGHT } from './buildingDocks'
 import { editBuildingParams } from './buildingEdit'
+import { portalDeckUnderside } from './buildingRoof'
 
 /** a 2 x 2 building, the WTP-B hall's size, with its eave set (undefined = left unset, as an older document has it) */
 function hall(eaveHeight?: number, heightSections = 1): BuildingPart {
@@ -106,5 +107,13 @@ describe('the doors of the lowest building', () => {
     const wallTop = BUILDING_MIN_EAVE_HEIGHT + BUILDING_HALF_WALL_HEIGHT
     expect(glbTop('dockDoor/DockDoor', 'Door') + DOCK_OPENING_HEIGHT).toBeLessThan(wallTop)
     expect(glbTop('dockDoor/DockDoor', 'Frame')).toBeLessThan(wallTop)
+  })
+
+  it("raises an open dock door under a portal roof's sheeting at the WTP-B hall's 7 m eave", () => {
+    // a portal roof has no deep band to take the door's tracks: they are cut at the roof (render/parts/building.ts),
+    // and the raised leaf must stay under the sheeting even at the eave wall, where the roof is lowest
+    const portal = hall(7)
+    portal.params.roofStyle = 'portal'
+    expect(glbTop('dockDoor/DockDoor', 'Door') + DOCK_OPENING_HEIGHT).toBeLessThan(portalDeckUnderside(portal.params, 10))
   })
 })

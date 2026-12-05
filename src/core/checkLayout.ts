@@ -261,7 +261,8 @@ function columnFindings(parts: readonly PartInstance[]): LayoutFinding[] {
   const cols = interiorColumns(building)
   if (cols.length === 0) return []
   const baseY = building.position[1]
-  const topY = baseY + interiorColumnHeight(building)
+  // the tallest column: under a portal roof the columns nearer the ridge stand taller
+  const topY = baseY + Math.max(...cols.map((c) => interiorColumnHeight(building, c.z)))
   const world = cols.map((c) => toWorldXZ(building, c.x, c.z))
   const half = INTERIOR_COLUMN_SIZE / 2 - COLUMN_TOUCH
   const out: LayoutFinding[] = []

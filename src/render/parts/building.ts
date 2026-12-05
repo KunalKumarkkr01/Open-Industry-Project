@@ -45,7 +45,10 @@ import { bumpStructureVersion } from './structureRev'
 import { bumpPoseRev } from './poseRev'
 import { dressGlass } from '../metalEnvironment'
 import { TRIM_END, TRIM_START, trimmedEnds } from './buildingCorners'
-import { clipBelow } from './buildingClip'
+import { clipBelowPlane } from './buildingClip'
+import type { CutPlane } from './buildingClip'
+import { buildingRoofStyle, portalNearestPurlin, portalPurlinUnderside, PORTAL_EAVE_BAND } from '../../core/building/buildingRoof'
+import { moduleCutPlane, portalRoofLayout, portalWallPlanes } from './portalRoof'
 import { WALL_SIDES, WALL_SIDES_NONE_HIDDEN, wallAutoHide, wallSidesDiffer, wantsWallAutoHide } from './wallAutoHide'
 import type { WallSide, WallSidesHidden } from './wallAutoHide'
 
@@ -72,6 +75,16 @@ const INTERIOR_GUARD_HEIGHT = 1.2
 // speed ~4 m/s over the 3.1 m travel, dockDoor.ts DOOR_TRAVEL, ≈ 1.3). Scale it
 // with the travel: the door's linear speed is what should stay fast
 const DOCK_OPEN_SPEED = 1.3
+// a portal roof's steel (rafters and purlins), painted the grey-blue of the truss roof's framing, and its flashings
+const PORTAL_STEEL_COLOR = 0x5f6873
+const PORTAL_TRIM_COLOR = 0xa9afb6
+// Under a portal roof the roof modules' lamp and fan hang from the purlin nearest them, their hangers cut at its
+// underside: from there to the fixture's bottom is this far. The lamp is ~0.45 m deep on a ~0.55 m pair of cables, the
+// fan ~0.95 m deep on a ~0.35 m rod (measured off Roof_B.glb's Mat_Light and Mat_Fan).
+const PORTAL_LAMP_DROP = 1.0
+const PORTAL_FAN_DROP = 1.3
+/** the roof modules' hung fixtures, by glTF material name: what a portal roof keeps of Roof_B, and their drops */
+const PORTAL_FIXTURES: Record<string, number> = { Mat_Light: PORTAL_LAMP_DROP, Mat_Fan: PORTAL_FAN_DROP }
 
 // the GLBs ship placeholder colors; the look comes from material remaps -
 // apply the BaseColor sets by glTF material name
@@ -456,6 +469,10 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
   const columnMat = new MeshStandardMaterial({ color: 0x848b94, metalness: 0.15, roughness: 0.7 })
   const baseMat = new MeshStandardMaterial({ color: 0x3c4148, metalness: 0.1, roughness: 0.8 })
   const roofMat = new MeshStandardMaterial({ color: 0xa8adb3, metalness: 0.05, roughness: 0.85 })
+  // a portal roof's (portalRoof.ts): lit live like the truss roof, its sheeting the truss deck's Roof_01 look
+  const portalSteelMat = new MeshStandardMaterial({ name: 'PortalSteel', color: PORTAL_STEEL_COLOR, metalness: 0.3, roughness: 0.6 })
+  const portalTrimMat = new MeshStandardMaterial({ name: 'PortalTrim', color: PORTAL_TRIM_COLOR, metalness: 0.2, roughness: 0.6 })
+  const portalDeckMat = new MeshStandardMaterial({ name: 'PortalDeck', map: buildingTexture('Roof_01'), metalness: 0.15, roughness: 0.85 })
 
   const group = new Group()
   group.userData.partId = part.id
@@ -519,9 +536,9 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
 
   const layoutInterior = (p: BuildingPart): void => {
     const cols = interiorColumns(p)
-    // up to the tiled roof's deck; the procedural stand-in's flat roof sits at the eave, so for the second
-    // before the modules load the columns stop there instead of poking through it
-    const h = modules ? interiorColumnHeight(p) : buildingEaveHeight(p.params)
+    // up to the tiled roof's deck, or a portal roof's rafter; the procedural stand-in's flat roof sits at the eave, so
+    // for the second before the modules load the columns stop there instead of poking through it
+    const heightAt = (z: number): number => (modules ? interiorColumnHeight(p, z) : buildingEaveHeight(p.params))
     interiorSteel = interiorBank(interiorSteel, interiorSteelMat, cols.length * 3, 'InteriorColumns')
     interiorGuard = interiorBank(interiorGuard, interiorGuardMat, cols.length, 'InteriorColumnGuards')
     const S = INTERIOR_COLUMN_SIZE
@@ -534,6 +551,7 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     let steel = 0
     let guard = 0
     for (const { x, z } of cols) {
+      const h = heightAt(z)
       if (interiorSteel) {
         put(interiorSteel, steel++, x - S / 2 + INTERIOR_FLANGE / 2, h / 2, z, INTERIOR_FLANGE, h, S)
         put(interiorSteel, steel++, x + S / 2 - INTERIOR_FLANGE / 2, h / 2, z, INTERIOR_FLANGE, h, S)
@@ -606,26 +624,35 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
   const glbMats: Material[] = []
   let tintMats: Material[] = [wallMat, columnMat, baseMat]
 
-  // A cut wall layer's geometry (buildingClip.ts), by source geometry, for the one cut height the building has now
-  // (only its top layer is ever cut). Owned here, not shared: a new height retires the old cuts.
-  const cutGeometry = new Map<BufferGeometry, BufferGeometry>()
-  let cutGeometryHeight: number | undefined
+  // Cut module geometry (buildingClip.ts): a wall layer cut short at the eave, and under a portal roof the walls,
+  // bands and hung fixtures cut at the roof. Keyed by source geometry and module-frame plane, so one source cut two
+  // ways (a Wall_C cell of a cut layer, and a gable cut along the roof) gets two cuts. Owned here, not shared; a
+  // rebuild retires the cuts it no longer draws.
+  const cutGeometry = new Map<string, { source: BufferGeometry; cut: BufferGeometry }>()
+  let cutsDrawn = new Set<string>()
 
-  /** forget the cut geometry, retiring every cut that is not its own source (a recorded bundle may still draw it) */
-  const retireCuts = (): void => {
-    for (const [source, cut] of cutGeometry) if (cut !== source) retireGeometry(cut)
-    cutGeometry.clear()
-  }
-
-  /** `geometry` cut at module-frame height `cutY` (clipBelow), made once per source while the cut height holds */
-  const cutModuleGeometry = (geometry: BufferGeometry, local: Matrix4, cutY: number): BufferGeometry => {
-    let cut = cutGeometry.get(geometry)
-    if (!cut) {
-      cut = clipBelow(geometry, local, cutY)
-      cutGeometry.set(geometry, cut)
+  /** forget the cuts not in `keep`, retiring every one that is not its own source (a recorded bundle may still draw it) */
+  const retireCuts = (keep: ReadonlySet<string> = new Set()): void => {
+    for (const [key, { source, cut }] of cutGeometry) {
+      if (keep.has(key)) continue
+      if (cut !== source) retireGeometry(cut)
+      cutGeometry.delete(key)
     }
-    return cut
   }
+
+  /** `geometry` cut by a module-frame plane (clipBelowPlane), made once per source and plane */
+  const cutModuleGeometry = (geometry: BufferGeometry, local: Matrix4, plane: CutPlane): BufferGeometry => {
+    const key = `${geometry.uuid}|${plane.map((v) => v.toFixed(6)).join(',')}`
+    cutsDrawn.add(key)
+    let entry = cutGeometry.get(key)
+    if (!entry) {
+      entry = { source: geometry, cut: clipBelowPlane(geometry, local, plane) }
+      cutGeometry.set(key, entry)
+    }
+    return entry.cut
+  }
+  // the portal roof's sheeting (portalRoofLayout), owned here: retired when the roof is rebuilt
+  let portalDeckGeometry: BufferGeometry | null = null
 
   // the baked-light wall materials, one per (glTF material name, perimeter side): a side has its own
   // lightmap. Stable across rebuilds, so a material's uuid (its warm pipeline, its static-fold bucket)
@@ -763,6 +790,8 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     trims?: readonly number[],
     /** a cut layer's height, metres above its base: every placement draws the module's lowest `cut` metres */
     cut?: number,
+    /** building-local planes every child is cut by, UNCUT_MATERIALS included: a portal roof's (portalWallPlanes) */
+    roofCut?: readonly CutPlane[],
   ): void => {
     if (placements.length === 0) return
     for (const child of tpl.children) {
@@ -773,7 +802,8 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
       const byGeometry = new Map<BufferGeometry, Matrix4[]>()
       for (let k = 0; k < placements.length; k++) {
         const whole = child.trimmed?.[trims?.[k] ?? 0] ?? child.geometry
-        const geometry = cutY === undefined ? whole : cutModuleGeometry(whole, child.local, cutY)
+        let geometry = cutY === undefined ? whole : cutModuleGeometry(whole, child.local, [0, 1, 0, -cutY])
+        for (const plane of roofCut ?? []) geometry = cutModuleGeometry(geometry, child.local, moduleCutPlane(plane, placements[k]!))
         const list = byGeometry.get(geometry)
         if (list) list.push(placements[k]!)
         else byGeometry.set(geometry, [placements[k]!])
@@ -812,6 +842,67 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     parent.add(im)
   }
 
+  /** one instanced bank of unit boxes, lit live and never picked, as the truss roof's modules are */
+  const addBoxBank = (parent: Group, mat: Material, matrices: readonly Matrix4[], name: string): void => {
+    const im = new InstancedMesh(unitBox, mat, bucketCapacity(matrices.length))
+    im.name = name
+    im.count = matrices.length
+    im.castShadow = false
+    im.receiveShadow = false
+    im.raycast = noRaycast
+    matrices.forEach((m, k) => im.setMatrixAt(k, m))
+    im.instanceMatrix.needsUpdate = true
+    im.computeBoundingSphere()
+    parent.add(im)
+  }
+
+  /**
+   * A portal roof (core/building/buildingRoof.ts) into the roof group: the rafters, purlins, trim and sheeting of
+   * portalRoofLayout, and Roof_B's lamp and fan in every 10 m cell as the truss roof hangs them, each moved onto the
+   * purlin nearest it and hung a short drop under it, its hanger cut at the purlin.
+   * In: the modules, the roof group, the building's size in sections and its -X/-Z corner. Out: nothing; the group holds it.
+   * Example: rebuildTiled calls buildPortalRoof(mods, tiledRoof, L, W, x0, z0) in place of the Roof_A/B modules.
+   */
+  const buildPortalRoof = (mods: ModuleSet, parent: Group, L: number, W: number, x0: number, z0: number): void => {
+    const p = current.params
+    const layout = portalRoofLayout(p)
+    if (portalDeckGeometry) retireGeometry(portalDeckGeometry)
+    portalDeckGeometry = layout.deck
+    addBoxBank(parent, portalSteelMat, layout.rafters, 'PortalRafters')
+    addBoxBank(parent, portalSteelMat, layout.purlins, 'PortalPurlins')
+    addBoxBank(parent, portalTrimMat, layout.trim, 'PortalTrim')
+    const deck = new Mesh(layout.deck, portalDeckMat)
+    deck.name = 'PortalDeck'
+    deck.castShadow = false
+    deck.receiveShadow = false
+    deck.raycast = noRaycast
+    parent.add(deck)
+
+    const eave = buildingEaveHeight(p)
+    const box = new Box3()
+    for (const child of mods.roofB.children) {
+      const drop = matNamesOf(child).map((n) => PORTAL_FIXTURES[n]).find((d) => d !== undefined)
+      if (drop === undefined) continue
+      const fixture: ModuleTemplate = { ...mods.roofB, children: [child] }
+      // one row of cells at a time: a row's fixtures share a purlin, so they share a cut and a bank
+      for (let j = 0; j < W; j++) {
+        const placements: Matrix4[] = []
+        let hangFrom = 0
+        for (let i = 0; i < L; i++) {
+          const cell = placeModule(mods.roofB, x0 + i * SECTION, eave, z0 + j * SECTION, 0)
+          if (!child.geometry.boundingBox) child.geometry.computeBoundingBox()
+          box.copy(child.geometry.boundingBox!)
+          box.applyMatrix4(tmpMat2.multiplyMatrices(cell, child.local))
+          const z = (box.min.z + box.max.z) / 2
+          const purlinZ = portalNearestPurlin(p, z)
+          hangFrom = portalPurlinUnderside(p, purlinZ)
+          placements.push(new Matrix4().makeTranslation(0, hangFrom - drop - box.min.y, purlinZ - z).multiply(cell))
+        }
+        addModule(parent, fixture, placements, { pickable: false, receive: false, tint: false, wall: false }, undefined, undefined, [[0, 1, 0, -hangFrom]])
+      }
+    }
+  }
+
   // tiling: corner-anchored 10 m cells, modules face
   // inward (-Z edge yaw 0, +Z yaw PI, -X yaw +PI/2, +X yaw -PI/2); targets are
   // chosen so the rotated run still spans its cell and z=0 hugs the footprint
@@ -822,11 +913,12 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     // geometry, a building had before eaveHeight existed)
     const topLayer = layers[layers.length - 1]!
     const cutHeight = topLayer.height < BUILDING_FULL_WALL_HEIGHT ? topLayer.height : undefined
-    if (cutHeight !== cutGeometryHeight) {
-      retireCuts()
-      cutGeometryHeight = cutHeight
-    }
+    // every cut this rebuild draws is noted as it is asked for; the rest are retired once it is done
+    cutsDrawn = new Set()
     const groundCut = layers.length === 1 ? cutHeight : undefined
+    // a portal roof cuts the gables along its slopes, and the dock doors' hardware with them; the truss roof cuts nothing
+    const portal = buildingRoofStyle(current.params) === 'portal'
+    const roofCut = portal ? portalWallPlanes(current.params) : undefined
     const quarters = quarterTurns(current.rotationY)
     const lit = (side: WallSide): WallSide => litSide(side, quarters)
     const x0 = (-L * SECTION) / 2
@@ -939,18 +1031,23 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
       addModule(into, mods.personnelDoor, doors[side], wallOpts)
     }
 
-    // gable ends + any C-variant wall cells (all Wall_C); the roof sits straight on the top wall layer
+    // gable ends + any C-variant wall cells (all Wall_C); the roof sits straight on the top wall layer. Under a portal
+    // roof the gables are cut along its slopes, so they draw from banks of their own
     const wallC: Record<WallSide, Matrix4[]> = emptySides<Matrix4[]>(() => [])
     const wallCTrims: Record<WallSide, number[]> = emptySides<number[]>(() => [])
+    const gableC: Record<WallSide, Matrix4[]> = emptySides<Matrix4[]>(() => [])
+    const gableTrims: Record<WallSide, number[]> = emptySides<number[]>(() => [])
     for (const side of WALL_SIDES) {
       wallC[side].push(...placementsByCut[0].C[side])
       wallCTrims[side].push(...trimsByCut[0].C[side])
     }
-    gables(wallC, wallCTrims, mods.wallC, eave)
+    if (portal) gables(gableC, gableTrims, mods.wallC, eave)
+    else gables(wallC, wallCTrims, mods.wallC, eave)
     for (const side of WALL_SIDES) {
       const wallOpts = { pickable: true, receive: true, tint: true, wall: lit(side) } as const
       addModule(sides[side], mods.wallC, wallC[side], wallOpts, wallCTrims[side])
       addModule(sides[side], mods.wallC, placementsByCut[1].C[side], wallOpts, trimsByCut[1].C[side], cutHeight)
+      addModule(sides[side], mods.wallC, gableC[side], wallOpts, gableTrims[side], undefined, roofCut)
     }
 
     // (re)build the dock-door bays for this layout
@@ -970,10 +1067,11 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
         const tpl = cell.doorCount === 2 ? mods.dockB : mods.dockA
         surrounds[cell.doorCount === 2 ? 'B' : 'A'][wallSide(cell.yaw)].push(placeModule(tpl, cell.x, 0, cell.z, cell.yaw))
       }
-      // a ground layer cut short (a one-layer building under 12 m) cuts the surround's cladding with it
+      // a ground layer cut short (a one-layer building under 12 m) cuts the surround's cladding with it; a portal roof,
+      // with no deep wall band over the eave, cuts the door's lift tracks where they meet it
       for (const side of WALL_SIDES) {
-        addModule(sides[side], mods.dockA, surrounds.A[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, undefined, groundCut)
-        addModule(sides[side], mods.dockB, surrounds.B[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, undefined, groundCut)
+        addModule(sides[side], mods.dockA, surrounds.A[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, undefined, groundCut, roofCut)
+        addModule(sides[side], mods.dockB, surrounds.B[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, undefined, groundCut, roofCut)
       }
       for (const cell of dockCells) {
         const bay = createDockDoorBay(dockAssets!, {
@@ -1008,18 +1106,26 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
       roofABand.nz.push(front)
       roofABand.pz.push(back)
     }
-    // the eave-edge wall band belongs to the run below it, not the roof (ModuleSet.roofAWall)
+    // the eave-edge wall band belongs to the run below it, not the roof (ModuleSet.roofAWall). Under a portal roof
+    // it is cut to the band that stands under the sheeting
     for (const side of ['nz', 'pz'] as const) {
-      addModule(sides[side], mods.roofAWall, roofABand[side], { pickable: true, receive: true, tint: true, wall: lit(side) })
+      addModule(sides[side], mods.roofAWall, roofABand[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, undefined, portal ? PORTAL_EAVE_BAND : undefined)
     }
-    const roofB: Matrix4[] = []
-    for (let i = 0; i < L; i++) {
-      for (let j = 1; j < W - 1; j++) {
-        roofB.push(placeModule(mods.roofB, x0 + i * SECTION, eave, z0 + j * SECTION, 0))
+    if (portal) {
+      buildPortalRoof(mods, tiledRoof, L, W, x0, z0)
+    } else {
+      if (portalDeckGeometry) retireGeometry(portalDeckGeometry)
+      portalDeckGeometry = null
+      const roofB: Matrix4[] = []
+      for (let i = 0; i < L; i++) {
+        for (let j = 1; j < W - 1; j++) {
+          roofB.push(placeModule(mods.roofB, x0 + i * SECTION, eave, z0 + j * SECTION, 0))
+        }
       }
+      addModule(tiledRoof, mods.roofA, roofA, { pickable: false, receive: false, tint: false, wall: false })
+      addModule(tiledRoof, mods.roofB, roofB, { pickable: false, receive: false, tint: false, wall: false })
     }
-    addModule(tiledRoof, mods.roofA, roofA, { pickable: false, receive: false, tint: false, wall: false })
-    addModule(tiledRoof, mods.roofB, roofB, { pickable: false, receive: false, tint: false, wall: false })
+    retireCuts(cutsDrawn)
 
     // Static fold: collapse the small static meshes (wall skins, trailers, leveler
     // surrounds) into one draw per material/layer/shadow bucket - a JS-issued draw
@@ -1054,7 +1160,8 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     // into the rebuild key; the open state animates via tick instead
     // ...and the yaw's quarter turn, which picks each run's world-facing lightmap (litSide)
     layoutFloor(lengthSections, widthSections)
-    const key = `${lengthSections}|${widthSections}|${eave}|${quarterTurns(p.rotationY)}|${JSON.stringify(p.params.rules ?? [])}`
+    const roofStyle = buildingRoofStyle(p.params)
+    const key = `${lengthSections}|${widthSections}|${eave}|${roofStyle}|${quarterTurns(p.rotationY)}|${JSON.stringify(p.params.rules ?? [])}`
     if (key !== builtKey) {
       builtKey = key
       if (modules) rebuildTiled(modules, lengthSections, widthSections, eave)
@@ -1062,7 +1169,7 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     }
     // the column grid is independent of the shell's tiling, so it has its own key (and survives the
     // procedural -> tiled swap untouched)
-    const colKey = `${lengthSections}|${widthSections}|${eave}|${p.params.columnSpacing ?? 0}`
+    const colKey = `${lengthSections}|${widthSections}|${eave}|${roofStyle}|${p.params.columnSpacing ?? 0}`
     if (colKey !== interiorKey) {
       interiorKey = colKey
       layoutInterior(p)
@@ -1257,7 +1364,7 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     },
     dispose(): void {
       disposed = true
-      for (const mat of [floorMat, wallMat, columnMat, baseMat, roofMat, interiorSteelMat, interiorGuardMat, ...glbMats]) mat.dispose()
+      for (const mat of [floorMat, wallMat, columnMat, baseMat, roofMat, interiorSteelMat, interiorGuardMat, portalSteelMat, portalTrimMat, portalDeckMat, ...glbMats]) mat.dispose()
       for (const mat of dockMats.values()) mat.dispose() // bay materials are cache-owned here
       for (const mat of bakedMats.values()) mat.dispose()
       // mesh-only retire: the banks draw module-shared geometry (gpuRetire.ts)
@@ -1269,6 +1376,7 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
       for (const bay of bays) bay.dispose()
       retireGeometry(floor.geometry)
       retireCuts()
+      if (portalDeckGeometry) retireGeometry(portalDeckGeometry)
       const groups = [
         ...WALL_SIDES.map((side) => wallSideGroups?.[side]),
         ...WALL_SIDES.map((side) => dockSideGroups?.[side]),

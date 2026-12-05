@@ -23,10 +23,29 @@ const envV8 = (p) => p.map(envR8)
 
 /**
  * The built-in building's floor centre and the inside faces of its walls (2 x 2 sections of 10 m, 0.4 m walls), its
- * eave (the scene's bld_1 eaveHeight) and the underside of its roof trusses, whose lower chords hang 1.875 m above
- * the eave (the Roof_A/B modules).
+ * eave (the scene's bld_1 eaveHeight) and the top of the roof steel the hall's lights hang from: the underside of the
+ * portal roof's sheeting over the ridge (envHangY), the highest the hall's dressing reaches.
  */
-export const ENV_HALL = { cx: 0.8, cz: 2.6, x0: -9.0, x1: 10.6, z0: -7.2, z1: 12.4, eave: 7, trussY: 8.875 }
+export const ENV_HALL = { cx: 0.8, cz: 2.6, x0: -9.0, x1: 10.6, z0: -7.2, z1: 12.4, eave: 7, trussY: 8.70462273 }
+
+/**
+ * The building's low portal roof (bld_1 roofStyle 'portal', src/core/building/buildingRoof.ts): its rafters' underside
+ * rises from the eave at the hall's -Z and +Z walls to the ridge over the hall's centre line (z = cz), `slope` per metre
+ * (a 6 degree pitch), and the sheeting's underside, on the purlins, stands `deck` above it. One rafter stands on the
+ * hall's centre line in x, its bottom flange `flange` wide; src/core/wtpHall.test.ts checks these against the roof.
+ */
+export const ENV_ROOF = { halfWidth: 10, slope: 0.10510424, deck: 0.65358038, rafterX: 0.8, flange: 0.19 }
+
+/**
+ * The height a light hung at (x, z) hangs from: a rafter's bottom flange when it is under one, else the sheeting's
+ * underside between the purlins.
+ * In: world x and z inside the hall. Out: metres above the floor.
+ * Example: envHangY(0.8, 2.6) is the centre rafter's underside at the ridge, about 8.05 m.
+ */
+export function envHangY(x, z) {
+  const rafter = ENV_HALL.eave + (ENV_ROOF.halfWidth - Math.abs(z - ENV_HALL.cz)) * ENV_ROOF.slope
+  return Math.abs(x - ENV_ROOF.rafterX) <= ENV_ROOF.flange / 2 ? rafter : rafter + ENV_ROOF.deck
+}
 
 /**
  * The plant's positions the hall dressing is placed against, copied from wtpVisuals.js PLANT_LAYOUT and the WTP
@@ -70,11 +89,11 @@ const ENV_DOCK_HALF = 1.5
 // the loading zone inside the dock door: the dock leveler takes the first 2.6 m of floor
 const ENV_LOADING_X0 = 7.95
 
-// LED high-bays: a 3 x 3 grid hung at 7 m from the roof trusses, 1.4 m over T-301's roof rail and 1.9 m under the
-// trusses' lower chords
+// LED high-bays: a 3 x 3 grid hung at 6.3 m from the roof (envHangY), 0.7 m over T-301's roof rail and 1.1 m or more
+// under the rafters
 const ENV_BAY_XS = [-5.6, 0.8, 7.2]
 const ENV_BAY_ZS = [-3.2, 2.6, 8.4]
-export const ENV_BAY_Y = 7.0
+export const ENV_BAY_Y = 6.3
 const ENV_BAY_R = 0.22
 
 // T-301's roof guard rail: inside the slab's edge, a gap and gate at the ladder
@@ -302,7 +321,7 @@ function envFloorMarkings(box) {
 // ---- lights and crane ----------------------------------------------------------------------------------------------
 
 /**
- * The LED high-bays' bodies: a finned round housing, a driver box on top and two suspension wires to the trusses.
+ * The LED high-bays' bodies: a finned round housing, a driver box on top and two suspension wires up to the roof.
  * In: the builder, the bucket helpers. Out: nothing. The lit lenses are rig links (envHighBayLenses).
  * Example: called once from environmentGeometry.
  */
@@ -318,7 +337,8 @@ function envHighBays(g, put, box) {
       prof.push([0.08, ENV_BAY_Y + 0.14], [0, ENV_BAY_Y + 0.14])
       put('ledHousing', g.lathe(prof.map(envV8), { segments: 32, center: envV8([x, 0, z]) }))
       box('ledHousing', [0.16, 0.08, 0.1], [x, ENV_BAY_Y + 0.18, z])
-      for (const s of [-1, 1]) put('galv', g.cylinder(0.004, ENV_HALL.trussY - ENV_BAY_Y - 0.2, envV8([x + s * 0.06, (ENV_HALL.trussY + ENV_BAY_Y + 0.2) / 2, z]), { segments: 6 }))
+      const hangY = envHangY(x, z)
+      for (const s of [-1, 1]) put('galv', g.cylinder(0.004, hangY - ENV_BAY_Y - 0.2, envV8([x + s * 0.06, (hangY + ENV_BAY_Y + 0.2) / 2, z]), { segments: 6 }))
     }
   }
 }

@@ -15,6 +15,7 @@
 //   • `building`: the warehouse shell, as the app's New makes it (core/scene/scene.ts defaultBuilding), id `bld_1`
 //     unless --id says otherwise. A scene holds at most one. Its --params are checked by core/building/buildingEdit.ts:
 //     `lengthSections`, `widthSections`, `heightSections`, `eaveHeight` (m; 0 = heightSections sets the eave),
+//     `roofStyle` (truss | portal),
 //     `columnSpacing`, the wall `rules` as a JSON list, and
 //     `openDoors` (`npm run edit-part -- <folder> bld_1 --docks` lists the door keys). It is not a library part, so
 //     nothing is copied to `parts/`. --at x,z puts its centre there on the floor.

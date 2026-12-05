@@ -29,6 +29,7 @@
         "widthSections": 2,
         "heightSections": 1,
         "eaveHeight": 7,
+        "roofStyle": "portal",
         "columnSpacing": 0,
         "rules": [
           {

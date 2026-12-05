@@ -32,6 +32,12 @@ export interface BuildingParams {
    */
   eaveHeight?: number
   /**
+   * The roof: 'truss', the deep-truss roof modules over a 6 m wall band, or 'portal', a low-pitch portal-frame roof
+   * whose walls stop well under 1 m above the eave (core/building/buildingRoof.ts). Optional in the type because
+   * documents saved before it existed lack it; loading fills the default 'truss'.
+   */
+  roofStyle?: 'truss' | 'portal'
+  /**
    * Interior column grid pitch, in sections (core/building/buildingColumns.ts). 0 = clear span, no interior columns.
    * Optional in the type because documents saved before it existed lack it; loading fills the default.
    */
@@ -77,6 +83,16 @@ export const STRUCTURE_DEFS: Record<'building', PartDef> = {
       num('widthSections', 'Width sections', 3, 2, Infinity, 1, '× 10 m'),
       num('heightSections', 'Height sections', 1, 1, Infinity, 1, ''),
       { ...num('eaveHeight', 'Eave height', 0, 0, BUILDING_MAX_EAVE_HEIGHT, 0.1, 'm'), minAboveZero: BUILDING_MIN_EAVE_HEIGHT },
+      {
+        kind: 'enum',
+        key: 'roofStyle',
+        label: 'Roof',
+        options: [
+          { value: 'truss', label: 'Deep trusses' },
+          { value: 'portal', label: 'Low-pitch portal frame' },
+        ],
+        default: 'truss',
+      },
       num('columnSpacing', 'Interior columns every', 0, 0, 10, 1, '× 10 m', 'Columns'),
       { kind: 'wallRules', key: 'rules', label: 'Wall rules', group: 'Walls', default: [] },
       bool('floorVisible', 'Floor', true, 'Visibility'),

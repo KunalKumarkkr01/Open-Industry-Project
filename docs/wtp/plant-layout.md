@@ -15,9 +15,13 @@ face). The plant stands at the world origin unturned, so these are also world co
 - **Why that size:** the building is tiled from 10 m wall modules, and 2 × 2 is the smallest footprint it allows.
   The wall modules are 12 m tall; a 7 m eave cuts them at 7 m, a small water treatment hall's eave.
   - Along x, the 14.4 m plant slab leaves walkways of about 2.4 m at the inlet end and 2.8 m at the dosing end.
-  - The 7 m eave leaves 1.4 m over T-301's roof railing, which tops out at about 5.6 m. The roof trusses' lower
-    chords hang 1.875 m above the eave, at 8.9 m, and the roof's wall band closes the walls up to 13 m.
-  - The LED high-bay lights hang at 7 m, 1.4 m above the railing and 1.9 m under the trusses.
+  - The 7 m eave leaves 1.4 m over T-301's roof railing, which tops out at about 5.6 m. The roof is a low portal-frame
+    roof (`roofStyle` portal): steel rafters at 6° on the section lines, rising from the eave to 8.05 m at the ridge over
+    the hall's centre line (z = 2.6), with purlins and profiled sheeting on them. The walls stop 0.67 m over the eave and
+    the gables follow the pitch, so the hall tops out at 8.75 m, where the truss roof's wall band stood 13 m.
+  - The LED high-bay lights hang at 6.3 m, 0.7 m above the railing. Their wires run up to the centre rafter's bottom
+    flange, or to the sheeting between the purlins (wtpEnvironment.js envHangY). The building's own lamps and fans hang
+    from the purlins nearest them, about 1 m and 1.3 m below.
 - **Space behind the plant:** the slab ends at z = -4.57. Behind it are the cable rack, the remote I/O stands and a
   2 m aisle in front of the control panel line-up, which stands against the back wall.
 - **Space in front of the plant:** the open floor in front (z = 2.1 to 12.4) is the main walkway and the camera

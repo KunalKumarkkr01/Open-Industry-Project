@@ -13,6 +13,7 @@
 
 import { BUILDING_SECTION_SIZE, buildingEaveHeight } from '../types'
 import type { BuildingPart } from '../types'
+import { buildingRoofStyle, portalRafterUnderside } from './buildingRoof'
 
 /** a column's square footprint (m): a ~W14 steel section, flange width and depth alike */
 export const INTERIOR_COLUMN_SIZE = 0.4
@@ -53,7 +54,14 @@ export function interiorColumns(part: Pick<BuildingPart, 'params'>): { x: number
  */
 export const BUILDING_ROOF_DECK_RISE = 5.743
 
-/** a column runs from the floor to the underside of the roof deck */
-export function interiorColumnHeight(part: Pick<BuildingPart, 'params'>): number {
+/**
+ * How tall an interior column stands: from the floor to the underside of the truss roof's deck, or, under a portal roof,
+ * to the underside of the rafter it carries, which rises toward the ridge.
+ * In: the building and the column's building-local z (only a portal roof reads it). Out: metres.
+ * Example: interiorColumnHeight(trussHall) is its eave + BUILDING_ROOF_DECK_RISE; a 7 m portal hall's column on the
+ * ridge line stands 7 + 10 * PORTAL_SLOPE, about 8.05 m.
+ */
+export function interiorColumnHeight(part: Pick<BuildingPart, 'params'>, z = 0): number {
+  if (buildingRoofStyle(part.params) === 'portal') return portalRafterUnderside(part.params, z)
   return buildingEaveHeight(part.params) + BUILDING_ROOF_DECK_RISE
 }
