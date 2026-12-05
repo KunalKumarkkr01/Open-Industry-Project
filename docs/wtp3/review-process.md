@@ -143,7 +143,7 @@ Ten States quotes are from the 2018 edition.
 
 **R13. Structure (§9).**
 - The roof carries about 48 kPa under the filters and 45 kPa under the flocculator. State that the baffle walls are
-  load-bearing RC walls up to the roof and that the slab is ≥ 0.35 m.
+  structural RC walls up to the roof and that the slab is ≥ 0.35 m.
 - Add a stair from +3.6 to the +7.8 platform. Add a monorail over the mixer drive (+9.3).
 
 **R14. turbidity-event.** At 20 NTU the effluent is 0.30 NTU, which is both the ALM_AIT203_HI limit and the
