@@ -116,7 +116,7 @@ optional engine change (E1–E5).
 |---|---|---|---|
 | G1 | A `commsLoss` fault's `statusTag` must be an input of the **default** program. `resolveFaults` gets `plc?.inputs` only, so `PLC02::LINK_FAULT` is refused with exit 3. | Link loss is detected by heartbeats in ST (§8.3), as a real PLC does. Proved under `commsLoss` `hold` and `off`. No spec uses `statusTag` on PLC-02 or PLC-03. | **E1:** in `projectTestRunner.ts`, pass `resolveFaults` the union of the default program's inputs and each named controller's inputs, the latter prefixed with `controllerTag(name, …)`. |
 | G2 | `check-st` ignores `project.json`'s `controller`. With three PROGRAMs it asks for a CONFIGURATION. With top-level code beside PROGRAMs it says "'VAR_INPUT' is outside every POU". It fails both layouts that run. | `check-st` is not a gate for this project. The compile gate is `test-project` (a startup spec of 60 s compiles all three programs). | **E2:** when `check-st` is given a project folder, read the manifest's `controller` and check `runnableSource(src, controllerFor(src, controller, stScanMs))`, as `check-wiring.mjs` already does. |
-| G3 | `check-wiring` does not check a named controller's tags. Code: `wiring.ts` "another controller's tag is that controller's to drive and read". A typo `PLC02::CW_ROMM` on the link part passed, and the run then failed for lack of the value. A PLC-02 program with a syntax error also passed `check-wiring` and `validate-project`. | (a) Every exchanged signal has an end-to-end check in `link-interface.test.json` (§10): each `TX_` value set at its source must arrive at its `RX` input. (b) The tag table in §6 is the single source of tag names. Every part's tag params and every `VAR_INPUT`/`VAR_OUTPUT` must match it, and a vitest (`src/core/wwTags.test.ts`, tests workstream) checks that by reading `plc/*.st` and the parts' manifests. | **E3:** in `wiring.ts`, check each simulated controller's tags against its own compiled program, with the same undriven, unread and contested rules. `validate-project` compiles each controller's program and reports the error. |
+| G3 | `check-wiring` does not check a named controller's tags. Code: `wiring.ts` "another controller's tag is that controller's to drive and read". A typo `PLC02::CW_ROMM` on the link part passed, and the run then failed for lack of the value. A PLC-02 program with a syntax error also passed `check-wiring` and `validate-project`. | (a) Every exchanged signal has an end-to-end check in `link-interface.test.json` (§10): each `TX_` value set at its source must arrive at its `RX` input. (b) The tag table in §6 is the single source of tag names. Every part's tag params, every scene placement's tag param values (the link parts' channels are set there, which is where the probe's typo was) and every `VAR_INPUT`/`VAR_OUTPUT` must match it. A vitest (`src/core/wwTags.test.ts`, tests workstream) checks that by reading `plc/*.st`, the parts' manifests and `scene.json`'s placement params. | **E3:** in `wiring.ts`, check each simulated controller's tags against its own compiled program, with the same undriven, unread and contested rules. `validate-project` compiles each controller's program and reports the error. |
 | G4 | The bare-name warning in `sceneProgram.ts` (`wrappedProgramWarning`) and `check-wiring`'s unread/undriven rows count PROGRAM declarations across every controller, not instances per controller. An all-PROGRAM layout (PLC01 with one PROGRAM) runs correctly, since `P101_RUN` reached the part, but both tools warn falsely. | **PLC-01's code is top-level code** (no PROGRAM; the default controller's `Main` instance). PLC-02 and PLC-03 are one PROGRAM each. With that layout `validate-project` and `check-wiring` are clean (probe 2). | **E4:** count instances per controller from the controller table in `wrappedProgramWarning` and in the alias step of `check-wiring`. |
 | G5 | Fault granularity. `actuatorDead` acts on **all** of a part's `dir:'in'` tags, and BOOL `sensorStuck` on **all** of its BOOL outputs. With one physics part, "P-101A fails to start" or "ZSC212A stuck" cannot be expressed as an `actuatorDead` or `sensorStuck` on one signal. v2 worked round this by overriding a command with a test `input`. That leaves the CSV `label` reading `normal`, which mislabels the dataset. | Single-actuator and single-switch failures are `SIM_` tags honoured by the physics part, set by `equipmentFault` with `rampSeconds: 0.001` (a step) and no `until` (§5.3). The CSV labels them `equipmentFault`, and the column `fault:equipmentFault:SIM_P101A_TRIP` names the device. The dataset reader maps the `SIM_*_TRIP` / `SIM_*_STUCK` columns to "control fault". | **E5:** let `actuatorDead` and BOOL `sensorStuck` take `tag` (or `tags`) instead of `part`, forcing only those signals. The label is then `actuatorDead`. |
 
@@ -198,7 +198,11 @@ common arrangement (Kawamura 2000, ch. 5) [Verify: chapter]. Datum: hall floor y
     open. This is v2's lesson (F: LT101 drained to 15 %).
 - **T-101 raw-water tank.**
   - Vertical, Ø 3.0 m, overflow weir at 3.0 m, so 21.2 m³ to overflow; about 21 min at 60 m³/h.
-  - DN100 outlet; the pump eye is 0.3 m above the floor.
+  - DN150 side outlet with a vortex breaker, centreline 0.25 m above the tank floor, reducing to DN100 at the pump.
+    The pump eye is 0.3 m above the floor.
+  - Minimum submergence (ANSI/HI 9.8, S = D(1 + 2.3 Fr)) at 66 m³/h: S = 0.45 m above the outlet centreline. Air is
+    therefore drawn in below a 0.70 m water level (23 %). The intake's low-level stop sits above that, at 25 %
+    (restart 30 %). A DN100 outlet would need 0.64 m (30 %), which is why the outlet is DN150.
   - LT-101 span 0–3.0 m (0–100 %). LSHH-101 at 95 %.
 - **P-101A/B intake pumps.** Duty/standby.
   - End-suction, 4-pole, 1450 rpm at 50 Hz, each on its own VFD (VFD-101A/B). 4 kW 400 V motor, I_rated 8.2 A
@@ -314,7 +318,12 @@ common arrangement (Kawamura 2000, ch. 5) [Verify: chapter]. Datum: hall floor y
   At 5 °C and 5 NTU the run is 16 h. Practice is 24–72 h at low turbidity (MWH ch. 11). Short runs at 15–30 NTU are
   the high-turbidity event scenario. They are not a normal day.
 - **Backwash** (P13): air scour, then a water wash.
-  - **Air:** 55 m/h (275 m³/h) for 3 min, with the water drained down to the outlet weir.
+  - **Drain-down:** with the influent and outlet shut, the washwater drain is opened, and the water above the
+    trough lip runs off over the troughs in about 2–3 min. That is about 8 m³ to drain.
+  - Filtering down to the outlet weir instead would take over an hour. The bed is at terminal head loss, so the time
+    constant is A·Δh/Q = 5 × 1.94/(25/3600) s, about 23 min.
+  - **Air:** 55 m/h (275 m³/h) for 3 min, with the water at the trough lip (0.6 m over the sand)
+    [Assumed: air scour without a further filter-down].
   - **Water:** 36 m/h (180 m³/h) for 8 min, so **24 m³ per wash**, drawn from the clear-well. That is about 3.5× the
     minimum fluidisation velocity of the 0.55 mm sand (10.4 m/h at 20 °C by Wen–Yu), giving about 20–30 % expansion
     (Kawamura; MWH ch. 11).
@@ -331,8 +340,8 @@ common arrangement (Kawamura 2000, ch. 5) [Verify: chapter]. Datum: hall floor y
     band the rate stays within about ±6 %. The physics agent derives the valve K.
   - FT-204: backwash water flow, 0–300 m³/h.
 - **B-204 air-scour blower.**
-  - Rotary-lobe (Roots) positive-displacement blower, 275 m³/h free air at about **0.30 bar g** (water over the
-    nozzles plus nozzle and pipe loss).
+  - Rotary-lobe (Roots) positive-displacement blower, 275 m³/h free air at about **0.31 bar g**: 1.6 m of water
+    over the nozzle plate at the trough lip (0.157 bar), plus about 0.15 bar of nozzle and pipe loss.
   - Shaft power ≈ Q·Δp/η = 4.5 kW, so a 7.5 kW motor, DOL, I_rated 14.7 A [Assumed].
   - It has an inlet filter-silencer. PT-206 measures the inlet pressure after the filter (−100 to +20 mbar g).
     PT-205 measures the discharge pressure (0–1 bar g).
@@ -357,6 +366,16 @@ common arrangement (Kawamura 2000, ch. 5) [Verify: chapter]. Datum: hall floor y
   - Serpentine baffles in **five compartments in series**. For N tanks in series, T10/T = 0.487, so the baffling
     factor is about 0.5 ("average" in the US EPA 1999 baffling-factor table [Verify: table number]).
   - LT-301 span 0–3.0 m (0–100 %).
+- **Pump suction sump.** A 1.5 × 1.5 m sump, 1.0 m deep below the clear-well floor, in **compartment 5** (the last).
+  - P-501A/B draw through downturned DN250 bellmouths, and P-203 through a DN300 bellmouth, each 0.2 m off the sump
+    floor (−0.8 m).
+  - Minimum submergence above the bellmouth (ANSI/HI 9.8): 0.40 m for P-501 at 70 m³/h and 0.58 m for P-203 at
+    180 m³/h. Air entrainment therefore needs a level below −0.22 m, which is under the clear-well floor. Every
+    alarm and switch level below sits well above it: LSLL-301 at 0.3 m keeps a margin of more than 0.5 m.
+  - The suction pipes leave the clear-well through its walls at y = 0.15 m: P-501's through the east wall, P-203's
+    through the front wall.
+  - P-203 draws from compartment 5. In P15, compartment 5's outflow is demand plus backwash.
+  - The sump's 2.25 m³ is not counted in the clear-well volume.
 - **Levels.**
 
   | Level | % (m) | Meaning |
@@ -364,7 +383,7 @@ common arrangement (Kawamura 2000, ch. 5) [Verify: chapter]. Datum: hall floor y
   | LSHH-301 | 97 % (2.91 m) | Independent switch, hardwired to PLC-01 (stops the intake) as well as wired to PLC-03 |
   | High alarm | 90 % | |
   | Level setpoint | **75 %** (216 m³) | |
-  | Backwash permit | ≥ 35 % | 24 m³ of wash water is 8.3 %, so a wash leaves ≥ 26.7 % |
+  | Backwash permit | **≥ 45 %** | The worst case starts a wash at the permit level at peak demand (65 m³/h). It takes 24 m³ of wash water, plus 16.5 min of the intake at its 36 m³/h limit, plus up to 30 min of filter-to-waste with half the inflow going to drain: **49.5 m³ (17.2 %)**. The level ends at 27.8 %, above CT low-low. |
   | Low alarm | 30 % | |
   | **CT low-low** | **25 %** (72 m³) | |
   | LSLL-301 | 10 % (0.3 m) | Independent switch protecting the pumps, hardwired to PLC-02 (P-203) and wired to PLC-03 (P-501) |
@@ -376,20 +395,27 @@ common arrangement (Kawamura 2000, ch. 5) [Verify: chapter]. Datum: hall floor y
     At the 1.0 mg/L outlet target, CT = 30 mg·min/L, twice the criterion.
   - The physics publishes `TRUTH_CT` = C_out × T10(V, Q_out) every step (P15).
 - **Balancing.**
-  - A 3-day simulation of the level PI (Kp 2–3 m³/h per %, Ti 3600 s, production 30–60 m³/h, 36 m³/h for an hour at
-    each backwash), with demand 50 ± 30 % and backwashes of 24 m³:
+  - A 3-day simulation (throwaway sizing script) used the real wash outage:
+    - the level PI with Kp 3 m³/h per % and Ti 3600 s
+    - production 30–60 m³/h, limited to 36 m³/h for the 16.5 min of steps 2–6
+    - 24 m³ of wash water
+    - filter-to-waste for 20–30 min, with half the inflow to drain
+    - a 45 % permit
+    - demand 50 ± 30 %
 
-    | Backwashes a day | Raw turbidity equivalent | Clear-well range |
-    |---|---|---|
-    | 1 | | 66–78 % |
-    | 2 | 5 NTU | 50–79 % |
-    | 3.75 | 10 NTU | 33–79 % |
+    | Washes a day | Raw turbidity equivalent | Filter-to-waste | Clear-well range | Longest wait for the permit |
+    |---|---|---|---|---|
+    | 2 | 5 NTU | 20 min | 51–79 % | 0 |
+    | 3.75 | 10 NTU | 20 min | 38–79 % | 0 |
+    | 3.75 | 10 NTU | 30 min | 34–79 % | 0 |
+    | 5 | 15 NTU | 20 min | 34–79 % | 84 min |
+    | 1, forced to start at peak demand | | 30 min | 51–79 % | 0 |
 
   - Production is at the 60 m³/h limit for about half of each day. The plant runs at rated capacity through the
     demand peak.
-  - At 15 NTU (5 backwashes a day) the level reaches about 21 %, below CT low-low. That is why 15 NTU is an event
-    scenario, not a normal day. These figures are a sizing estimate; the physics and control agents confirm them on
-    the real plant (P1).
+  - At 10 NTU the minimum (34–38 %) is only 4–8 points above the 30 % low alarm. The physics and control agents
+    confirm it on the real plant (P1). **If 10 NTU cannot stay alarm-free, it moves from the normal days to the
+    event list**, and the coordinator records the change here.
 - **Hypochlorite.**
   - NaOCl 10 % as available chlorine (100 g/L) [Assumed: delivered at 12–14 % and decayed in store].
   - T-401: 300 L, about 15 days at 0.8 L/h. LT-401.
@@ -476,11 +502,11 @@ tests are named `P<n> › <what>`. The module is `parts/_shared/wwPhysics.js` (�
 | P6 | **Shaft power rises with flow** for radial pumps: P = s³ P₀ + s² c Q, with a shut-off power about 35–45 % of duty (Karassik §2.1). | Unit: dI/dQ > 0 at fixed speed for P-101, P-203 and P-501. | H3 |
 | P7 | **Motors.** VFD motors (P-101A/B, P-501A/B): V = V_n s (V/f), I = √(I_mag² + I_torque²) with I_mag 30–40 % of rated, √3 V I PF = P_el within 1 %. A VFD ramps 0 → 100 % in 10 s. DOL motors (P-203, B-204, M-103, the dosing pumps): s = 1 when running, the same current model at V_n, plus a starting transient of 6 × I_rated decaying over 1 s [Assumed]. Motor data are per-machine spec objects (IEC 60034-1). | Unit: the power identity; the VFD ramp time; the DOL current settles within 2 s. | H7 |
 | P8 | **Static mixer.** h_L = K v²/2g with K = 2.0; G = √(g h_L/(ν t)) (MWH ch. 9). The loss is in the intake system curve. | Unit: G at 62 m³/h and 15 °C is 3000 ± 150 s⁻¹. | new |
-| P9 | **Flocculator.** P = N_p ρ N³ D⁵ at the impeller, G = √(P/(μ(T)V)), Gt = G·V/Q. The floc factor on removal is f_floc = min(1, Gt/Gt_design) with Gt_design = 6·10⁴. A stopped mixer gives f_floc = 0.3, since in-line coagulation still forms some floc. The gearbox efficiency η_g (P20 wear) sets the motor's shaft load P/η_g. | Unit: G at 15 °C is 50 ± 2 s⁻¹, at 5 °C 43.5 ± 2; with the mixer stopped, filtered turbidity rises by the documented factor. | new |
-| P10 | **Coagulation (jar-test relation).** The delivered dose D (mg/L) = 640 g/L × Q_P102 (L/h) / Q_FT101 (m³/h). Coagulation efficiency e(D) = (1 − exp(−3 D/D_opt))/(1 − exp(−3)), clamped 0–1, with D_opt = 5 + 1.0 × NTU_raw. The ripe-bed pass fraction is **pass = 0.50 − (0.50 − 0.015) × e(D) × f_floc**. That is 1.5 % at the optimum with good flocculation (v2 P12, direct filtration 0.1–0.25 NTU), and 50 % with no coagulant (plain sand removes 20–60 % of uncoagulated turbidity: Q6, MWH ch. 11). Over-dosing is not modelled (accepted simplification; restabilisation is a charge-neutralisation effect, Amirtharajah and Mills 1982). Alum consumes 0.5 mg/L of alkalinity as CaCO₃ per mg/L. | Unit: at D_opt the pass is 0.015 ± 0.001; at D = 0 it is 0.50; it is monotonic in D; pH falls 0.25–0.35 for 10 mg/L at an alkalinity of 50. | Q6, new |
+| P9 | **Flocculator.** P = N_p ρ N³ D⁵ at the impeller, G = √(P/(μ(T)V)), Gt = G·V/Q. The floc factor on removal is f_floc = min(1, Gt/Gt_design) with Gt_design = 6·10⁴. A stopped mixer gives f_floc = 0.3: in-line coagulation still forms some floc, so the coagulated pass rises by the factor m_floc = 1 + (1 − f_floc) = 1.7 (P10), and the works keeps running (C-01-6). The gearbox efficiency η_g (P20 wear) sets the motor's shaft load P/η_g. | Unit: G at 15 °C is 50 ± 2 s⁻¹, at 5 °C 43.5 ± 2; with the mixer stopped, filtered turbidity rises by the documented factor. | new |
+| P10 | **Coagulation (jar-test relation).** The delivered dose D (mg/L) = 640 g/L × Q_P102 (L/h) / Q_FT101 (m³/h). Coagulation efficiency e(D) = (1 − exp(−3 D/D_opt))/(1 − exp(−3)), clamped 0–1, with D_opt = 5 + 1.0 × NTU_raw. The ripe-bed pass fraction is **pass = 0.50 − (0.50 − 0.015 × m_floc) × e(D)**, with m_floc from P9. That is 1.5 % at the optimum with good flocculation, 2.6 % with the mixer stopped (v2 P12, direct filtration 0.1–0.25 NTU), and 50 % with no coagulant (plain sand removes 20–60 % of uncoagulated turbidity: Q6, MWH ch. 11). Over-dosing is not modelled (accepted simplification; restabilisation is a charge-neutralisation effect, Amirtharajah and Mills 1982). Alum consumes 0.5 mg/L of alkalinity as CaCO₃ per mg/L. | Unit: at D_opt the pass is 0.015 ± 0.001 (0.0255 with the mixer stopped); at D = 0 it is 0.50; it is monotonic in D; pH falls 0.25–0.35 for 10 mg/L at an alkalinity of 50. | Q6, new |
 | P11 | **Filter head loss** per filter: Carman–Kozeny laminar media term ∝ μ(T)·v, plus a nozzle term ∝ Q², times (1 + β σ_eff) on the media term. The deposit is the captured raw TSS plus the alum floc (0.44 g per g of alum). σ is in g/m². | Unit: ΔP(Q/2)/ΔP(Q) in 0.40–0.50 at a fixed deposit; run length at 5 NTU, 5 m/h, 15 °C is 23 ± 3 h; ΔP(5 °C)/ΔP(25 °C) on the media term is 1.6 ± 0.1. | Q5, Q8 |
 | P12 | **Turbidity removal and ripening** per filter: filtered NTU = raw × pass(D, f_floc, σ) + ripening. The ripening spike is +0.6 NTU with τ 900 s after each wash (v2); breakthrough past σ_break. AIT-203A/B reads each filter's effluent, before the outlet / filter-to-waste split, with a 30 s cell lag. | Unit: a 5 → 15 NTU raw step moves the filtered value in proportion; ripening τ 900 ± 50 s. | Q6, Q7 |
-| P13 | **Backwash with air scour.** Drain-down runs through the outlet until the level reaches the outlet weir. Air scour at 55 m/h for 3 min breaks the deposit: the lift time constant during the following water wash falls from 120 s (water only) to 80 s [Assumed]. Water wash at 36 m/h; fluidised-bed DPT = (ρ_s − ρ)(1 − ε)gL = 0.066 bar (DPT reads negative while the flow is reversed and saturates per NE43). Washwater goes over the troughs to drain (TRUTH_F201x_WASHWATER). Fouling leaves the irrecoverable residual of v2. | Unit: 98 % of the deposit lifted after air + 8 min of water at fouling 0; with fouling 0.5, the post-wash clean ΔP rises run to run. | Q7 |
+| P13 | **Backwash with air scour.** Drain-down: influent and outlet shut, washwater drain open; the level falls over the trough lips by the weir equation Q = C_w L h^1.5 (C_w ≈ 1.8, L = 5 m of lip) to the trough lip, and the drained water is TRUTH_F201x_WASHWATER. Air scour at 55 m/h for 3 min breaks the deposit: the lift time constant during the following water wash falls from 120 s (water only) to 80 s [Assumed]. Water wash at 36 m/h; fluidised-bed DPT = (ρ_s − ρ)(1 − ε)gL = 0.066 bar (DPT reads negative while the flow is reversed and saturates per NE43). Washwater goes over the troughs to drain (TRUTH_F201x_WASHWATER). Fouling leaves the irrecoverable residual of v2. | Unit: 98 % of the deposit lifted after air + 8 min of water at fouling 0; with fouling 0.5, the post-wash clean ΔP rises run to run. | Q7 |
 | P14 | **Air-scour blower (Roots).** Volumetric flow = displacement × N × (1 − slip), with slip ∝ √(Δp) (2–5 % at duty). Inlet pressure = atm − K_f (1 + 9·clog)·Q². Discharge pressure = the water depth over the nozzles + K_n Q². Mass flow ∝ p_in/T_in. Shaft power = Q (p_out − p_in)/η_v + friction. | Unit: inlet clog 0 → 1 lowers PT-206 and raises B204_CUR and shaft power (sign test); the mass flow falls; PT-205 changes < 2 %. | new |
 | P15 | **Clear-well and CT.** Five CSTR compartments in series, each holding V/5 at the common level. Chlorine: dose and demand in compartment 1, Arrhenius decay in every compartment. TRUTH_CT = C_5 × T10 with T10 = 0.487 × V/Q_out. | Unit: the T10/T of the five-tank model's residence-time distribution is 0.487 ± 0.01; the chlorine mass balance closes to 0.1 %; TRUTH_CT matches the hand value at 75 % and 50 m³/h. | Q10, Q11 |
 | P16 | **Analysers and pH.** Chlorine sample lines: 60 s dead time and 30 s cell lag (AIT-401, AIT-402). pH by the carbonate system from the raw alkalinity, less the alum's consumption, plus the NaOCl base (v2 P14). No artificial pH lag beyond the analyser's 30 s. Turbidimeters: 30 s. | Unit: a dose step reaches AIT-401 after 60 s; pH after alum and NaOCl matches §3.3 ± 0.05. | Q10, Q11 |
@@ -710,18 +736,20 @@ Common rules for all three programs. They carry over from WTP-B's control-v2.md,
 
 - **Start state:** A is duty.
 - **Planned rotation.**
-  - When the duty's running time since the last change reaches `ROTATE_H` (VAR_INPUT, default **12 h**), and no
+  - When the duty's running time since the last change reaches `ROTATE_H` (VAR_INPUT, default **8 h**), and no
     backwash is in steps 2–7, no alarm stands on either machine, and the standby is available:
     1. start the standby at the duty's present speed reference (stroke for dosing);
     2. when the standby's run feedback has been true for 10 s, stop the old duty;
     3. the controller (flow, pressure or chlorine) owns the new duty's speed from then on, bumpless.
-  - [Assumed: 12 h rather than the usual 24–168 h, so every 24 h dataset holds two planned changeovers.]
+  - [Assumed: 8 h rather than the usual 24–168 h, so every 24 h dataset holds at least two planned changeovers, even
+    when a wash defers one.]
+  - A planned rotation raises **no alarm**. Its status tag `<PAIR>_ROTATING` is true during the overlap.
   - The intake PI and the pressure PI hold their integral for the 10 s overlap.
 - **Changeover on fault.**
   - Duty fault: any of `_FLT`, command/feedback discrepancy 5 s, vibration trip, bearing temperature trip, or a
     dosing pump with its run feedback lost. The standby starts at once (pumps) and the failed machine's fault
     latches (`ALM_<M>_TRIP`).
-  - The changeover is `ALM_<PAIR>_CHANGEOVER`: not latched, on for 60 s.
+  - A changeover on fault raises `ALM_<PAIR>_CHANGEOVER`: not latched, on for 60 s. A planned rotation does not.
   - If the standby is not available too, `ALM_<PAIR>_BOTH_FAILED` latches.
 - **Availability:** not tripped, not latched, RESET clears.
 
@@ -740,7 +768,7 @@ Common rules for all three programs. They carry over from WTP-B's control-v2.md,
 | # | Trigger | Action |
 |---|---|---|
 | C-01-1 | LT101 bad, LSHH101, or no intake pump running for 60 s | Close XV-101 (fail-safe inlet, Q3). LSHH101 latches until RESET. |
-| C-01-2 | Intake permissive | LT101 > 15 % (restart > 20 %); LSHH301_HW false; not `ALM_AIT101_HH`; `RX02_FLOW_LIMIT` > 0; no works stop (C-01-4). Without it, stop the duty and hold the PI. |
+| C-01-2 | Intake permissive | LT101 > 25 % (restart > 30 %; air is drawn in below 23 %, §3.2); LSHH301_HW false; not `ALM_AIT101_HH`; `RX02_FLOW_LIMIT` > 0; no works stop (C-01-4). Without it, stop the duty and hold the PI. |
 | C-01-3 | No-flow | Running ≥ 20 s and FT101 good and FT101 < 20 % of the expected flow at that speed for 10 s: duty trip and changeover (dry run, HI 9.6.1). |
 | C-01-4 | Coagulant | FT102 < 80 % of the expected flow (stroke × 5.0 L/h) for 5 min while P-102 runs: `ALM_P102_DOSE_LO`. FT102 < 50 % for 15 min, or LT102 < 5 %, or P-102 tripped: `ALM_COAG_FAIL`, a **works stop**: the intake stops, and restarts after RESET when the condition is clear. Untreated water must not reach direct filters [Assumed: plant practice]. A bad FT102 (`_Q`) alarms only. |
 | C-01-5 | Raw turbidity | AIT101 > 30 NTU for 10 min (good): `ALM_AIT101_HH`, intake stops. It clears below 25 NTU for 10 min. A bad AIT101 alarms (`ALM_AIT101_FAULT`) and holds the last dose. |
@@ -749,7 +777,7 @@ Common rules for all three programs. They carry over from WTP-B's control-v2.md,
 
 **Alarms**
 
-ALM_LT101_FAULT, ALM_LT101_LL (15 %, 60 s), ALM_LT101_HH (90 % or LSHH101), ALM_FT101_FAULT, ALM_AIT101_FAULT,
+ALM_LT101_FAULT, ALM_LT101_LL (25 %, 60 s), ALM_LT101_HH (90 % or LSHH101), ALM_FT101_FAULT, ALM_AIT101_FAULT,
 ALM_AIT101_HH, ALM_P101A_TRIP, ALM_P101B_TRIP, ALM_P101_CHANGEOVER, ALM_P101_BOTH_FAILED, ALM_P101_NOFLOW,
 ALM_P101A_VIB_HI, ALM_P101B_VIB_HI (velocity or HF over its alarm limit, 60 s), ALM_P101A_TBRG_HI,
 ALM_P101B_TBRG_HI, ALM_P101A_CM_FAULT, ALM_P101B_CM_FAULT, ALM_P102_DOSE_LO, ALM_COAG_FAIL, ALM_LT102_LO (15 %),
@@ -785,13 +813,13 @@ If both filters ask, the one with the higher DPT goes first.
 |---|---|---|---|
 | 0 In service | XV210 open, XV211 open, the rest shut | A request meets the permissive | |
 | 1 Limit | Assert `TX_FLOW_LIMIT` = 36 m³/h and `TX_BW_REQ` | Permissive met (above) | N-1 filtration rate (§3.4) |
-| 2 Drain down | XV210 shut (influent); the other filter takes the flow | LT201x ≤ 40 % (1.68 m, the weir plus 0.08 m), or 15 min, then step 3 | Level down to the weir, 0.2 m over the sand |
-| 3 Air scour | XV211 shut, XV214 open (washwater drain), XV213 open, B-204 on | `AIR_S` (default 180 s) | Break the deposit (MWH ch. 11) |
+| 2 Drain down | XV210 and XV211 shut, XV214 open (washwater drain); the other filter takes the flow | LT201x ≤ 49 % (2.05 m, 5 cm over the trough lip) → step 3; not reached in 8 min → `ALM_F201x_DRAIN` and abort to safe | Lower the water to the trough lip for the air scour |
+| 3 Air scour | XV213 open, B-204 on (XV214 stays open) | `AIR_S` (default 180 s) | Break the deposit (MWH ch. 11) |
 | 4 Air off | B-204 off, XV213 shut | 20 s | Let the air clear |
 | 5 Water wash | XV212 open, P-203 on | `BW_WATER_S` (default 480 s); abort to step 6 on LSLL301_HW, P-203 trip, or FT204 < 150 m³/h for 30 s | 36 m/h, 20–30 % expansion |
 | 6 Settle | P-203 off, XV212 shut, then XV214 shut | 120 s | Restratify |
-| 7 Filter-to-waste | XV210 open, XV215 open | ≥ 600 s and AIT203x < 0.3 NTU for 120 s; or `FTW_MAX_S` (1800 s) | Ripening to waste (IESWTR) |
-| 8 Return | XV215 shut, then XV211 open | ZSC215x made, XV211 open; clear the requests, release the flow limit (back to 60), reset the run timer | |
+| 7 Filter-to-waste | XV210 open, XV215 open; `TX_FLOW_LIMIT` back to 60 (both filters accept water again, 6 m/h each) | ≥ 600 s and AIT203x < 0.3 NTU for 120 s; or `FTW_MAX_S` (1800 s) | Ripening to waste (IESWTR) |
+| 8 Return | XV215 shut, then XV211 open | ZSC215x made, XV211 open; clear the requests, reset the run timer | |
 
 - **Valve faults.** Command and limit switch disagree for 15 s: `ALM_XV2nnx_FAIL`, latched. In steps 2–7 the
   sequence goes to a safe state: blower and pump off, XV212/213 shut, XV214 shut, XV210 shut. The filter stays out
@@ -834,7 +862,7 @@ Status: BW_ACTIVE, BW_STEP_A, BW_STEP_B (INT), TX_FLOW_LIMIT.
 | C-03-4 | Chlorine | AIT402 < 0.5 mg/L for 5 min: `ALM_AIT402_LO`. AIT402 > 4.0 mg/L: `ALM_AIT402_HI` (US EPA MRDL). AIT401 < 0.8 or > 3.0: `ALM_AIT401_LO`/`_HI`. A bad analyser freezes its loop's output (flow-paced at the last good ratio, Q9). |
 | C-03-5 | Dosing permissive | LT401 > 5 % (restart 8 %) and FT301 good and > 5 m³/h (no dosing into a still clear-well) |
 | C-03-6 | High-lift | Low pressure PT501 < 3.5 bar for 30 s: `ALM_PT501_LO`. High > 5.0 bar for 5 s: `ALM_PT501_HI`, speed held at minimum. With the duty running ≥ 20 s and FT502 < 5 m³/h for 60 s: `ALM_P501_NOFLOW`, duty trip and changeover. |
-| C-03-7 | Backwash permit | `TX_BW_PERMIT = LT301 good AND LT301 ≥ 35 % AND NOT LSLL301` |
+| C-03-7 | Backwash permit | `TX_BW_PERMIT = LT301 good AND LT301 ≥ 45 % AND NOT LSLL301` (§3.6, worst case) |
 
 **Alarms**
 
@@ -909,7 +937,7 @@ See §8.3. A lost link never trips the works by itself. Each PLC goes to a prede
 | 12 | 01 → 02 | TX_HB | PLC02::RX01_HB | INT | Heartbeat | — |
 | 12 | 01 → 02 | TX_FT101 | PLC02::RX01_FT101 | REAL | Intake flow, confirms the flow limit before a backwash | Use 180 s after asserting the limit |
 | 12 | 02 → 01 | PLC02::TX_HB | RX02_HB | INT | Heartbeat | — |
-| 12 | 02 → 01 | PLC02::TX_FLOW_LIMIT | RX02_FLOW_LIMIT | REAL | Maximum intake flow the filters accept: 60, 36 (one out) or 0 (none) | 36 m³/h: assume a filter may be out |
+| 12 | 02 → 01 | PLC02::TX_FLOW_LIMIT | RX02_FLOW_LIMIT | REAL | Maximum intake flow the filters accept: 60; 36 while a filter is out (wash steps 2–6, or out on a fault); 0 when none accepts water | 36 m³/h: assume a filter may be out |
 | 13 | 01 → 03 | TX_HB | PLC03::RX01_HB | INT | Heartbeat | — |
 | 13 | 01 → 03 | TX_INTAKE_RUN | PLC03::RX01_INTAKE_RUN | BOOL | An intake pump runs | Treat as true; hold the level integrator |
 | 13 | 01 → 03 | TX_FLOW_LIMIT | PLC03::RX01_FLOW_LIMIT | REAL | PLC-01's effective limit (relay of RX02_FLOW_LIMIT, or its own fallback) | 36 |
@@ -942,8 +970,8 @@ Update rate: every scan of the source (100 ms). Hardwired signals that do not de
 
 The hall is laid out in world metres. +X is downstream (west → east), +Y is up, and +Z is the front, the camera
 side, where tag plates face. The building is OIP's built-in building, **4 × 3 × 1 sections: 40 × 30 m, 12 m eave**,
-centred at (0, 0, 0). The inside wall faces are at x = ±20 and z = ±15 [Verify: the module's wall thickness offset,
-as plant-layout.md did for v2].
+centred at (0, 0, 0). The inside wall faces are at x = ±19.8 and z = ±14.8: the same 0.2 m offset as v2's
+building in plant-layout.md [Verify on the placed building].
 
 These positions are the contract. `parts/_shared/wwLayout.js` exports them (§11). A change goes through the
 coordinator, so the visuals, piping and instruments agents never move each other's equipment.
@@ -952,7 +980,7 @@ coordinator, so the visuals, piping and instruments agents never move each other
 
 ```
  z=-15 ┌──────────────────────────────── back wall ─────────────────────────────────────┐
-       │ [CP-01 + VFD-101A/B + MCC-01]      [CP-02 + MCC-02]      [CP-03 + VFD-501A/B]    │  cabinets, fronts at z=-14.4
+       │ [CP-01 + VFD-101A/B + MCC-01]      [CP-02 + MCC-02]      [CP-03 + VFD-501A/B]    │  cabinets, fronts at z=-14.2
  z=-12 │ ══════════════ 2.5 m aisle ═══════════════════════════════════════════════════  │
  z=-11 │ ─────────────── pipe rack (top of steel +4.5 m, cable trays +3.2/+3.6) ─────────── │  x -18 .. +18
        │  RIO-01 (-12,1.4,-10.6)        stair ▲             RIO-03 (12,1.4,-10.6)        │
@@ -986,10 +1014,10 @@ The position is the centre of the footprint at its base; y is the base elevation
 | Filter pipe gallery (valves XV-210..215A/B) | z −3.6 … −2.4 on the roof, x −0.6 … 4.8 | | Valves at y 3.9–5.5 |
 | Roof walkway | z −2.2 … −0.6 on the roof, handrail at +4.7 | 1.6 m | Over the gallery front |
 | Filter top platform | +7.8 over the filters, z −6.3 … −3.7 | grating, handrail +8.9 | Lights at ≥ +10.5 |
-| Stair to the roof | x 6.8 … 8.0, z −1.0 … +3.0, rising to +3.6 | 1.2 m wide | Code-compliant pitch about 38° |
-| P-203 backwash pump | (2.5, 0, 2.0) | 1.8 × 0.8 | Suction through the clear-well's front wall at z = 0.3; riser to the roof gallery at x 2.5 |
+| Stair to the roof | x 6.8 … 8.0, z −1.0 … +4.0, rising to +3.6 | 1.2 m wide | Pitch about 36° (3.6 m over 5.0 m) |
+| P-203 backwash pump | (2.5, 0, 2.0) | 1.8 × 0.8 | Suction from the compartment-5 sump through the front wall (z = 0.3) at y 0.15; riser to the roof gallery at x 2.5 |
 | B-204 blower in acoustic hood | (−2.5, 0, 2.2) | 1.8 × 1.3 × 1.6 h | Inlet filter on the hood's west face; air main up to the gallery |
-| P-501A | (9.5, 0, −6.6) | 2.0 × 0.8, plinth 0.25 | Suction header from the clear-well's east wall (x = 6.3) at y 0.4 |
+| P-501A | (9.5, 0, −6.6) | 2.0 × 0.8, plinth 0.25 | Suction from the compartment-5 sump through the east wall (x = 6.3) at y 0.15 (§3.6) |
 | P-501B | (9.5, 0, −4.0) | 2.0 × 0.8, plinth 0.25 | |
 | Outgoing main, FT-502, PT-501, NRVs | x 11.5 … 20, y 1.0, z −5.3 | DN150 | Leaves through the east wall at z = −5.3 |
 | AIT-402/403 sample panel | (13.0, 0, −2.0) | 1.0 × 0.4 wall panel | Fed from the outgoing main |
@@ -997,9 +1025,9 @@ The position is the centre of the footprint at its base; y is the base elevation
 | P-401A/B + panel | (12.4, 0.8, 5.4) / (12.4, 0.8, 6.6) | on the bund wall | Dosing line to the clear-well inlet on the roof |
 | AIT-401 sample panel | on the roof, (−0.2, 3.6, −1.4) | 0.8 × 0.4 | Clear-well inlet sample |
 | FT-301 | in the filtered-water drop, (2.1, 2.0, −6.0) | DN150 | |
-| CP-01 + VFD-101A/B + MCC-01 | front face at z = −14.4, x −17.0 … −12.6 | line-up 4.4 m (PLC 1.2, 2 VFDs 0.6 each, MCC 2.0) | HMI-01 on the PLC door |
-| CP-02 + MCC-02 | front at z = −14.4, x −2.0 … 2.0 | PLC 1.2, MCC 2.8 (P-203, B-204 starters) | HMI-02 on the PLC door |
-| CP-03 + VFD-501A/B | front at z = −14.4, x 12.0 … 16.0 | PLC 1.2, 2 VFDs 0.8 each, MCC 1.2 | HMI-03 on the PLC door |
+| CP-01 + VFD-101A/B + MCC-01 | front face at z = −14.2 (0.6 deep, back at −14.8), x −17.0 … −12.6 | line-up 4.4 m (PLC 1.2, 2 VFDs 0.6 each, MCC 2.0) | HMI-01 on the PLC door |
+| CP-02 + MCC-02 | front at z = −14.2, x −2.0 … 2.0 | PLC 1.2, MCC 2.8 (P-203, B-204 starters) | HMI-02 on the PLC door |
+| CP-03 + VFD-501A/B | front at z = −14.2, x 12.0 … 16.0 | PLC 1.2, 2 VFDs 0.8 each, MCC 1.2 | HMI-03 on the PLC door |
 | RIO-01 | (−12.0, 1.4, −10.6), on a rack post | 0.6 × 0.6 box | |
 | RIO-02 | on the roof gallery rail, (4.9, 5.0, −2.4) | 0.6 × 0.6 | |
 | RIO-03 | (12.0, 1.4, −10.6), on a rack post | 0.6 × 0.6 | |
@@ -1010,7 +1038,7 @@ The position is the centre of the footprint at its base; y is the base elevation
 ### 9.3 Walkways and clearances
 
 - Main walkway: z 9 … 15 (6 m).
-- Cabinet aisle: z −14.4 … −11.6 (2.8 m). IEC 61439 / national wiring rules ask for ≥ 1 m in front of panels plus
+- Cabinet aisle: z −14.2 … −11.6 (2.6 m). IEC 61439 / national wiring rules ask for ≥ 1 m in front of panels plus
   the door swing [Verify].
 - Between the intake pumps and the clear-well: x −9.6 … −6.3 (3.3 m).
 - Between the clear-well and the P-501 skid: x 6.3 … 8.5 (2.2 m).
@@ -1046,7 +1074,7 @@ The **Checks and rules** column lists the key checks only; the tests agent adds 
 | Name | Duration | Stimulus | Checks and rules |
 |---|---|---|---|
 | startup | 1800 s | none | @600: FT101 45–55, PLC03::PT501 3.8–4.2, PLC03::AIT402 0.8–1.3; always[60,1800] every `ALM_` false; TRUTH_CT ≥ 15 always |
-| normal-24h-5ntu | 86400 | SIM_RAW_TURBIDITY 5 | always[3600,…]: PLC03::LT301 30–85; LT101 35–90; FT101 ≤ 61; TRUTH_CT ≥ 15; every TRUTH_*_OVERFLOW = 0; no `ALM_` (list in the spec). Rules: P101x_SPEED_SP < 95 on ≥ 95 % of rows (`fractionOfTime`); massBalance per vessel and for the works; `order`: each BW_STEP_x = 7 is preceded by RX03_BW_PERMIT true; ≥ 1 backwash of each filter, never both out (`whileThen` BW_STEP_A ≠ 0 → BW_STEP_B = 0); two planned changeovers per pair (P101_DUTY_IS_A toggles twice). |
+| normal-24h-5ntu | 86400 | SIM_RAW_TURBIDITY 5 | always[3600,…]: PLC03::LT301 30–85; LT101 35–90; FT101 ≤ 61; TRUTH_CT ≥ 15; every TRUTH_*_OVERFLOW = 0; no `ALM_` (list in the spec). Rules: P101x_SPEED_SP < 95 on ≥ 95 % of rows (`fractionOfTime`); massBalance per vessel and for the works; `order`: each BW_STEP_x = 7 is preceded by RX03_BW_PERMIT true; ≥ 1 backwash of each filter, never both out (`whileThen` BW_STEP_A ≠ 0 → BW_STEP_B = 0); at least two planned changeovers per pair (P101_DUTY_IS_A toggles at least twice), with no `ALM_*_CHANGEOVER`. |
 | normal-24h-10ntu | 86400 | SIM_RAW_TURBIDITY 10 | as above, LT301 30–85; 3–5 washes |
 | normal-24h-cold | 86400 | SIM_WATER_TEMP 5 | as 5 NTU; TRUTH_FLOC_G 40–47; runs shorter than at 15 °C (rule on the wash count) |
 | turbidity-event | 43200 | SIM_RAW_TURBIDITY 5 → 20 at 3600, back to 5 at 25200 | ALM_AIT101_HH false; P102_SPEED_SP rises with AIT101 within 60 s; washes more frequent during the event; TRUTH_CT ≥ 15 always; ALM_CT_LOW allowed only in [3600, 36000] |
@@ -1059,27 +1087,29 @@ The **Checks and rules** column lists the key checks only; the tests agent adds 
 |---|---|---|
 | p101a-bearing | SIM_P101A_BEARING (ROTATE_H = 1000 so A stays duty) | Rules: `risesAcross` P101A_VIB_HF at 10800, 21600, 43200 (window 600); P101A_VIB_VEL rises after P101A_VIB_HF (the first crossing of 1.2× its baseline happens later); P101A_TBRG rises only after 0.5 wear (`fallsBetween` reversed); FT101 within ±3 % of the pre-fault mean. Checks: ev ALM_P101A_VIB_HI; then a changeover to B on the trip (ALM_P101A_TRIP → P101_DUTY_IS_A false within 5 s); FT101 recovers within 120 s. |
 | p101b-bearing | SIM_P101B_BEARING (ROTATE_H 2) | The signature appears only while B is duty (`whileThen` on P101_DUTY_IS_A); TRUTH_P101B_BEARING matches the ramp |
-| p203-bearing | SIM_P203_BEARING | Signature rows only while PLC02::P203_RUNNING; vibration rises wash to wash (`risesAcross` at wash times) |
+| p203-bearing | SIM_P203_BEARING; **wash-only machine:** run 172800 s with `RUN_MAX_H` 8 and SIM_DEMAND_SCALE 0.8, so about 12 washes give enough points | Signature rows only while PLC02::P203_RUNNING; vibration rises wash to wash (`risesAcross` at wash times) |
 | p501a-bearing, p501b-bearing | SIM_P501x_BEARING | as p101a; PT501 stays within 3.5–4.5 across the trip changeover |
-| b204-bearing | SIM_B204_BEARING | Signature only while PLC02::B204_RUNNING; risesAcross at successive washes |
+| b204-bearing | SIM_B204_BEARING; wash-only, as p203-bearing | Signature only while PLC02::B204_RUNNING; risesAcross at successive washes |
 | m103-gearbox | SIM_M103_GEARBOX | M103_VIB_VEL rises (risesAcross); M103_CUR rises 3–10 %; TRUTH_FLOC_G unchanged until 0.9 |
-| p102-diaphragm | SIM_P102_DIAPHRAGM, ramp 21600 | P102_SPEED_SP within ±5 % of its pre-fault value at the same AIT101 and FT101; FT102 falls (fallsBetween ≥ 40 %); ALM_P102_DOSE_LO true by wear 0.3; PLC02::AIT203A rises later than FT102 falls (`order`) |
+| p102-diaphragm | SIM_P102_DIAPHRAGM, ramp 21600, run 18000 | Up to 10800 s (wear 0.48, before the works stop): P102_SPEED_SP within ±5 % of its pre-fault value; FT102 falls ≥ 35 % (`fallsBetween`); ALM_P102_DOSE_LO true by wear 0.3; PLC02::AIT203A rises after FT102 falls (`order`). Then ALM_COAG_FAIL by about 12500 s (FT102 < 50 % for 15 min) and the intake stops within 5 s: a works stop |
 | p401a-diaphragm | SIM_P401A_DIAPHRAGM, ramp 21600 | P401A_SPEED_SP rises ≥ 30 % while AIT401 stays 1.2–1.8 to wear 0.5; ALM_AIT401_LO only after the stroke saturates |
-| f201a-fouling | SIM_F201A_FOULING 0.5 from 600 (step) | Rule: post-wash DPT202A at fixed flow rises run to run (`risesAcross` at 3000 s after each wash, window 60); DPT202B within 5 % run to run (`withinAcross`) |
-| b204-filter | SIM_B204_FILTER | While running: PT206 falls wash to wash; B204_CUR rises; PT205 within ±2 %; ev ALM_B204_INLET_LO |
+| f201a-fouling | SIM_F201A_FOULING 0.5 from 600 (step); wash-only, as p203-bearing | Rule: post-wash DPT202A at fixed flow rises run to run (`risesAcross` at 3000 s after each wash, window 60); DPT202B within 5 % run to run (`withinAcross`) |
+| b204-filter | SIM_B204_FILTER; wash-only, as p203-bearing | While running: PT206 falls wash to wash; B204_CUR rises; PT205 within ±2 %; ev ALM_B204_INLET_LO |
 
-**Instrument faults** (from 600 s, until 3600 s unless noted, run 7200 s, RESET at until + 60)
+**Instrument faults** (from 600 s, until 3600 s unless noted, run 7200 s, RESET at until + 60). A fault whose effect
+runs through a slow part of the plant gets a window sized to it: the clear-well's residence time is 4.3 h and a filter
+run is 23 h.
 
 | Name | Fault | Checks |
 |---|---|---|
 | lt301-disconnect | sensorDisconnect PLC03::LT301 (0–100) | ALM_LT301_FAULT within 2 s; TX_PROD_SP held for 600 s then 45; no TRUTH_T301_OVERFLOW; recovery after RESET |
-| pt501-stuck | sensorStuck PLC03::PT501 at 4.0 | the speed holds; TRUTH true pressure drifts with demand within 3–5 bar; no trip |
-| ait402-drift | sensorDrift PLC03::AIT402 +0.0002 mg/L/s | CL_IN_SP falls; TRUTH_CL_FINAL falls below 1.0 (the controller is fooled: that is the signature); ALM_AIT402_HI never |
+| pt501-stuck | sensorStuck PLC03::PT501 at 4.0, 600–21600, run 25200 | the speed holds; TRUTH true pressure drifts with demand within 3–5 bar; no trip |
+| ait402-drift | sensorDrift PLC03::AIT402 +1·10⁻⁵ mg/L/s, 600–43200, run 50400 | CL_IN_SP falls; TRUTH_CL_FINAL below 0.8 after 28800 s (the controller is fooled: that is the signature); ALM_AIT402_HI never |
 | ft101-noise | sensorNoise FT101 σ 3 m³/h | P101A_SPEED_SP standard deviation stays < 3 % (rule); no NOFLOW trip |
 | dpt202a-drift | sensorDrift PLC02::DPT202A +2e-6 bar/s from 600 to 86400 | the backwash comes from the level trigger (LT201A > 86 %) or ALM_DPT202A_FAULT; never a wash within 4 h of another |
 | ait101-disconnect | sensorDisconnect AIT101 (0–100) | ALM_AIT101_FAULT; P102_SPEED_SP flow-paced at the last good dose (within ±5 %); no works stop |
 | lt101-disconnect | sensorDisconnect LT101 (0–100) | XV101 closes within 5 s; the intake stops; no TRUTH_T101_OVERFLOW |
-| ft301-stuck | sensorStuck PLC03::FT301 | the chlorine ratio's PI compensates over 30 min; AIT402 within 0.5–1.5 |
+| ft301-stuck | sensorStuck PLC03::FT301, 600–14400, run 18000 | the chlorine ratio's PI compensates over 30 min; AIT402 within 0.5–1.5 |
 | p501a-vib-disconnect | sensorDisconnect PLC03::P501A_VIB_VEL (0–20) | ALM_P501A_CM_FAULT; **no** trip and no changeover |
 
 **Duty/standby**
@@ -1096,7 +1126,7 @@ The **Checks and rules** column lists the key checks only; the tests agent adds 
 
 | Name | Stimulus | Checks |
 |---|---|---|
-| link-interface | none; the tests agent toggles each `TX_` (via the conditions that set it) | Each `RX` tag in §8.2 equals its `TX` source within 0.5 s (`always`, with `equals: {tag}` and a lag tolerance rule). This covers G3. |
+| link-interface | Test `inputs` drive each `TX_` source tag in turn (a test input on a PLC output wins over the program for what the parts read; probed: an input on `PLC03::BW_PERMIT` reached `PLC02::CW_ROOM` through the link part) | Each `RX` tag in §8.2 takes the driven value within 0.5 s (`at` checks after each input). This covers G3. |
 | link23-loss-bw | commsLoss link23 (inputs hold) from 3600 to 7200, with filter A forced to request at 3700 (SIM_F201A_FOULING step to raise DPT, or `RUN_MAX_H` 1) | ALM_LINK23 on both ends within 10 s; no BW_STEP_A ≥ 2 in [3600, 7200]; ALM_BW_HELD if held > 2 h (not reached); the wash starts within 300 s after the link returns |
 | link13-loss | commsLoss link13 (off) 3600–7200 | ALM_LINK13; FLOW_SP holds for 600 s, then 45 (clamped by the limit); LT301 within 30–90 %; recovery |
 | link12-loss | commsLoss link12 (hold) 3600–7200 | RX02_FLOW_LIMIT treated as 36: FT101 ≤ 38 after 60 s |
@@ -1106,8 +1136,8 @@ The **Checks and rules** column lists the key checks only; the tests agent adds 
 
 | Name | Stimulus | Checks |
 |---|---|---|
-| backwash-alternate | 5 NTU, deposits started near terminal for both (params 0.95 and 0.97 × terminal), 21600 s | B waits for A (`whileThen` BW_STEP_A ∈ 1..8 → BW_STEP_B ∈ {0,1}); B starts ≥ 2 h after A ends; FT101 ≤ 38 throughout each wash (rule); each sequence follows the step `order` |
-| backwash-permit-held | SIM_DEMAND_SCALE 1.6 at 600 drives LT301 under 35 %, with A near terminal | TX_BW_PERMIT false while LT301 < 35; no wash starts; ALM_DPT202A_HI held; the wash starts after the demand returns |
+| backwash-alternate | 5 NTU, deposits started near terminal for both (params 0.95 and 0.97 × terminal), 21600 s | B waits for A (`whileThen` BW_STEP_A ∈ 1..8 → BW_STEP_B ∈ {0,1}); B starts ≥ 2 h after A ends; FT101 ≤ 38 in steps 3–6 of each wash (rule; step 2 allows 60 s for the flow to come down); each sequence follows the step `order` |
+| backwash-permit-held | SIM_DEMAND_SCALE 1.6 at 600 drives LT301 under 45 %, with A near terminal | TX_BW_PERMIT false while LT301 < 45; no wash starts; ALM_DPT202A_HI held; the wash starts after the demand returns |
 | backwash-valve-stuck | SIM_XV212A_STUCK (shut) at the start of A's wash | FT204 < 150 → ALM_BW_FLOW_LO and abort to safe; ALM_XV212A_FAIL; filter A out until RESET; flow limit stays 36; B keeps producing |
 | backwash-cw-lowlow | SIM_DEMAND_SCALE so LSLL301 trips during a wash | P-203 stops by LSLL301_HW within 1 s even with link23 lost (combine with commsLoss link23) |
 
@@ -1152,8 +1182,8 @@ CSV at 1 Hz carries the labels and the TRUTH_ columns.
 ```jsonc
 // tests/p102-diaphragm.rules.json (excerpt)
 { "rules": [
-  { "name": "FT102 falls by at least 40 % at the same stroke (diaphragm wear)", "kind": "fallsBetween", "tag": "FT102", "t1": 1200, "t2": 21000, "minDrop": 0.4, "window": 300 },
-  { "name": "the stroke rate holds", "kind": "withinAcross", "tag": "P102_SPEED_SP", "at": [1200, 21000], "relTolerance": 0.05, "window": 300 }
+  { "name": "FT102 falls by at least 35 % at the same stroke before the works stop (diaphragm wear)", "kind": "fallsBetween", "tag": "FT102", "t1": 1200, "t2": 10800, "minDrop": 0.35, "window": 300 },
+  { "name": "the stroke rate holds", "kind": "withinAcross", "tag": "P102_SPEED_SP", "at": [1200, 10800], "relTolerance": 0.05, "window": 300 }
 ] }
 ```
 
