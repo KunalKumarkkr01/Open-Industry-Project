@@ -136,10 +136,10 @@ After any merge, rebuild the parts. Never merge `behavior.js` or `manifest.json`
 A `commsLoss` fault on one part forces its outputs side by tag name, for every part
 (`projectTestRunner.ts` `resolveFaults`, then `setBehaviorInputTags`).
 
-Three TX tags are read by two links each:
+Four TX tags are read by two links each:
 
-- `TX_HB` on every PLC
-- `PLC02::TX_BW_ACTIVE`
+- `TX_HB` (link12, link13), `PLC02::TX_HB` (link12, link23) and `PLC03::TX_HB` (link13, link23)
+- `PLC02::TX_BW_ACTIVE` (link12, link23)
 
 Dropping one link therefore freezes (with `hold`) or zeroes (with `off`) those tags on the other link as well. The
 measured effects:
