@@ -26,7 +26,8 @@ export const PARAM_DESC: Record<string, string> = {
   // building
   'building.lengthSections': 'Footprint along local X, in 10 m grid sections',
   'building.widthSections': 'Footprint along local Z, in 10 m grid sections',
-  'building.heightSections': 'Stacked full-wall layers',
+  'building.heightSections': 'Stacked full-wall layers, 12 m each. Eave height overrides it when set.',
+  'building.eaveHeight': 'The eave in metres, for a building lower than one 12 m wall layer (a small plant hall) or between whole layers: 4.5 m or more, and 0 = Height sections sets it. The top wall layer is cut at the eave, not stretched; the roof and its 6 m wall band sit on top.',
   'building.columnSpacing': 'Interior steel column grid, every N 10 m sections (0 = clear span, no columns). Columns are solid: cargo and the walking person stop at them, and Check Layout flags any part standing in one.',
   'building.rules': 'Perimeter wall pattern painted over the default Wall_D. A "Dock door" rule cuts a loading-dock bay (sliding door + auto leveler + container trailer) into the ground floor. Each door is raised individually with Use in pilot mode. A "Personnel door" rule puts a shut exit door in the middle of a ground-floor wall, with an EXIT sign over it and a fire extinguisher and alarm pull station beside it.',
   'building.floorVisible': 'Show the floor slab (viewing aid; physics unaffected)',

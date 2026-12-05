@@ -4,10 +4,15 @@
 // every contract tag exactly once (the instrument tag plates take their I/O points from that table).
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { buildingEaveHeight } from './types'
+
+/** how far the roof trusses' lower chords hang above the eave: the Roof_A/B modules' Framing_02 starts 1.875 m up */
+const BUILDING_TRUSS_RISE = 1.875
 
 interface Layout { T301_X: number; T301_Z: number; SKID_X: number; SKID_Z: number; SLAB: { x0: number; x1: number; z0: number; z1: number } }
 interface Env {
-  ENV_HALL: { cx: number; cz: number; x0: number; x1: number; z0: number; z1: number; eave: number }
+  ENV_HALL: { cx: number; cz: number; x0: number; x1: number; z0: number; z1: number; eave: number; trussY: number }
+  ENV_BAY_Y: number
   ENV_PLANT: { slab: { x0: number; x1: number; z0: number; z1: number }; t301: { x: number; z: number; ro: number; roof: number; ladderX: number }; skid: { x: number; z: number } }
 }
 interface Cab {
@@ -44,7 +49,7 @@ describe('the hall stands where the plant is', () => {
   })
 
   it('matches the building in the scene, with walkways round the slab and headroom over T-301', () => {
-    const scene = JSON.parse(read('examples/projects/water-treatment/scene.json')) as { parts: { type: string; packageId?: string; position: number[]; rotationY: number; params: { lengthSections: number; widthSections: number; heightSections: number } }[] }
+    const scene = JSON.parse(read('examples/projects/water-treatment/scene.json')) as { parts: { type: string; packageId?: string; position: number[]; rotationY: number; params: { lengthSections: number; widthSections: number; heightSections: number; eaveHeight?: number } }[] }
     const bld = scene.parts.find((p) => p.type === 'building')!
     const hall = scene.parts.find((p) => p.packageId === 'wtp.hall')!
     const plant = scene.parts.find((p) => p.packageId === 'wtp.plant')!
@@ -57,7 +62,14 @@ describe('the hall stands where the plant is', () => {
     expect(H.z1).toBeCloseTo(H.cz + (bld.params.widthSections * 10) / 2 - 0.2, 6)
     const s = E.ENV_PLANT.slab
     for (const gap of [s.x0 - H.x0, H.x1 - s.x1, s.z0 - H.z0, H.z1 - s.z1]) expect(gap).toBeGreaterThanOrEqual(1.5)
-    expect(12 * bld.params.heightSections - (E.ENV_PLANT.t301.roof + 1.1)).toBeGreaterThanOrEqual(1.5)
+    // the hall's eave and trusses are the building's, and the high-bays hang between T-301's roof rail and the trusses
+    const eave = buildingEaveHeight(bld.params)
+    expect(H.eave).toBe(eave)
+    expect(H.trussY).toBeCloseTo(eave + BUILDING_TRUSS_RISE, 6)
+    const railTop = E.ENV_PLANT.t301.roof + 1.1
+    expect(eave - railTop).toBeGreaterThanOrEqual(1.4)
+    expect(E.ENV_BAY_Y - railTop).toBeGreaterThanOrEqual(1.2)
+    expect(H.trussY - E.ENV_BAY_Y).toBeGreaterThanOrEqual(1)
   })
 })
 

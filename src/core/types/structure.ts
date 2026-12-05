@@ -2,6 +2,8 @@
 // (see docs/architecture.md); only the Building shell, which has no rig+behavior SDK equivalent, is a
 // built-in type. Params + Part interface + the PART_DEFS fragment.
 import {
+  BUILDING_MAX_EAVE_HEIGHT,
+  BUILDING_MIN_EAVE_HEIGHT,
   bool,
   color,
   num,
@@ -21,8 +23,14 @@ export interface BuildingParams {
   lengthSections: number
   /** footprint along local Z, in modules */
   widthSections: number
-  /** stacked full-wall layers; eave = n*FULL_WALL */
+  /** stacked full-wall layers; eave = n*FULL_WALL, unless eaveHeight sets it */
   heightSections: number
+  /**
+   * The eave in metres, for a building lower (or between whole layers) than heightSections allows: 0 = unset, the eave
+   * is heightSections full-wall layers; otherwise at least BUILDING_MIN_EAVE_HEIGHT (base.ts buildingEaveHeight).
+   * Optional in the type because documents saved before it existed lack it; loading fills the default 0.
+   */
+  eaveHeight?: number
   /**
    * Interior column grid pitch, in sections (core/building/buildingColumns.ts). 0 = clear span, no interior columns.
    * Optional in the type because documents saved before it existed lack it; loading fills the default.
@@ -68,6 +76,7 @@ export const STRUCTURE_DEFS: Record<'building', PartDef> = {
       num('lengthSections', 'Length sections', 4, 2, Infinity, 1, '× 10 m'),
       num('widthSections', 'Width sections', 3, 2, Infinity, 1, '× 10 m'),
       num('heightSections', 'Height sections', 1, 1, Infinity, 1, ''),
+      { ...num('eaveHeight', 'Eave height', 0, 0, BUILDING_MAX_EAVE_HEIGHT, 0.1, 'm'), minAboveZero: BUILDING_MIN_EAVE_HEIGHT },
       num('columnSpacing', 'Interior columns every', 0, 0, 10, 1, '× 10 m', 'Columns'),
       { kind: 'wallRules', key: 'rules', label: 'Wall rules', group: 'Walls', default: [] },
       bool('floorVisible', 'Floor', true, 'Visibility'),

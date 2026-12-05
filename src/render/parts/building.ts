@@ -28,6 +28,7 @@ import {
   BUILDING_WALL_THICKNESS,
   ROOF_HIDE_PITCH_DEG,
   buildingEaveHeight,
+  buildingWallLayers,
 } from '../../core/types'
 import type { PartVisual } from './registry'
 import { loadPartModel, gateBuildingLoad, loadTextureBitmap } from '../gltf'
@@ -44,6 +45,7 @@ import { bumpStructureVersion } from './structureRev'
 import { bumpPoseRev } from './poseRev'
 import { dressGlass } from '../metalEnvironment'
 import { TRIM_END, TRIM_START, trimmedEnds } from './buildingCorners'
+import { clipBelow } from './buildingClip'
 import { WALL_SIDES, WALL_SIDES_NONE_HIDDEN, wallAutoHide, wallSidesDiffer, wantsWallAutoHide } from './wallAutoHide'
 import type { WallSide, WallSidesHidden } from './wallAutoHide'
 
@@ -289,8 +291,16 @@ const LIVE_LIT = new Set(['Door_Glass', 'Window_Glass'])
  */
 const WINDOW_OPACITY = 0.4
 const WINDOW_GRIME = 12
+/**
+ * Materials a cut wall layer keeps whole: a dock door's lift tracks and spring shaft run up to 9.4 m, past a low eave,
+ * into the roof's wall band above it, which is cladding like the wall below. Cut at the eave they would end in the air.
+ */
+const UNCUT_MATERIALS = new Set(['DockDoor'])
 
 const snap = (v: number, step: number): number => Math.round(v / step) * step
+
+/** a template child's glTF material names: what picks its look, its band membership and whether a cut keeps it whole */
+const matNamesOf = (c: ModuleChild): string[] => (Array.isArray(c.material) ? c.material : [c.material]).map((m) => m.name)
 
 
 /**
@@ -381,9 +391,8 @@ const templates: Promise<ModuleSet | null> = Promise.all([
   // deck; the band itself is drawn from Roof_A_Wall.glb (the same geometry with lightmap uvs, written in
   // Roof_A's module space). Both keep the whole module's anchor + scale, so they sit exactly where the
   // unsplit module would
-  const matNames = (c: ModuleChild): string[] => (Array.isArray(c.material) ? c.material : [c.material]).map((m) => m.name)
-  const bandMats = new Set(wallC.children.flatMap(matNames))
-  const isBand = (c: ModuleChild): boolean => matNames(c).every((n) => bandMats.has(n))
+  const bandMats = new Set(wallC.children.flatMap(matNamesOf))
+  const isBand = (c: ModuleChild): boolean => matNamesOf(c).every((n) => bandMats.has(n))
   const roofAWall = { ...roofA, children: bandTpl.children }
   const roofADeck = { ...roofA, children: roofA.children.filter((c) => !isBand(c)) }
   // the door is authored in Wall_D's module space but spans only its own metre, so it takes Wall_D's anchor and
@@ -512,7 +521,7 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     const cols = interiorColumns(p)
     // up to the tiled roof's deck; the procedural stand-in's flat roof sits at the eave, so for the second
     // before the modules load the columns stop there instead of poking through it
-    const h = modules ? interiorColumnHeight(p) : buildingEaveHeight(p.params.heightSections)
+    const h = modules ? interiorColumnHeight(p) : buildingEaveHeight(p.params)
     interiorSteel = interiorBank(interiorSteel, interiorSteelMat, cols.length * 3, 'InteriorColumns')
     interiorGuard = interiorBank(interiorGuard, interiorGuardMat, cols.length, 'InteriorColumnGuards')
     const S = INTERIOR_COLUMN_SIZE
@@ -596,6 +605,27 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
   const dockMats = new Map<string, Material>()
   const glbMats: Material[] = []
   let tintMats: Material[] = [wallMat, columnMat, baseMat]
+
+  // A cut wall layer's geometry (buildingClip.ts), by source geometry, for the one cut height the building has now
+  // (only its top layer is ever cut). Owned here, not shared: a new height retires the old cuts.
+  const cutGeometry = new Map<BufferGeometry, BufferGeometry>()
+  let cutGeometryHeight: number | undefined
+
+  /** forget the cut geometry, retiring every cut that is not its own source (a recorded bundle may still draw it) */
+  const retireCuts = (): void => {
+    for (const [source, cut] of cutGeometry) if (cut !== source) retireGeometry(cut)
+    cutGeometry.clear()
+  }
+
+  /** `geometry` cut at module-frame height `cutY` (clipBelow), made once per source while the cut height holds */
+  const cutModuleGeometry = (geometry: BufferGeometry, local: Matrix4, cutY: number): BufferGeometry => {
+    let cut = cutGeometry.get(geometry)
+    if (!cut) {
+      cut = clipBelow(geometry, local, cutY)
+      cutGeometry.set(geometry, cut)
+    }
+    return cut
+  }
 
   // the baked-light wall materials, one per (glTF material name, perimeter side): a side has its own
   // lightmap. Stable across rebuilds, so a material's uuid (its warm pipeline, its static-fold bucket)
@@ -731,14 +761,19 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     opts: { pickable: boolean; receive: boolean; tint: boolean; wall: false | WallSide },
     /** per placement, the corner half-columns it leaves out (TRIM_START / TRIM_END; absent = none) */
     trims?: readonly number[],
+    /** a cut layer's height, metres above its base: every placement draws the module's lowest `cut` metres */
+    cut?: number,
   ): void => {
     if (placements.length === 0) return
     for (const child of tpl.children) {
+      const keepWhole = cut === undefined || matNamesOf(child).some((n) => UNCUT_MATERIALS.has(n))
+      const cutY = keepWhole ? undefined : tpl.anchor.y + cut / tpl.scale
       // a trimmed placement draws its framing from that variant's geometry, so it needs a bank of its own; everything
       // else (the cladding, and every placement that isn't at a corner) stays in the one bank it always had
       const byGeometry = new Map<BufferGeometry, Matrix4[]>()
       for (let k = 0; k < placements.length; k++) {
-        const geometry = child.trimmed?.[trims?.[k] ?? 0] ?? child.geometry
+        const whole = child.trimmed?.[trims?.[k] ?? 0] ?? child.geometry
+        const geometry = cutY === undefined ? whole : cutModuleGeometry(whole, child.local, cutY)
         const list = byGeometry.get(geometry)
         if (list) list.push(placements[k]!)
         else byGeometry.set(geometry, [placements[k]!])
@@ -780,9 +815,18 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
   // tiling: corner-anchored 10 m cells, modules face
   // inward (-Z edge yaw 0, +Z yaw PI, -X yaw +PI/2, +X yaw -PI/2); targets are
   // chosen so the rotated run still spans its cell and z=0 hugs the footprint
-  const rebuildTiled = (mods: ModuleSet, L: number, W: number, H: number): void => {
+  const rebuildTiled = (mods: ModuleSet, L: number, W: number, eave: number): void => {
     if (!tiledWalls || !tiledRoof || !wallSideGroups) return
-    const eave = buildingEaveHeight(H)
+    const layers = buildingWallLayers(eave)
+    // only the top layer is ever cut; undefined = every layer whole (an eave of whole layers: the code path, and the
+    // geometry, a building had before eaveHeight existed)
+    const topLayer = layers[layers.length - 1]!
+    const cutHeight = topLayer.height < BUILDING_FULL_WALL_HEIGHT ? topLayer.height : undefined
+    if (cutHeight !== cutGeometryHeight) {
+      retireCuts()
+      cutGeometryHeight = cutHeight
+    }
+    const groundCut = layers.length === 1 ? cutHeight : undefined
     const quarters = quarterTurns(current.rotationY)
     const lit = (side: WallSide): WallSide => litSide(side, quarters)
     const x0 = (-L * SECTION) / 2
@@ -832,28 +876,34 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     const rules = current.params.rules ?? []
     const modOf = (v: WallVariant): ModuleTemplate =>
       v === 'A' ? mods.wallA : v === 'B' ? mods.wallB : v === 'C' ? mods.wallC : mods.wallD
-    // per wall variant, split by perimeter run: the run picks the baked lightmap, and is the auto-hide's unit
-    const placements: Record<'A' | 'B' | 'C' | 'D', Record<WallSide, Matrix4[]>> = {
+    // per wall variant, split by perimeter run: the run picks the baked lightmap, and is the auto-hide's unit.
+    // [0] holds the whole layers' placements, [1] the cut top layer's, which draw cut geometry
+    const newPlacements = (): Record<'A' | 'B' | 'C' | 'D', Record<WallSide, Matrix4[]>> => ({
       A: emptySides<Matrix4[]>(() => []),
       B: emptySides<Matrix4[]>(() => []),
       C: emptySides<Matrix4[]>(() => []),
       D: emptySides<Matrix4[]>(() => []),
-    }
-    const trims: Record<'A' | 'B' | 'C' | 'D', Record<WallSide, number[]>> = {
+    })
+    const newTrims = (): Record<'A' | 'B' | 'C' | 'D', Record<WallSide, number[]>> => ({
       A: emptySides<number[]>(() => []),
       B: emptySides<number[]>(() => []),
       C: emptySides<number[]>(() => []),
       D: emptySides<number[]>(() => []),
-    }
+    })
+    const placementsByCut = [newPlacements(), newPlacements()] as const
+    const trimsByCut = [newTrims(), newTrims()] as const
     const dockCells: { x: number; z: number; yaw: number; doorCount: 1 | 2; trailer: boolean; idx: number }[] = []
     /** the exit doors, by run: each over a Wall_D cell on the ground floor */
     const doors: Record<WallSide, Matrix4[]> = emptySides<Matrix4[]>(() => [])
 
-    // paint the rule pattern over every full-wall layer; a dock-door rule cuts a
+    // paint the rule pattern over every wall layer; a dock-door rule cuts a
     // bay at the ground floor and falls back to Wall_A above
-    for (let h = 0; h < H; h++) {
+    for (const [h, layer] of layers.entries()) {
       const ground = h === 0
-      const y = h * BUILDING_FULL_WALL_HEIGHT
+      const y = layer.y
+      const cutLayer = layer.height < BUILDING_FULL_WALL_HEIGHT ? 1 : 0
+      const placements = placementsByCut[cutLayer]
+      const trims = trimsByCut[cutLayer]
       for (const cell of cells) {
         const rule = ruleAt(rules, cell.idx, perimeter)
         let variant: WallVariant = rule ? rule.wall : 'D'
@@ -874,25 +924,33 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
         trims[vk][wallSide(cell.yaw)].push(cell.trim)
       }
     }
-    // one InstancedMesh per (variant, run), parented into the run's own group, lit by that run's lightmap
+    // one InstancedMesh per (variant, run, whole or cut), parented into the run's own group, lit by that run's lightmap
     for (const side of WALL_SIDES) {
       const into = sides[side]
-      addModule(into, mods.wallA, placements.A[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, trims.A[side])
-      addModule(into, mods.wallB, placements.B[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, trims.B[side])
-      addModule(into, mods.wallD, placements.D[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, trims.D[side])
-      addModule(into, mods.personnelDoor, doors[side], { pickable: true, receive: true, tint: true, wall: lit(side) })
+      const wallOpts = { pickable: true, receive: true, tint: true, wall: lit(side) } as const
+      for (const [k, placements] of placementsByCut.entries()) {
+        const trims = trimsByCut[k]!
+        const cut = k === 1 ? cutHeight : undefined
+        addModule(into, mods.wallA, placements.A[side], wallOpts, trims.A[side], cut)
+        addModule(into, mods.wallB, placements.B[side], wallOpts, trims.B[side], cut)
+        addModule(into, mods.wallD, placements.D[side], wallOpts, trims.D[side], cut)
+      }
+      // the door, EXIT sign included, stands well under the lowest eave (BUILDING_MIN_EAVE_HEIGHT), so it is never cut
+      addModule(into, mods.personnelDoor, doors[side], wallOpts)
     }
 
-    // gable ends + any C-variant full-wall cells (all Wall_C); the roof sits straight on the top full-wall layer
+    // gable ends + any C-variant wall cells (all Wall_C); the roof sits straight on the top wall layer
     const wallC: Record<WallSide, Matrix4[]> = emptySides<Matrix4[]>(() => [])
     const wallCTrims: Record<WallSide, number[]> = emptySides<number[]>(() => [])
     for (const side of WALL_SIDES) {
-      wallC[side].push(...placements.C[side])
-      wallCTrims[side].push(...trims.C[side])
+      wallC[side].push(...placementsByCut[0].C[side])
+      wallCTrims[side].push(...trimsByCut[0].C[side])
     }
     gables(wallC, wallCTrims, mods.wallC, eave)
     for (const side of WALL_SIDES) {
-      addModule(sides[side], mods.wallC, wallC[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, wallCTrims[side])
+      const wallOpts = { pickable: true, receive: true, tint: true, wall: lit(side) } as const
+      addModule(sides[side], mods.wallC, wallC[side], wallOpts, wallCTrims[side])
+      addModule(sides[side], mods.wallC, placementsByCut[1].C[side], wallOpts, trimsByCut[1].C[side], cutHeight)
     }
 
     // (re)build the dock-door bays for this layout
@@ -912,9 +970,10 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
         const tpl = cell.doorCount === 2 ? mods.dockB : mods.dockA
         surrounds[cell.doorCount === 2 ? 'B' : 'A'][wallSide(cell.yaw)].push(placeModule(tpl, cell.x, 0, cell.z, cell.yaw))
       }
+      // a ground layer cut short (a one-layer building under 12 m) cuts the surround's cladding with it
       for (const side of WALL_SIDES) {
-        addModule(sides[side], mods.dockA, surrounds.A[side], { pickable: true, receive: true, tint: true, wall: lit(side) })
-        addModule(sides[side], mods.dockB, surrounds.B[side], { pickable: true, receive: true, tint: true, wall: lit(side) })
+        addModule(sides[side], mods.dockA, surrounds.A[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, undefined, groundCut)
+        addModule(sides[side], mods.dockB, surrounds.B[side], { pickable: true, receive: true, tint: true, wall: lit(side) }, undefined, groundCut)
       }
       for (const cell of dockCells) {
         const bay = createDockDoorBay(dockAssets!, {
@@ -989,26 +1048,21 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     current = p
     group.position.set(p.position[0], p.position[1], p.position[2])
     applyPartRotation(group, p)
-    const { lengthSections, widthSections, heightSections, floorVisible, wallsVisible, roofVisible } = p.params
+    const { lengthSections, widthSections, floorVisible, wallsVisible, roofVisible } = p.params
+    const eave = buildingEaveHeight(p.params)
     // the wall rules change the tiling (variants + dock-door bays), so fold them
     // into the rebuild key; the open state animates via tick instead
     // ...and the yaw's quarter turn, which picks each run's world-facing lightmap (litSide)
     layoutFloor(lengthSections, widthSections)
-    const key = `${lengthSections}|${widthSections}|${heightSections}|${quarterTurns(p.rotationY)}|${JSON.stringify(p.params.rules ?? [])}`
+    const key = `${lengthSections}|${widthSections}|${eave}|${quarterTurns(p.rotationY)}|${JSON.stringify(p.params.rules ?? [])}`
     if (key !== builtKey) {
       builtKey = key
-      if (modules) rebuildTiled(modules, lengthSections, widthSections, heightSections)
-      else {
-        rebuildProcedural(
-          lengthSections * SECTION,
-          widthSections * SECTION,
-          buildingEaveHeight(heightSections),
-        )
-      }
+      if (modules) rebuildTiled(modules, lengthSections, widthSections, eave)
+      else rebuildProcedural(lengthSections * SECTION, widthSections * SECTION, eave)
     }
     // the column grid is independent of the shell's tiling, so it has its own key (and survives the
     // procedural -> tiled swap untouched)
-    const colKey = `${lengthSections}|${widthSections}|${heightSections}|${p.params.columnSpacing ?? 0}`
+    const colKey = `${lengthSections}|${widthSections}|${eave}|${p.params.columnSpacing ?? 0}`
     if (colKey !== interiorKey) {
       interiorKey = colKey
       layoutInterior(p)
@@ -1088,7 +1142,7 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
     // (wallAutoHide.ts), because its camera distance is only zoom
     const ortho = (camera as { isOrthographicCamera?: boolean }).isOrthographicCamera === true
     const autoHide =
-      camera.position.y > current.position[1] + buildingEaveHeight(current.params.heightSections) &&
+      camera.position.y > current.position[1] + buildingEaveHeight(current.params) &&
       (ortho || pitchDeg >= ROOF_HIDE_PITCH_DEG)
     roofAutoHidden = autoHide // apply() folds this in, so a param edit can't flip the roof back on
     const vis = current.params.roofVisible && !autoHide
@@ -1214,6 +1268,7 @@ export function createBuildingVisual(part: PartInstance): PartVisual {
       retireInstancedMeshOnly(interiorGuard)
       for (const bay of bays) bay.dispose()
       retireGeometry(floor.geometry)
+      retireCuts()
       const groups = [
         ...WALL_SIDES.map((side) => wallSideGroups?.[side]),
         ...WALL_SIDES.map((side) => dockSideGroups?.[side]),

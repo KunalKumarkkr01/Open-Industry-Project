@@ -42,7 +42,7 @@ export function buildingBoxes(part: BuildingPart): YawBox[] {
   const out: YawBox[] = []
   const length = part.params.lengthSections * BUILDING_SECTION_SIZE
   const width = part.params.widthSections * BUILDING_SECTION_SIZE
-  const height = buildingEaveHeight(part.params.heightSections)
+  const height = buildingEaveHeight(part.params)
   const py = part.position[1]
   const t = BUILDING_WALL_THICKNESS
   const walls = [

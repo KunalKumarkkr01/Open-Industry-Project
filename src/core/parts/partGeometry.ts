@@ -137,7 +137,7 @@ export const partFootprint = memoByParams(function partFootprintUncached(part: P
         hx: (part.params.lengthSections * BUILDING_SECTION_SIZE) / 2,
         hz: (part.params.widthSections * BUILDING_SECTION_SIZE) / 2,
         y0: 0,
-        y1: buildingEaveHeight(part.params.heightSections),
+        y1: buildingEaveHeight(part.params),
       }
     case 'group':
       // a container node has no geometry; a zero footprint keeps it out of band-select/snap

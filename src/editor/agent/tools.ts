@@ -303,7 +303,8 @@ const addPart: AgentTool = {
     "host's top centre), and the answer carries the seated pose and what the snap fitted. Nothing is placed when " +
     'nothing engages. package "building" places the ' +
     'warehouse shell (at most one per scene; position is its floor centre); its params are lengthSections, ' +
-    'widthSections, heightSections, columnSpacing, rules (wall rules) and openDoors (dock door keys, from get_part).',
+    'widthSections, heightSections, eaveHeight (the eave in metres, 4.5-48, for a hall lower than one 12 m layer; ' +
+    '0 = heightSections sets it), columnSpacing, rules (wall rules) and openDoors (dock door keys, from get_part).',
   inputSchema: {
     type: 'object',
     properties: {

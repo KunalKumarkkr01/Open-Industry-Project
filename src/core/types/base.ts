@@ -172,6 +172,22 @@ export interface NumberParamSpec {
   rest?: 'surfaceBelow'
   /** a bitmask edited as one checkbox per bit (the SDK's `bits`): the bit count, or the number param holding it */
   bits?: number | string
+  /**
+   * The least value other than 0. For a param whose 0 means "not set" (its `min` is 0), while a set value has a
+   * floor of its own: a building's `eaveHeight`. A value between 0 and this is raised to it ({@link liftAboveZero}).
+   */
+  minAboveZero?: number
+}
+
+/**
+ * A number param's value raised to the spec's `minAboveZero` when it lies between 0 and that floor; any other value
+ * (0 itself, or one already at or above the floor) is returned as it is.
+ * In: the spec, a value already clamped to [min, max]. Out: the value the param stores.
+ * Example: liftAboveZero(eaveSpec, 3) === 4.5 and liftAboveZero(eaveSpec, 0) === 0, for eaveSpec's floor of 4.5.
+ */
+export function liftAboveZero(spec: NumberParamSpec, v: number): number {
+  const floor = spec.minAboveZero
+  return floor !== undefined && v > 0 && v < floor ? floor : v
 }
 
 export interface BooleanParamSpec {
@@ -489,15 +505,65 @@ export const BUILDING_FULL_WALL_HEIGHT = 12
 export const BUILDING_HALF_WALL_HEIGHT = 6
 /** roof auto-hides when the camera is above the ceiling and pitched down this steeply */
 export const ROOF_HIDE_PITCH_DEG = 80
+/**
+ * The lowest eave a building's `eaveHeight` sets. The roof's truss chords hang 1.875 m above the eave and its lamps
+ * 1.5 m above it, so a 4.5 m eave still leaves 6 m clear under the lamps. A personnel door (2.6 m with its EXIT
+ * sign) and a dock door's 3.05 m opening fit well under it; a dock door's lift tracks run on up into the roof's
+ * wall band, which is cladding like the wall below.
+ */
+export const BUILDING_MIN_EAVE_HEIGHT = 4.5
+/** the highest eave `eaveHeight` sets: four full-wall layers */
+export const BUILDING_MAX_EAVE_HEIGHT = 48
+
+/** the building params that set the eave: `eaveHeight` when set (above 0), else `heightSections` full-wall layers */
+export interface BuildingEaveParams {
+  heightSections: number
+  eaveHeight?: number
+}
 
 /**
- * Where the walls stop and the roof modules start: the full-wall layers alone. One layer is a 12 m eave, about
- * what a conveyor distribution centre has (10-12 m clear under the joists); the roof's own trusses start
- * 1.9 m above it. There is no extra half-wall ring under the roof. With one, the lowest building would have an
- * 18 m eave and a 23.7 m ceiling, a high-bay shell that throws off the scale of everything inside it.
+ * Where the walls stop and the roof modules start. By default the full-wall layers alone: one layer is a 12 m eave,
+ * about what a conveyor distribution centre has (10-12 m clear under the joists); the roof's own trusses start
+ * 1.9 m above it. A building's `eaveHeight`, when set, gives the eave in metres instead, held to
+ * [BUILDING_MIN_EAVE_HEIGHT, BUILDING_MAX_EAVE_HEIGHT]: a small hall's 6-8 m, say, where the wall modules are cut
+ * at that height (buildingWallLayers). There is no extra half-wall ring under the roof. With one, the lowest
+ * building would have an 18 m eave and a 23.7 m ceiling, a high-bay shell that throws off the scale of everything
+ * inside it.
+ * In: the building's params. Out: the eave height, metres above the building's floor.
+ * Example: buildingEaveHeight({ heightSections: 1 }) === 12; buildingEaveHeight({ heightSections: 1, eaveHeight: 7 }) === 7.
  */
-export function buildingEaveHeight(heightSections: number): number {
-  return heightSections * BUILDING_FULL_WALL_HEIGHT
+export function buildingEaveHeight(params: BuildingEaveParams): number {
+  const set = params.eaveHeight ?? 0
+  if (set > 0) return Math.min(BUILDING_MAX_EAVE_HEIGHT, Math.max(BUILDING_MIN_EAVE_HEIGHT, set))
+  return params.heightSections * BUILDING_FULL_WALL_HEIGHT
+}
+
+/** one layer of wall modules: its base and how much of the 12 m module it shows */
+export interface BuildingWallLayer {
+  /** the layer's base, metres above the floor */
+  y: number
+  /** the layer's height: BUILDING_FULL_WALL_HEIGHT for a whole layer, less for the top layer of an eave that is not a
+   *  whole number of layers, whose modules are cut at this height */
+  height: number
+}
+
+/** a cut layer shorter than this is no layer: float dust from a whole-layer eave */
+const WALL_LAYER_EPSILON = 1e-6
+
+/**
+ * The wall-module layers that make up an eave: whole 12 m layers from the floor up, then, when the eave is not a whole
+ * number of layers, a last one cut at the eave. The modules are cut, not scaled, so the panel joints, girts and doors
+ * keep their real sizes.
+ * In: the eave height (buildingEaveHeight). Out: the layers, bottom first.
+ * Example: buildingWallLayers(12) is [{ y: 0, height: 12 }]; buildingWallLayers(7) is [{ y: 0, height: 7 }];
+ * buildingWallLayers(18) is [{ y: 0, height: 12 }, { y: 12, height: 6 }].
+ */
+export function buildingWallLayers(eave: number): BuildingWallLayer[] {
+  const layers: BuildingWallLayer[] = []
+  for (let y = 0; eave - y > WALL_LAYER_EPSILON; y += BUILDING_FULL_WALL_HEIGHT) {
+    layers.push({ y, height: Math.min(BUILDING_FULL_WALL_HEIGHT, eave - y) })
+  }
+  return layers
 }
 
 // Snapping
