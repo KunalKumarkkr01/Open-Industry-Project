@@ -156,7 +156,7 @@ VAR_OUTPUT
   ALM_LT101_HH : BOOL;  (* LT101 > 90 %, or LSHH101 *)
   ALM_AIT101_HH : BOOL;  (* AIT101 > 30 NTU *)
   ALM_P102_DOSE_LO : BOOL;  (* FT102 < 80 % of expected (stroke x 5.0 L/h), P-102 running *)
-  ALM_COAG_FAIL : BOOL;  (* FT102 < 50 % for 15 min; or LT102 < 5 %; or ALM_P102_TRIP *)
+  ALM_COAG_FAIL : BOOL;  (* FT102 < 50 % for 15 min; or LT102 < 5 %; or ALM_P102_TRIP; or P102_MAINT for 5 min *)
   ALM_LT102_LO : BOOL;  (* LT102 < 15 % *)
   ALM_CW_HH_HW : BOOL;  (* LSHH301_HW *)
 END_VAR
@@ -245,6 +245,10 @@ VAR CONSTANT
   DOSE_FAIL_DELAY : TIME := T#15m;
   DOSE_EXPECT_MIN : REAL := 0.05;      (* L/h: below it the ratio is not judged *)
   LT102_EMPTY : REAL := 5.0;
+  (* P-102 is the only coagulant pump. Locked out, the dose in T-103 decays with its residence time (0.5-1 h); after
+     5 min the filtered water is still under 0.3 NTU at 10 NTU raw and the peak flow (docs/wtp3/scenarios-int.md,
+     R-W2-4). After that the works stops. *)
+  P102_LOCKOUT_DELAY : TIME := T#5m;
 
   (* flocculator (C-01-6) *)
   FLOC_RUN_ON : TIME := T#10m;
@@ -320,6 +324,7 @@ VAR
   DoseLo : ALARM_LIMIT;
   DoseFailFor : TON;
   CoagFail : ALARM_LATCH;
+  P102LockedFor : TON;
   DisinfStop : BOOL;
   WorksStop : BOOL;
 
@@ -517,8 +522,9 @@ M103_CM_HOLD := M103.CM_HOLD;
 
 (* ===== 8. coagulant failure (C-01-4) =====
    FT102 verifies the stroke the PLC sets: diaphragm wear shows as FT102 falling at an unchanged stroke (§5.1).
-   Under 80 % of the expected flow for 5 min: ALM_P102_DOSE_LO. Under 50 % for 15 min, T-102 empty, or P-102 tripped:
-   ALM_COAG_FAIL, a works stop, since untreated water must not reach direct filters. A bad FT102 alarms only. *)
+   Under 80 % of the expected flow for 5 min: ALM_P102_DOSE_LO. Under 50 % for 15 min, T-102 empty, P-102 tripped,
+   or P-102 locked out (P102_MAINT) for 5 min: ALM_COAG_FAIL, a works stop, since untreated water must not reach
+   direct filters. It restarts after RESET once the cause has gone. A bad FT102 alarms only. *)
 ExpectedDose := P102_SPEED_SP * P102_LPH_PER_PCT;
 DoseJudged := P102_RUNNING AND Ft102Sig.OK AND ExpectedDose > DOSE_EXPECT_MIN;
 DoseRatio := FT102 / MAX(ExpectedDose, DOSE_EXPECT_MIN);
@@ -526,7 +532,9 @@ DoseLo(PV := DoseRatio, LIMIT := DOSE_LO_FRACTION, DEADBAND := DOSE_LO_CLEAR, HI
        DELAY := DOSE_LO_DELAY, CLR_DELAY := DOSE_LO_CLR_DELAY);
 ALM_P102_DOSE_LO := DoseLo.Q;
 DoseFailFor(IN := DoseJudged AND DoseRatio < DOSE_FAIL_FRACTION, PT := DOSE_FAIL_DELAY);
-CoagFail(COND := DoseFailFor.Q OR (Lt102Sig.OK AND LT102 < LT102_EMPTY) OR P102.TRIP, DELAY := T#0s, RESET := RESET);
+P102LockedFor(IN := P102_MAINT, PT := P102_LOCKOUT_DELAY);
+CoagFail(COND := DoseFailFor.Q OR (Lt102Sig.OK AND LT102 < LT102_EMPTY) OR P102.TRIP OR P102LockedFor.Q,
+         DELAY := T#0s, RESET := RESET);
 ALM_COAG_FAIL := CoagFail.Q;
 
 (* ===== 9. works stop: coagulation failed, disinfection failed (C-01-7, until RESET on both PLCs), the P-101 process
@@ -570,7 +578,7 @@ P101(RUN_REQ := Permissive, U := FlowPi.OUT, S_MIN := P101_SPEED_MIN,
      FAULT_A := P101A.TRIP, FAULT_B := P101B.TRIP, MAINT_A := P101A_MAINT, MAINT_B := P101B_MAINT,
      HOLD_A := P101A.CM_HOLD, HOLD_B := P101B.CM_HOLD, ALARM_A := P101A.ALARM, ALARM_B := P101B.ALARM,
      RUNNING_A := P101A_RUNNING, RUNNING_B := P101B_RUNNING, DEFER := RxBwActive.OUT,
-     ROTATE_H := ROTATE_H, CHANGEOVER_S := CHANGEOVER_S, STAGGER := STAGGER_P101, INIT_ROT_H := INIT_ROT_H_P101,
+     ROTATE_H := ROTATE_H, CHANGEOVER_S := CHANGEOVER_S, STAGGER := STAGGER_P101, INIT_ROT_H := INIT_ROT_H_P101, STAGED := FALSE,
      DT := Clock.DT, RESET := RESET);
 P101A_RUN := P101.RUN_A;
 P101B_RUN := P101.RUN_B;

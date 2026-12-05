@@ -375,6 +375,10 @@ ELSIF RUN THEN
     I := OUT_MIN;
   END_IF;
   Held := KP * Err + I;
+ELSE
+  (* holding: re-seat the integral on the held output, so the return to RUN is bumpless whatever the error has
+     become meanwhile (an intake start holds while FT101 rises from 0 to the setpoint) *)
+  I := Held - KP * Err;
 END_IF;
 (* the limits are hard even while the output holds: a limit that moves below the held output carries it down *)
 OUT := LREAL_TO_REAL(LIMIT(OUT_MIN, Held, OUT_MAX));
@@ -589,13 +593,19 @@ END_FUNCTION_BLOCK
      active), no alarm on either machine and the standby available and not in condition hold: (1) start the standby
      at S_MIN; (2) wait until it has run 2 s; (3) over CHANGEOVER_S ramp the handover fraction L from 0 to 1, with U,
      the PI's output, live throughout: incoming = S_MIN + L(U - S_MIN), outgoing = U - L(U - S_MIN) (with S_MIN 0 this
-     is the metering pumps' L U and (1 - L) U); (4) stop the old duty. No alarm. If the pair is not running, the duty
+     is the metering pumps' L U and (1 - L) U); (4) stop the old duty. No alarm.
+     STAGED (P-501: a centrifugal pair on VFDs where the static head is nearly all of the head): the incoming rises from S_MIN to U over the first half of
+     the handover while the outgoing stays at U, and the outgoing then falls to S_MIN over the second half. At the
+     plain form's midpoint both pumps run at (U + S_MIN)/2, where neither one's shut-off head reaches the header:
+     P-501 at 72 % makes 31 m against 41 m of static head, and the outlet fell from 4.0 to 3.3 bar. P-101 keeps the
+     plain form: staged, its two pumps at U in parallel raised the intake flow 10 %; plain, it stays within 5 %. If the pair is not running, the duty
      simply changes. A duty locked out (MAINT) rotates at once, whatever its run time or the deferral.
    - Changeover on fault: a duty fault (FAULT, the machine's latched trip) starts the standby at once at U, even one in
      condition hold; CHANGEOVER (the alarm) is on for 60 s. With no standby available BOTH_FAILED latches until RESET.
    In: RUN_REQ, the pair should run; U, the speed or stroke one pump needs (%); S_MIN, the incoming start (%); FAULT_A/B,
    MAINT_A/B, HOLD_A/B, ALARM_A/B, RUNNING_A/B; DEFER; ROTATE_H; CHANGEOVER_S; STAGGER, the fraction of ROTATE_H the
-   run timer starts at; INIT_ROT_H, an override of that start (negative: use STAGGER); DT (s); RESET.
+   run timer starts at; INIT_ROT_H, an override of that start (negative: use STAGGER); STAGED, the staged handover of
+   a centrifugal pair; DT (s); RESET.
    Out: RUN_A/B, SP_A/B (%), DUTY_IS_A, ROTATING (steps 1-4), CHANGEOVER (alarm), BOTH_FAILED (alarm), FAULT_SWAP (one
    scan on a changeover on fault), ROT_H (the duty's running hours since the last change).
    Example: P101(RUN_REQ := permissive, U := FlowPi.OUT, S_MIN := 70.0, ..., STAGGER := 0.0); P-101 rotates every
@@ -620,6 +630,7 @@ VAR_INPUT
   CHANGEOVER_S : REAL;
   STAGGER : REAL;
   INIT_ROT_H : REAL;
+  STAGED : BOOL;
   DT : LREAL;
   RESET : BOOL;
 END_VAR
@@ -743,7 +754,10 @@ END_IF;
 ROTATING := RotStep <> 0;
 
 (* commands *)
-IF RotStep = 2 THEN
+IF RotStep = 2 AND STAGED THEN
+  Incoming := LREAL_TO_REAL(S_MIN + MIN(1.0, 2.0 * L) * (U - S_MIN));
+  Outgoing := LREAL_TO_REAL(U - MAX(0.0, 2.0 * L - 1.0) * (U - S_MIN));
+ELSIF RotStep = 2 THEN
   Incoming := LREAL_TO_REAL(S_MIN + L * (U - S_MIN));
   Outgoing := LREAL_TO_REAL(U - L * (U - S_MIN));
 ELSE

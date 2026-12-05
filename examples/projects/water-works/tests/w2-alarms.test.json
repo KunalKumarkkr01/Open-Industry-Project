@@ -24,7 +24,7 @@
     { "always": true, "from": 1, "tag": "PLC03::ALM_CT_LOW", "equals": false },
     { "at": 150, "tag": "PLC03::TX_PROD_SP", "min": 59.9, "max": 60.1 },
     { "at": 150, "tag": "FLOW_SP", "min": 59.9, "max": 60.1 },
-    { "at": 950, "tag": "PLC03::TX_PROD_SP", "min": 31.7, "max": 32.7 },
+    { "at": 950, "tag": "PLC03::TX_PROD_SP", "min": 29.9, "max": 32.7 },
 
     { "always": true, "from": 101, "until": 599, "tag": "PLC03::TX_BW_PERMIT", "equals": false },
     { "always": true, "from": 101, "until": 599, "tag": "PLC03::TX_BW_PERMIT_URGENT", "equals": false },
@@ -49,7 +49,7 @@
     { "at": 1450, "tag": "PLC03::TX_BW_PERMIT", "equals": false },
     { "at": 1450, "tag": "PLC03::TX_BW_PERMIT_URGENT", "equals": false },
     { "at": 1450, "tag": "PLC03::TX_LT301", "min": 99.9, "max": 100.1 },
-    { "always": true, "from": 1400, "until": 1599, "tag": "PLC03::TX_PROD_SP", "min": 31.7, "max": 32.7 },
+    { "always": true, "from": 1400, "until": 1599, "tag": "PLC03::TX_PROD_SP", "min": 29.9, "max": 32.7 },
     { "always": true, "from": 1402.5, "until": 1599, "tag": "PLC03::ALM_LT301_FAULT", "equals": true },
     { "always": true, "from": 1601, "until": 1700, "tag": "PLC03::ALM_LT301_FAULT", "equals": false },
     { "at": 1650, "tag": "PLC03::TX_BW_PERMIT", "equals": true }

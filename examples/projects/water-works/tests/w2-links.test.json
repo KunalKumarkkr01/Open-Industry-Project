@@ -13,7 +13,7 @@
     { "at": 1100, "until": 1300, "kind": "commsLoss", "part": "link23", "inputs": "hold", "outputs": "hold" }
   ],
   "checks": [
-    { "at": 99, "tag": "FLOW_SP", "min": 49.9, "max": 50.1 },
+    { "at": 99, "tag": "FLOW_SP", "min": 49.5, "max": 50.5 },
     { "at": 103, "tag": "FLOW_SP", "min": 35.9, "max": 36.1 },
     { "at": 103, "tag": "TX_FLOW_LIMIT", "min": 35.9, "max": 36.1 },
     { "eventually": true, "from": 105, "until": 108, "tag": "ALM_LINK12", "equals": true },

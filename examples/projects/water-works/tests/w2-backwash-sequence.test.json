@@ -42,7 +42,7 @@
     { "eventually": true, "from": 180, "until": 190, "tag": "PLC02::BW_STEP_A", "equals": 7 },
     { "at": 192, "tag": "PLC02::P203_RUN", "equals": false },
     { "at": 192, "tag": "PLC02::XV212A_OPEN", "equals": false },
-    { "at": 192, "tag": "PLC02::XV214A_OPEN", "equals": false },
+    { "at": 222, "tag": "PLC02::XV214A_OPEN", "equals": false },
     { "eventually": true, "from": 300, "until": 310, "tag": "PLC02::BW_STEP_A", "equals": 8 },
     { "at": 315, "tag": "PLC02::XV215A_OPEN", "equals": true },
     { "at": 315, "tag": "PLC02::XV210A_OPEN", "equals": true },

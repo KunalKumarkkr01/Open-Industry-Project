@@ -10,6 +10,9 @@
     { "at": 800, "tag": "PLC02::HS_F201A_OOS", "value": true },
     { "at": 900, "tag": "PLC02::HS_F201A_OOS", "value": false }
   ],
+  "faults": [
+    { "at": 1, "until": 600, "kind": "sensorStuck", "tag": "PLC02::LT201A", "value": 80 }
+  ],
   "checks": [
     { "eventually": true, "from": 60, "until": 61, "tag": "PLC02::BW_STEP_A", "equals": 3 },
     { "always": true, "from": 61, "until": 539, "tag": "PLC02::BW_STEP_A", "equals": 3 },

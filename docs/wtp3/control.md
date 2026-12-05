@@ -53,7 +53,7 @@ another case (`HeldFor`, not `Held`, beside the output `HELD`).
 | `ALARM_LIMIT` | An analog alarm with an on-delay and a deadband, not latched (ISA-18.2 §10). It has an optional clear delay, for `ALM_AIT101_HH`'s "below 25 NTU for 600 s" and `ALM_P102_DOSE_LO`'s "above 85 % for 60 s". A zero delay acts on the condition itself, since a TON reports Q one scan after its edge even with PT 0. |
 | `ALARM_LATCH` | A latched alarm with an on-delay. RESET clears it only once its condition has gone. |
 | `SIGNAL_FAULT` | Transmitter health (§7). The signal is bad when `_Q` is false or the value is more than 2 % outside its span. Bad for 2 s latches `FAULT` until RESET with a good signal. `VALUE` keeps the last good reading. `INHIBIT` skips the range test but still honours `_Q`. |
-| `PI_AW` | Reverse-acting PI: error = SP − PV, positive gains (C22). It has clamping anti-windup: no integration while the output is saturated in the direction the error pushes, and the integral stays inside the limits, which may move scan to scan. `RUN` false holds the output. `TRACK` sets the integral so the output equals `TRACK_VAL` now, which gives the bumpless start and the C-03-1 fallback. The integral is an LREAL. |
+| `PI_AW` | Reverse-acting PI: error = SP − PV, positive gains (C22). It has clamping anti-windup: no integration while the output is saturated in the direction the error pushes, and the integral stays inside the limits, which may move scan to scan. `RUN` false holds the output and re-seats the integral on it each scan, so the return to `RUN` is bumpless whatever the error has become meanwhile (v2.2: the intake's 20 s start hold began with FT101 at 0, and the release kicked the speed down 2 %). `TRACK` sets the integral so the output equals `TRACK_VAL` now, which gives the bumpless start and the C-03-1 fallback. The integral is an LREAL. |
 | `VALVE_MON` | An on/off valve against its closed limit switch (§7.3). It latches `FAIL` when the valve is commanded open with the limit still made, or commanded shut with it not made, for the allowance: 15 s, or 40 s for XV-212 shutting. RESET clears it once the two agree. |
 | `MOTOR_MON` | One motor (§7.1, §7.7, §7.8). Its parts are listed below the table. |
 | `DUTY_STANDBY` | One duty/standby pair (§7.1). Its parts are listed below the table. |
@@ -145,7 +145,9 @@ Without it the duty stops and the loop holds.
 
 - **C-01-4.** `ALM_P102_DOSE_LO` is the ratio FT102 / (stroke × 0.05 L/h) under 0.8 for 300 s; it clears above 0.85
   for 60 s. It is judged while P-102 runs with FT102 good. `ALM_COAG_FAIL` latches on the ratio under 0.5 for 15 min,
-  on LT102 < 5 %, or on `ALM_P102_TRIP`.
+  on LT102 < 5 %, on `ALM_P102_TRIP`, or on `P102_MAINT` for 5 min (v2.2, R-W2-4: the only coagulant pump locked
+  out; after 5 min the T-103 dose has fallen far enough that the filtered water nears 0.3 NTU at 10 NTU raw and the
+  peak flow).
 - **C-01-6.** M-103 runs while an intake pump runs and for 10 min after (a TOF). It has no vibration trip.
 - **P-102.** It runs while an intake pump runs and P-102 is available.
 
