@@ -2,7 +2,7 @@
 
 The scaffold (W0, contract §11.2) is the project every other workstream forks from. Every interface is in place and
 the stubs build and run, so a workstream replaces its own files without touching anyone else's. The spec is
-[contract.md](contract.md) (v2).
+[contract.md](contract.md) (v2.1, which takes in the coordinator's decisions on this scaffold).
 
 ## The project
 
@@ -25,8 +25,8 @@ the stubs build and run, so a workstream replaces its own files without touching
 | `parts/_shared/wwInstruments.js` | Instruments (a stub) | W4 |
 | `parts/_shared/wwPiping.js` | Pipework (a stub) | W4 |
 | `tests/startup.test.json` | The scaffold start-up spec | W5 (replace it with §10.2's) |
-| `tests/scaffold-link-loss.test.json` | Proves that `LINK_RX` detects a loss and a return, with `hold` and with `off` | W5 may keep it or fold it into the link specs |
-| `tests/scaffold-truth-tags.test.json` | Proves that ww.plant publishes every TRUTH_ tag, and gives each TRUTH_ tag a reader so check-wiring stays clean | W5 may fold it into another spec |
+| `tests/scaffold-link-loss.test.json` | Proves that each link (12, 13, 23), lost with `hold` and with `off`, alarms on its own two ends and on no other link, and clears after it returns | W5 may keep it or fold it into the link specs |
+| `tests/scaffold-truth-tags.test.json` | Proves that ww.plant publishes every TRUTH_ tag. It is also each TRUTH_ tag's reader, which keeps check-wiring clean | Stays in the tests list (coordinator decision, contract §11.4). W5 may fold its checks into another listed spec, but every TRUTH_ tag must keep a reader, or check-wiring gives 117 warnings |
 
 Outside the project:
 
@@ -45,31 +45,39 @@ is set on them.
 
 **The building** (`bld_1`):
 
-- 4 × 3 sections (40 × 30 m), `eaveHeight` 12, `roofStyle` portal, no interior columns, centred at the origin.
-- At z = −4 (the monorail) the rafters' underside is at +13.16, which leaves 2.4 m over the +10.8 monorail beam.
-- The building cuts each door in the middle of a 10 m wall cell, so the doors stand at the nearest cell centre
-  (`WW_DOORS`):
+- 4 × 3 sections (40 × 30 m), `eaveHeight` 11, `roofStyle` portal, no interior columns, centred at the origin.
+- **Why an 11 m eave:** it is the lowest that clears the +10.8 mixer monorail (contract §9).
+  - At z = −4 the rafters' underside is at +12.16.
+  - The building's fans hang down to +11.3 there. A 10 m eave would bring them to +10.3, into the hoist's path.
+- The building cuts each door in the middle of a 10 m wall cell, so the doors stand at the cell centres (`WW_DOORS`,
+  contract §9.2):
   - personnel door: back wall, x 5
   - emergency exit: front wall, x −5
   - west dock door: z 0
   - east dock door: z 10
-- **The building's roof lamps and fans cannot be turned off.** No building param controls them. The only way to drop
-  them is `roofVisible=false`, which also drops the roof. W3's hall lights therefore hang alongside them.
-- The wall panels stand on the footprint edge (`src/render/parts/building.ts`). The real inside faces are therefore
-  at about x = ±20 and z = ±15, not the contract's ±19.8 and ±14.8 (`WW_HALL`). The contract's values are 0.2 m
-  conservative.
+- **For W3: the building's roof lamps and fans cannot be turned off.** No building param controls them. The only
+  way to drop them is `roofVisible=false`, which also drops the roof. Every 10 m cell has one lamp and one fan,
+  hung 1.0 m and 1.3 m below the nearest purlin. Plan the hall's own lighting alongside them, not instead of them.
+- **The inside faces, measured from the wall modules** (`public/models/building/Wall_*.glb`), are in `WW_HALL` and
+  `WW_WALL_COLUMNS`:
+  - The cladding's inner face is at x = ±19.98 and z = ±14.98.
+  - A 0.4 m column stands on every 10 m grid line and projects 1.0 m inward, with a 2.43 m bracket between y 8 and 9.
+  - CP-02 and the outgoing main were moved off the columns (contract §9.2).
 
 ## The tag table and how to add a tag
 
 `wwTags.json` is the single source of truth. Its sections are:
 
-- `tags`: 610 entries, each with name, bare name, PLC, kind, direction, type, range, unit, I/O point, default and
+- `tags`: 619 entries, each with name, bare name, PLC, kind, direction, type, range, unit, I/O point, default and
   description.
 - `links`: the 18 channels of §8.2.
-- `alarms`: the 120 alarms of §7.8, each with its condition, delay, clear condition, latch and action.
+- `alarms`: the 123 alarms of §7.8, each with its condition, delay, clear condition, latch and action.
 
 Every family in the contract is expanded to concrete names: `SIM_<M>_<X>_LIFE_H`, `ALM_<M>_TRIP` and so on. A
-heartbeat travels on a REAL channel, so `TX_HB` is an INT and each `RX<n>_HB` is a REAL.
+heartbeat travels on a REAL channel, so each `TX_HB_L<nm>` is an INT and each `RX<n>_HB` is a REAL. **Every TX tag is
+read by exactly one link channel** (contract §8.1). A value two links carry has a copy per link (`TX_HB_L12`,
+`TX_HB_L13`, `PLC02::TX_BW_ACTIVE_L12`, …), and the source PLC writes every copy. A new link signal follows the same
+rule, and the gate enforces it.
 
 To add or change a tag:
 
@@ -91,7 +99,8 @@ A SIM_ tag is read by its fixed name inside ww.plant and is not a param, as in W
 - every VAR_INPUT and VAR_OUTPUT, both ways, on the right PLC, with the right direction and type
 - every tag param default of every built part, and every tag value on every placement
 - that ww.plant writes every AI, QUALITY, DI and TRUTH tag and reads every AO and DO tag
-- that the links equal §8.2 (an independent copy in the test), both in the table and on the placements
+- that the links equal §8.2 (an independent copy in the test), both in the table and on the placements, with one
+  reader per TX tag
 - that every input, fault and check tag of every spec, and every rules column, is a table tag or a runner column
 - that no rules file uses `skipIfMissing`
 
@@ -109,8 +118,13 @@ A SIM_ tag is read by its fixed name inside ww.plant and is not a param, as in W
   - The declarations are generated from the table. Keep them in step with it: the gate checks them.
   - The lead adds the remaining function blocks to `lib.st` and keeps `HEARTBEAT_TX` and `LINK_RX`.
   - The stub's `ALM_ANY` is already the OR of every alarm of its PLC.
-  - An `INIT_` input of 0 (absent) means the compiled default. The declared initial values hold when no test writes
-    the input: a VAR_INPUT nothing writes keeps its initialiser.
+  - Every `INIT_` input is declared `:= -1.0`. A negative value means the compiled default (§7.6), and any value
+    ≥ 0 is used as given, 0 included. A VAR_INPUT that nothing writes keeps its initialiser: this was measured under
+    `test-project`.
+  - PLC-02 also has the filter hand switches `HS_F201A_OOS` and `HS_F201B_OOS`. They give step 11, "out of service by
+    hand" (§7.3).
+  - `ALM_<PAIR>_NOFLOW` is the duty's no-flow trip. `ALM_<PAIR>_LOWFLOW` is the §7.1 process alarm. Both exist for
+    P101 and P501 only. `ALM_P102_TRIP` feeds `ALM_COAG_FAIL`.
 - **W3 (visuals).**
   - Replace `wwEquipment.js`. Every export is already called from ww.plant, so no part.js edit is needed.
   - Write `wwHall.js` and `wwCabinets.js`, and replace `ww.hall/part.js`.
@@ -118,7 +132,9 @@ A SIM_ tag is read by its fixed name inside ww.plant and is not a param, as in W
 - **W4 (piping and instruments).**
   - Replace `wwPiping.js` and `wwInstruments.js`.
   - `wwInstrumentRig()`, `WW_INSTRUMENT_MATERIALS`, `wwPipingRig()` and `wwPipingGeometry(g)` are the scaffold's
-    additions to §11.4's list, so that joints, materials and pipes need no part.js edit.
+    additions, now recorded in contract §11.4. With them, joints, materials and pipes need no part.js edit.
+  - The P-501 suctions leave the sump through the east wall at z −1.1 and −0.4. They run north to the pumps in a
+    covered floor trench (contract §9.2, `WW_NOZZLES`).
   - `site` is `{ equipment: WW_EQUIPMENT, nozzles: WW_NOZZLES }`.
 - **W5 (tests).**
   - Replace `tests/startup.test.json` with §10.2's spec.
@@ -131,28 +147,18 @@ After any merge, rebuild the parts. Never merge `behavior.js` or `manifest.json`
     npm run build-parts -- examples/projects/water-works/parts/ww.hall --force
     npm run build-parts -- examples/projects/water-works/parts/ww.link --force
 
-## A platform limit found while scaffolding: a link loss reaches every link that reads the same TX tag
+## Why every TX tag has one reader
 
-A `commsLoss` fault on one part forces its outputs side by tag name, for every part
-(`projectTestRunner.ts` `resolveFaults`, then `setBehaviorInputTags`).
+A `commsLoss` fault on one part forces the outputs side by tag name, for every part that reads the tag
+(`projectTestRunner.ts` `resolveFaults`, then `setBehaviorInputTags`). The scaffold first shared the heartbeat
+and `PLC02::TX_BW_ACTIVE` between two links. Dropping `link23` then also raised `ALM_LINK12` and `ALM_LINK13` on
+PLC-01.
 
-Four TX tags are read by two links each:
+Contract v2.1 gives each link its own copy of those tags. `tests/scaffold-link-loss.test.json` proves isolation:
 
-- `TX_HB` (link12, link13), `PLC02::TX_HB` (link12, link23) and `PLC03::TX_HB` (link13, link23)
-- `PLC02::TX_BW_ACTIVE` (link12, link23)
-
-Dropping one link therefore freezes (with `hold`) or zeroes (with `off`) those tags on the other link as well. The
-measured effects:
-
-- Dropping `link23` also makes `ALM_LINK12` and `ALM_LINK13` true on PLC-01.
-- Dropping `link12` with `off` also makes `PLC03::ALM_LINK23` true.
-
-The scaffold's link-loss spec therefore checks only the lost link's own alarms. Either fix closes the gap:
-
-- a TX tag per link, which is a contract change
-- an engine change that applies a part's `commsLoss` outputs to that part only
-
-The coordinator decides which.
+- It drops each link, with `hold` and then with `off`.
+- Each loss raises only that link's two alarms, 6 s after the drop, and they clear after the link returns.
+- No other link alarm changes.
 
 ## Build and test
 

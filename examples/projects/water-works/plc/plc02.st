@@ -67,10 +67,12 @@ VAR_INPUT
   BW_FORCE_B : BOOL;  (* A rising edge requests a wash of F-201B *)
   P203_MAINT : BOOL;  (* P-203 locked out for maintenance; the falling edge means done *)
   B204_MAINT : BOOL;  (* B-204 locked out for maintenance; the falling edge means done *)
-  (* start-state inputs (§5.5, §7.6), read on the first scan only; 0 or -1 = the compiled default *)
-  INIT_BW_RUN_H_A : REAL := 5.7;  (* F-201A in-service hours since its last wash (0 = default), h *)
-  INIT_BW_RUN_H_B : REAL := 14.9;  (* F-201B in-service hours since its last wash (0 = default), h *)
-  INIT_BW_SINCE_H : REAL := 5.7;  (* Hours since either filter's last wash (0 = default), h *)
+  HS_F201A_OOS : BOOL;  (* F-201A out of service by its local hand switch (step 11, §7.3) *)
+  HS_F201B_OOS : BOOL;  (* F-201B out of service by its local hand switch (step 11, §7.3) *)
+  (* start-state inputs (§5.5, §7.6), read on the first scan only; a negative value (the declared -1) = the compiled default *)
+  INIT_BW_RUN_H_A : REAL := -1.0;  (* F-201A in-service hours since its last wash (negative = the default 5.7), h *)
+  INIT_BW_RUN_H_B : REAL := -1.0;  (* F-201B in-service hours since its last wash (negative = the default 14.9), h *)
+  INIT_BW_SINCE_H : REAL := -1.0;  (* Hours since either filter's last wash (negative = the default 5.7), h *)
   (* tuning inputs (§6.5), with their defaults *)
   RUN_MAX_H : REAL := 72.0;  (* Run-time backwash trigger, h *)
   BW_GAP_H : REAL := 2.0;  (* Minimum time between washes of either filter (waived when urgent), h *)
@@ -82,9 +84,9 @@ VAR_INPUT
   FTW_MAX_S : REAL := 1800.0;  (* Maximum filter-to-waste time, s *)
   LINK_STALE_S : REAL := 1.0;  (* A link is stale after this long without a fresh heartbeat, s *)
   (* link inputs (§8.2), written by the ww.link parts *)
-  RX01_HB : REAL;  (* From TX_HB: Heartbeat *)
+  RX01_HB : REAL;  (* From TX_HB_L12: Heartbeat *)
   RX01_FT101 : REAL;  (* From TX_FT101: Intake flow; confirms the flow limit before a wash *)
-  RX03_HB : REAL;  (* From PLC03::TX_HB: Heartbeat *)
+  RX03_HB : REAL;  (* From PLC03::TX_HB_L23: Heartbeat *)
   RX03_BW_PERMIT : BOOL;  (* From PLC03::TX_BW_PERMIT: Normal backwash permit (§3.6) *)
   RX03_BW_PERMIT_URGENT : BOOL;  (* From PLC03::TX_BW_PERMIT_URGENT: Urgent backwash permit (§3.6) *)
 END_VAR
@@ -106,8 +108,8 @@ VAR_OUTPUT
   B204_RUN : BOOL;  (* Blower contactor *)
   (* status outputs (§6.5), not alarms *)
   BW_ACTIVE : BOOL;  (* A filter is in wash steps 2-9 *)
-  BW_STEP_A : INT;  (* F-201A backwash step (0-10) *)
-  BW_STEP_B : INT;  (* F-201B backwash step (0-10) *)
+  BW_STEP_A : INT;  (* F-201A backwash step (0-11) *)
+  BW_STEP_B : INT;  (* F-201B backwash step (0-11) *)
   BW_REQ_A : BOOL;  (* F-201A wash requested *)
   BW_REQ_B : BOOL;  (* F-201B wash requested *)
   FILTER_LIMITING : BOOL;  (* The filter level limiter cuts BASE by more than 1 % *)
@@ -115,10 +117,12 @@ VAR_OUTPUT
   B204_CM_HOLD : BOOL;  (* B-204 condition hold *)
   ALM_ANY : BOOL;  (* OR of every ALM_ output of PLC02 *)
   (* link outputs (§8.2), read by the ww.link parts *)
-  TX_HB : INT;  (* Heartbeat: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0 *)
-  TX_FLOW_LIMIT : REAL;  (* Maximum intake flow the filters accept (§7.3 limiter) *)
-  TX_BW_ACTIVE : BOOL;  (* A filter is in wash steps 2-9; P-101's planned rotation waits *)
-  TX_BW_REQ : BOOL;  (* A wash waits for the permit (HMI and dataset) *)
+  TX_HB_L12 : INT;  (* Heartbeat on link12: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0 *)
+  TX_FLOW_LIMIT : REAL;  (* Maximum intake flow the filters accept (§7.3 limiter) (on link12) *)
+  TX_BW_ACTIVE_L12 : BOOL;  (* A filter is in wash steps 2-9; P-101's planned rotation waits (on link12) *)
+  TX_HB_L23 : INT;  (* Heartbeat on link23: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0 *)
+  TX_BW_REQ : BOOL;  (* A wash waits for the permit (HMI and dataset) (on link23) *)
+  TX_BW_ACTIVE_L23 : BOOL;  (* A filter is in steps 2-9; P-501's planned rotation waits (on link23) *)
   (* alarms (§7.8) *)
   ALM_LT201A_FAULT : BOOL;  (* LT201A_Q false, or more than 2 % outside the span *)
   ALM_LT201B_FAULT : BOOL;  (* LT201B_Q false, or more than 2 % outside the span *)
@@ -137,8 +141,8 @@ VAR_OUTPUT
   ALM_B204_VIB_HI : BOOL;  (* B204_VIB_VEL > 2.8 mm/s while running, after the 30 s start inhibit *)
   ALM_B204_HF_HI : BOOL;  (* B204_VIB_HF > 1 g while running, after the 30 s start inhibit *)
   ALM_B204_TBRG_HI : BOOL;  (* B204_TBRG > 85 °C while running, after the 30 s start inhibit *)
-  ALM_P203_TRIP : BOOL;  (* P203_FLT or command/feedback discrepancy 5 s; P203_VIB_VEL > 8.5 mm/s for 10 s; P203_TBRG >= 95 °C for 10 s *)
-  ALM_B204_TRIP : BOOL;  (* B204_FLT or command/feedback discrepancy 5 s; B204_VIB_VEL > 4.5 mm/s for 10 s; B204_TBRG >= 95 °C for 10 s *)
+  ALM_P203_TRIP : BOOL;  (* command/feedback discrepancy 5 s; P203_VIB_VEL > 8.5 mm/s for 10 s; P203_TBRG >= 95 °C for 10 s *)
+  ALM_B204_TRIP : BOOL;  (* command/feedback discrepancy 5 s; B204_VIB_VEL > 4.5 mm/s for 10 s; B204_TBRG >= 95 °C for 10 s *)
   ALM_LINK12 : BOOL;  (* Link 12 stale (§8.3) *)
   ALM_LINK23 : BOOL;  (* Link 23 stale (§8.3) *)
   ALM_DPT202A_HI : BOOL;  (* DPT202A over the 0.19 bar trigger while the request is held (steps 1-2) *)
@@ -174,9 +178,10 @@ VAR
   Link23 : LINK_RX;
 END_VAR
 
-(* links 12 and 23: heartbeat out, freshness in (§8.3) *)
+(* links 12 and 23: one heartbeat per link out (§8.1), freshness in (§8.3) *)
 Hb();
-TX_HB := Hb.HB;
+TX_HB_L12 := Hb.HB;
+TX_HB_L23 := Hb.HB;
 Link12(HB := RX01_HB, STALE_S := LINK_STALE_S);
 Link23(HB := RX03_HB, STALE_S := LINK_STALE_S);
 ALM_LINK12 := Link12.ALM;
@@ -184,7 +189,8 @@ ALM_LINK23 := Link23.ALM;
 
 (* the §8.2 initial link values *)
 TX_FLOW_LIMIT := 60.0;
-TX_BW_ACTIVE := FALSE;
+TX_BW_ACTIVE_L12 := FALSE;
+TX_BW_ACTIVE_L23 := FALSE;
 TX_BW_REQ := FALSE;
 
 (* the §7.6 start state: both filters in service, step 0: influent and outlet open, the rest shut *)

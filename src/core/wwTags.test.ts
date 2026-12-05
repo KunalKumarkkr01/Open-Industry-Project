@@ -52,26 +52,26 @@ const PART_WRITES: ReadonlySet<Dir> = new Set(['partToPlc', 'linkToPlc', 'partOu
 const PART_READS: ReadonlySet<Dir> = new Set(['plcToPart', 'plcOut'])
 
 /**
- * §8.2, transcribed independently of the table: [part, channel, from, to]. The gate compares both wwTags.json and the
+ * §8.2 (v2.1, one TX tag per link channel), transcribed independently of the table: [part, channel, from, to]. The gate compares both wwTags.json and the
  * scene's link placements with it, so a slip in either is caught.
  */
 const CONTRACT_LINKS: readonly (readonly [string, string, string, string])[] = [
-  ['link12', 'rAtoB1', 'TX_HB', 'PLC02::RX01_HB'],
+  ['link12', 'rAtoB1', 'TX_HB_L12', 'PLC02::RX01_HB'],
   ['link12', 'rAtoB2', 'TX_FT101', 'PLC02::RX01_FT101'],
-  ['link12', 'rBtoA1', 'PLC02::TX_HB', 'RX02_HB'],
+  ['link12', 'rBtoA1', 'PLC02::TX_HB_L12', 'RX02_HB'],
   ['link12', 'rBtoA2', 'PLC02::TX_FLOW_LIMIT', 'RX02_FLOW_LIMIT'],
-  ['link12', 'bBtoA1', 'PLC02::TX_BW_ACTIVE', 'RX02_BW_ACTIVE'],
-  ['link13', 'rAtoB1', 'TX_HB', 'PLC03::RX01_HB'],
+  ['link12', 'bBtoA1', 'PLC02::TX_BW_ACTIVE_L12', 'RX02_BW_ACTIVE'],
+  ['link13', 'rAtoB1', 'TX_HB_L13', 'PLC03::RX01_HB'],
   ['link13', 'rAtoB2', 'TX_FLOW_LIMIT', 'PLC03::RX01_FLOW_LIMIT'],
   ['link13', 'bAtoB1', 'TX_INTAKE_RUN', 'PLC03::RX01_INTAKE_RUN'],
-  ['link13', 'rBtoA1', 'PLC03::TX_HB', 'RX03_HB'],
+  ['link13', 'rBtoA1', 'PLC03::TX_HB_L13', 'RX03_HB'],
   ['link13', 'rBtoA2', 'PLC03::TX_PROD_SP', 'RX03_PROD_SP'],
   ['link13', 'rBtoA3', 'PLC03::TX_LT301', 'RX03_LT301'],
   ['link13', 'bBtoA1', 'PLC03::TX_DISINF_FAIL', 'RX03_DISINF_FAIL'],
-  ['link23', 'rAtoB1', 'PLC02::TX_HB', 'PLC03::RX02_HB'],
+  ['link23', 'rAtoB1', 'PLC02::TX_HB_L23', 'PLC03::RX02_HB'],
   ['link23', 'bAtoB1', 'PLC02::TX_BW_REQ', 'PLC03::RX02_BW_REQ'],
-  ['link23', 'bAtoB2', 'PLC02::TX_BW_ACTIVE', 'PLC03::RX02_BW_ACTIVE'],
-  ['link23', 'rBtoA1', 'PLC03::TX_HB', 'PLC02::RX03_HB'],
+  ['link23', 'bAtoB2', 'PLC02::TX_BW_ACTIVE_L23', 'PLC03::RX02_BW_ACTIVE'],
+  ['link23', 'rBtoA1', 'PLC03::TX_HB_L23', 'PLC02::RX03_HB'],
   ['link23', 'bBtoA1', 'PLC03::TX_BW_PERMIT', 'PLC02::RX03_BW_PERMIT'],
   ['link23', 'bBtoA2', 'PLC03::TX_BW_PERMIT_URGENT', 'PLC02::RX03_BW_PERMIT_URGENT'],
 ]
@@ -294,9 +294,10 @@ describe('the links are §8.2', () => {
     }
   })
 
-  it('every RX input is written by one channel and every TX output read by one, from its own PLC', () => {
+  // exactly one reader per TX tag (§8.1): a commsLoss on a link forces the tags it reads for every part that reads them
+  it('every RX input is written by exactly one channel and every TX output read by exactly one, from its own PLC', () => {
     for (const t of TABLE.tags.filter((x) => x.kind === 'RX')) expect(CONTRACT_LINKS.filter(([, , , to]) => to === t.name).length, t.name).toBe(1)
-    for (const t of TABLE.tags.filter((x) => x.kind === 'TX')) expect(CONTRACT_LINKS.some(([, , from]) => from === t.name), t.name).toBe(true)
+    for (const t of TABLE.tags.filter((x) => x.kind === 'TX')) expect(CONTRACT_LINKS.filter(([, , from]) => from === t.name).length, t.name).toBe(1)
     for (const [part, , from, to] of CONTRACT_LINKS) {
       const [a, b] = [`PLC0${part[4]}`, `PLC0${part[5]}`]
       expect([plcOf(from), plcOf(to)].sort(), `${part} ${from}`).toEqual([a, b])

@@ -7,8 +7,8 @@
    DUTY_STANDBY and MOTOR_MON here. *)
 
 (* A link heartbeat (§8.1): counts 1, 2, ... 9999, 1, ..., one step on every call, and is never 0.
-   In: nothing. Out: HB, the count to publish as TX_HB.
-   Example: Hb(); TX_HB := Hb.HB; on every scan, so a receiver sees a new value each scan while the link is up. *)
+   In: nothing. Out: HB, the count to publish as each of the PLC's TX_HB_L<nm> (one per link, §8.1).
+   Example: Hb(); TX_HB_L12 := Hb.HB; TX_HB_L13 := Hb.HB; on every scan, so a receiver sees a new value each scan while the link is up. *)
 FUNCTION_BLOCK HEARTBEAT_TX
 VAR_OUTPUT
   HB : INT;

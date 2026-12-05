@@ -852,8 +852,8 @@
       "max": null,
       "unit": "m3/h",
       "io": null,
-      "default": 32.2,
-      "desc": "Start value of the stored RX03_PROD_SP and FLOW_SP (0 = default)"
+      "default": -1,
+      "desc": "Start value of the stored RX03_PROD_SP and FLOW_SP (negative = the default 32.2)"
     },
     {
       "name": "INIT_P101_SPEED",
@@ -866,8 +866,8 @@
       "max": null,
       "unit": "%",
       "io": null,
-      "default": 73.8,
-      "desc": "Start value of the intake PI integrator (0 = default)"
+      "default": -1,
+      "desc": "Start value of the intake PI integrator (negative = the default 73.8)"
     },
     {
       "name": "INIT_ROT_H_P101",
@@ -881,7 +881,7 @@
       "unit": "h",
       "io": null,
       "default": -1,
-      "desc": "Start running time of the P-101 duty since the last change (-1 = stagger default)"
+      "desc": "Start running time of the P-101 duty since the last change (negative = the stagger of §7.1)"
     },
     {
       "name": "ROTATE_H",
@@ -1038,8 +1038,8 @@
       "desc": "M-103 condition hold"
     },
     {
-      "name": "TX_HB",
-      "bare": "TX_HB",
+      "name": "TX_HB_L12",
+      "bare": "TX_HB_L12",
       "plc": "PLC01",
       "kind": "TX",
       "dir": "plcOut",
@@ -1049,7 +1049,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "Heartbeat: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0"
+      "desc": "Heartbeat on link12: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0"
     },
     {
       "name": "TX_FT101",
@@ -1063,7 +1063,21 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "Intake flow; confirms the flow limit before a wash"
+      "desc": "Intake flow; confirms the flow limit before a wash (on link12)"
+    },
+    {
+      "name": "TX_HB_L13",
+      "bare": "TX_HB_L13",
+      "plc": "PLC01",
+      "kind": "TX",
+      "dir": "plcOut",
+      "type": "INT",
+      "min": null,
+      "max": null,
+      "unit": null,
+      "io": null,
+      "default": null,
+      "desc": "Heartbeat on link13: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0"
     },
     {
       "name": "TX_FLOW_LIMIT",
@@ -1077,7 +1091,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "PLC-01's effective limit (its fresh-or-fallback RX02_FLOW_LIMIT)"
+      "desc": "PLC-01's effective limit (its fresh-or-fallback RX02_FLOW_LIMIT) (on link13)"
     },
     {
       "name": "TX_INTAKE_RUN",
@@ -1091,7 +1105,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "An intake pump runs"
+      "desc": "An intake pump runs (on link13)"
     },
     {
       "name": "RX02_HB",
@@ -1105,7 +1119,7 @@
       "unit": null,
       "io": null,
       "default": 0,
-      "desc": "From PLC02::TX_HB: Heartbeat"
+      "desc": "From PLC02::TX_HB_L12: Heartbeat"
     },
     {
       "name": "RX02_FLOW_LIMIT",
@@ -1133,7 +1147,7 @@
       "unit": null,
       "io": null,
       "default": false,
-      "desc": "From PLC02::TX_BW_ACTIVE: A filter is in wash steps 2-9; P-101's planned rotation waits"
+      "desc": "From PLC02::TX_BW_ACTIVE_L12: A filter is in wash steps 2-9; P-101's planned rotation waits"
     },
     {
       "name": "RX03_HB",
@@ -1147,7 +1161,7 @@
       "unit": null,
       "io": null,
       "default": 0,
-      "desc": "From PLC03::TX_HB: Heartbeat"
+      "desc": "From PLC03::TX_HB_L13: Heartbeat"
     },
     {
       "name": "RX03_PROD_SP",
@@ -2144,6 +2158,34 @@
       "desc": "B-204 locked out for maintenance; the falling edge means done"
     },
     {
+      "name": "PLC02::HS_F201A_OOS",
+      "bare": "HS_F201A_OOS",
+      "plc": "PLC02",
+      "kind": "HMI",
+      "dir": "testToPlc",
+      "type": "BOOL",
+      "min": null,
+      "max": null,
+      "unit": null,
+      "io": "RIO-02 DI-2.6",
+      "default": false,
+      "desc": "F-201A out of service by its local hand switch (step 11, §7.3)"
+    },
+    {
+      "name": "PLC02::HS_F201B_OOS",
+      "bare": "HS_F201B_OOS",
+      "plc": "PLC02",
+      "kind": "HMI",
+      "dir": "testToPlc",
+      "type": "BOOL",
+      "min": null,
+      "max": null,
+      "unit": null,
+      "io": "RIO-02 DI-3.6",
+      "default": false,
+      "desc": "F-201B out of service by its local hand switch (step 11, §7.3)"
+    },
+    {
       "name": "PLC02::INIT_BW_RUN_H_A",
       "bare": "INIT_BW_RUN_H_A",
       "plc": "PLC02",
@@ -2154,8 +2196,8 @@
       "max": null,
       "unit": "h",
       "io": null,
-      "default": 5.7,
-      "desc": "F-201A in-service hours since its last wash (0 = default)"
+      "default": -1,
+      "desc": "F-201A in-service hours since its last wash (negative = the default 5.7)"
     },
     {
       "name": "PLC02::INIT_BW_RUN_H_B",
@@ -2168,8 +2210,8 @@
       "max": null,
       "unit": "h",
       "io": null,
-      "default": 14.9,
-      "desc": "F-201B in-service hours since its last wash (0 = default)"
+      "default": -1,
+      "desc": "F-201B in-service hours since its last wash (negative = the default 14.9)"
     },
     {
       "name": "PLC02::INIT_BW_SINCE_H",
@@ -2182,8 +2224,8 @@
       "max": null,
       "unit": "h",
       "io": null,
-      "default": 5.7,
-      "desc": "Hours since either filter's last wash (0 = default)"
+      "default": -1,
+      "desc": "Hours since either filter's last wash (negative = the default 5.7)"
     },
     {
       "name": "PLC02::RUN_MAX_H",
@@ -2337,7 +2379,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "F-201A backwash step (0-10)"
+      "desc": "F-201A backwash step (0-11)"
     },
     {
       "name": "PLC02::BW_STEP_B",
@@ -2351,7 +2393,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "F-201B backwash step (0-10)"
+      "desc": "F-201B backwash step (0-11)"
     },
     {
       "name": "PLC02::BW_REQ_A",
@@ -2424,8 +2466,8 @@
       "desc": "B-204 condition hold"
     },
     {
-      "name": "PLC02::TX_HB",
-      "bare": "TX_HB",
+      "name": "PLC02::TX_HB_L12",
+      "bare": "TX_HB_L12",
       "plc": "PLC02",
       "kind": "TX",
       "dir": "plcOut",
@@ -2435,7 +2477,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "Heartbeat: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0"
+      "desc": "Heartbeat on link12: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0"
     },
     {
       "name": "PLC02::TX_FLOW_LIMIT",
@@ -2449,11 +2491,11 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "Maximum intake flow the filters accept (§7.3 limiter)"
+      "desc": "Maximum intake flow the filters accept (§7.3 limiter) (on link12)"
     },
     {
-      "name": "PLC02::TX_BW_ACTIVE",
-      "bare": "TX_BW_ACTIVE",
+      "name": "PLC02::TX_BW_ACTIVE_L12",
+      "bare": "TX_BW_ACTIVE_L12",
       "plc": "PLC02",
       "kind": "TX",
       "dir": "plcOut",
@@ -2463,7 +2505,21 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "A filter is in wash steps 2-9; P-101's planned rotation waits"
+      "desc": "A filter is in wash steps 2-9; P-101's planned rotation waits (on link12)"
+    },
+    {
+      "name": "PLC02::TX_HB_L23",
+      "bare": "TX_HB_L23",
+      "plc": "PLC02",
+      "kind": "TX",
+      "dir": "plcOut",
+      "type": "INT",
+      "min": null,
+      "max": null,
+      "unit": null,
+      "io": null,
+      "default": null,
+      "desc": "Heartbeat on link23: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0"
     },
     {
       "name": "PLC02::TX_BW_REQ",
@@ -2477,7 +2533,21 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "A wash waits for the permit (HMI and dataset)"
+      "desc": "A wash waits for the permit (HMI and dataset) (on link23)"
+    },
+    {
+      "name": "PLC02::TX_BW_ACTIVE_L23",
+      "bare": "TX_BW_ACTIVE_L23",
+      "plc": "PLC02",
+      "kind": "TX",
+      "dir": "plcOut",
+      "type": "BOOL",
+      "min": null,
+      "max": null,
+      "unit": null,
+      "io": null,
+      "default": null,
+      "desc": "A filter is in steps 2-9; P-501's planned rotation waits (on link23)"
     },
     {
       "name": "PLC02::RX01_HB",
@@ -2491,7 +2561,7 @@
       "unit": null,
       "io": null,
       "default": 0,
-      "desc": "From TX_HB: Heartbeat"
+      "desc": "From TX_HB_L12: Heartbeat"
     },
     {
       "name": "PLC02::RX01_FT101",
@@ -2519,7 +2589,7 @@
       "unit": null,
       "io": null,
       "default": 0,
-      "desc": "From PLC03::TX_HB: Heartbeat"
+      "desc": "From PLC03::TX_HB_L23: Heartbeat"
     },
     {
       "name": "PLC02::RX03_BW_PERMIT",
@@ -3302,8 +3372,8 @@
       "max": null,
       "unit": "m3/h",
       "io": null,
-      "default": 32.2,
-      "desc": "Start value of the level PI integrator and TX_PROD_SP (0 = default)"
+      "default": -1,
+      "desc": "Start value of the level PI integrator and TX_PROD_SP (negative = the default 32.2)"
     },
     {
       "name": "PLC03::INIT_P501_SPEED",
@@ -3316,8 +3386,8 @@
       "max": null,
       "unit": "%",
       "io": null,
-      "default": 83.5,
-      "desc": "Start value of the pressure PI integrator (0 = default)"
+      "default": -1,
+      "desc": "Start value of the pressure PI integrator (negative = the default 83.5)"
     },
     {
       "name": "PLC03::INIT_CL_IN_SP",
@@ -3330,8 +3400,8 @@
       "max": null,
       "unit": "mg/L",
       "io": null,
-      "default": 1.9,
-      "desc": "Start value of CL_IN_SP and the outer chlorine PI integrator (0 = default)"
+      "default": -1,
+      "desc": "Start value of CL_IN_SP and the outer chlorine PI integrator (negative = the default 1.90)"
     },
     {
       "name": "PLC03::INIT_ROT_H_P501",
@@ -3345,7 +3415,7 @@
       "unit": "h",
       "io": null,
       "default": -1,
-      "desc": "Start running time of the P-501 duty since the last change (-1 = stagger default)"
+      "desc": "Start running time of the P-501 duty since the last change (negative = the stagger of §7.1)"
     },
     {
       "name": "PLC03::INIT_ROT_H_P401",
@@ -3359,7 +3429,7 @@
       "unit": "h",
       "io": null,
       "default": -1,
-      "desc": "Start running time of the P-401 duty since the last change (-1 = stagger default)"
+      "desc": "Start running time of the P-401 duty since the last change (negative = the stagger of §7.1)"
     },
     {
       "name": "PLC03::ROTATE_H",
@@ -3502,8 +3572,8 @@
       "desc": "P-501B condition hold"
     },
     {
-      "name": "PLC03::TX_HB",
-      "bare": "TX_HB",
+      "name": "PLC03::TX_HB_L13",
+      "bare": "TX_HB_L13",
       "plc": "PLC03",
       "kind": "TX",
       "dir": "plcOut",
@@ -3513,7 +3583,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "Heartbeat: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0"
+      "desc": "Heartbeat on link13: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0"
     },
     {
       "name": "PLC03::TX_PROD_SP",
@@ -3527,7 +3597,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "Production flow setpoint, m3/h"
+      "desc": "Production flow setpoint, m3/h (on link13)"
     },
     {
       "name": "PLC03::TX_LT301",
@@ -3541,7 +3611,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "Clear-well level, for clearing HW_HIGH"
+      "desc": "Clear-well level, for clearing HW_HIGH (on link13)"
     },
     {
       "name": "PLC03::TX_DISINF_FAIL",
@@ -3555,7 +3625,21 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "Disinfection has failed: works stop"
+      "desc": "Disinfection has failed: works stop (on link13)"
+    },
+    {
+      "name": "PLC03::TX_HB_L23",
+      "bare": "TX_HB_L23",
+      "plc": "PLC03",
+      "kind": "TX",
+      "dir": "plcOut",
+      "type": "INT",
+      "min": null,
+      "max": null,
+      "unit": null,
+      "io": null,
+      "default": null,
+      "desc": "Heartbeat on link23: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0"
     },
     {
       "name": "PLC03::TX_BW_PERMIT",
@@ -3569,7 +3653,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "Normal backwash permit (§3.6)"
+      "desc": "Normal backwash permit (§3.6) (on link23)"
     },
     {
       "name": "PLC03::TX_BW_PERMIT_URGENT",
@@ -3583,7 +3667,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "Urgent backwash permit (§3.6)"
+      "desc": "Urgent backwash permit (§3.6) (on link23)"
     },
     {
       "name": "PLC03::RX01_HB",
@@ -3597,7 +3681,7 @@
       "unit": null,
       "io": null,
       "default": 0,
-      "desc": "From TX_HB: Heartbeat"
+      "desc": "From TX_HB_L13: Heartbeat"
     },
     {
       "name": "PLC03::RX01_FLOW_LIMIT",
@@ -3639,7 +3723,7 @@
       "unit": null,
       "io": null,
       "default": 0,
-      "desc": "From PLC02::TX_HB: Heartbeat"
+      "desc": "From PLC02::TX_HB_L23: Heartbeat"
     },
     {
       "name": "PLC03::RX02_BW_REQ",
@@ -3667,7 +3751,7 @@
       "unit": null,
       "io": null,
       "default": false,
-      "desc": "From PLC02::TX_BW_ACTIVE: A filter is in steps 2-9; P-501's planned rotation waits"
+      "desc": "From PLC02::TX_BW_ACTIVE_L23: A filter is in steps 2-9; P-501's planned rotation waits"
     },
     {
       "name": "ALM_LT101_FAULT",
@@ -3936,6 +4020,20 @@
       "desc": "M103_FLT or command/feedback discrepancy 5 s"
     },
     {
+      "name": "ALM_P102_TRIP",
+      "bare": "ALM_P102_TRIP",
+      "plc": "PLC01",
+      "kind": "ALARM",
+      "dir": "plcOut",
+      "type": "BOOL",
+      "min": null,
+      "max": null,
+      "unit": null,
+      "io": null,
+      "default": null,
+      "desc": "command/feedback discrepancy 5 s; run feedback lost 5 s"
+    },
+    {
       "name": "ALM_P101_CHANGEOVER",
       "bare": "ALM_P101_CHANGEOVER",
       "plc": "PLC01",
@@ -3966,6 +4064,20 @@
     {
       "name": "ALM_P101_NOFLOW",
       "bare": "ALM_P101_NOFLOW",
+      "plc": "PLC01",
+      "kind": "ALARM",
+      "dir": "plcOut",
+      "type": "BOOL",
+      "min": null,
+      "max": null,
+      "unit": null,
+      "io": null,
+      "default": null,
+      "desc": "The duty has run >= 20 s at >= 80 % and FT101 < 20 % of the model flow for 10 s (C-01-3)"
+    },
+    {
+      "name": "ALM_P101_LOWFLOW",
+      "bare": "ALM_P101_LOWFLOW",
       "plc": "PLC01",
       "kind": "ALARM",
       "dir": "plcOut",
@@ -4255,7 +4367,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "P203_FLT or command/feedback discrepancy 5 s; P203_VIB_VEL > 8.5 mm/s for 10 s; P203_TBRG >= 95 °C for 10 s"
+      "desc": "command/feedback discrepancy 5 s; P203_VIB_VEL > 8.5 mm/s for 10 s; P203_TBRG >= 95 °C for 10 s"
     },
     {
       "name": "PLC02::ALM_B204_TRIP",
@@ -4269,7 +4381,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "B204_FLT or command/feedback discrepancy 5 s; B204_VIB_VEL > 4.5 mm/s for 10 s; B204_TBRG >= 95 °C for 10 s"
+      "desc": "command/feedback discrepancy 5 s; B204_VIB_VEL > 4.5 mm/s for 10 s; B204_TBRG >= 95 °C for 10 s"
     },
     {
       "name": "PLC02::ALM_LINK12",
@@ -4535,7 +4647,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "P401A_FLT or command/feedback discrepancy 5 s; run feedback lost 5 s"
+      "desc": "command/feedback discrepancy 5 s; run feedback lost 5 s"
     },
     {
       "name": "PLC03::ALM_P401B_TRIP",
@@ -4549,7 +4661,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "P401B_FLT or command/feedback discrepancy 5 s; run feedback lost 5 s"
+      "desc": "command/feedback discrepancy 5 s; run feedback lost 5 s"
     },
     {
       "name": "PLC03::ALM_P501A_TRIP",
@@ -4638,6 +4750,20 @@
     {
       "name": "PLC03::ALM_P501_NOFLOW",
       "bare": "ALM_P501_NOFLOW",
+      "plc": "PLC03",
+      "kind": "ALARM",
+      "dir": "plcOut",
+      "type": "BOOL",
+      "min": null,
+      "max": null,
+      "unit": null,
+      "io": null,
+      "default": null,
+      "desc": "The duty has run >= 20 s and FT502 < 5 m3/h for 60 s (C-03-6)"
+    },
+    {
+      "name": "PLC03::ALM_P501_LOWFLOW",
+      "bare": "ALM_P501_LOWFLOW",
       "plc": "PLC03",
       "kind": "ALARM",
       "dir": "plcOut",
@@ -4745,7 +4871,7 @@
       "unit": null,
       "io": null,
       "default": null,
-      "desc": "FT102 < 50 % for 15 min; or LT102 < 5 %; or P-102 tripped"
+      "desc": "FT102 < 50 % for 15 min; or LT102 < 5 %; or ALM_P102_TRIP"
     },
     {
       "name": "ALM_LT102_LO",
@@ -8546,7 +8672,7 @@
     {
       "part": "link12",
       "channel": "rAtoB1",
-      "from": "TX_HB",
+      "from": "TX_HB_L12",
       "to": "PLC02::RX01_HB",
       "type": "INT",
       "initial": 0,
@@ -8566,7 +8692,7 @@
     {
       "part": "link12",
       "channel": "rBtoA1",
-      "from": "PLC02::TX_HB",
+      "from": "PLC02::TX_HB_L12",
       "to": "RX02_HB",
       "type": "INT",
       "initial": 0,
@@ -8586,7 +8712,7 @@
     {
       "part": "link12",
       "channel": "bBtoA1",
-      "from": "PLC02::TX_BW_ACTIVE",
+      "from": "PLC02::TX_BW_ACTIVE_L12",
       "to": "RX02_BW_ACTIVE",
       "type": "BOOL",
       "initial": false,
@@ -8596,7 +8722,7 @@
     {
       "part": "link13",
       "channel": "rAtoB1",
-      "from": "TX_HB",
+      "from": "TX_HB_L13",
       "to": "PLC03::RX01_HB",
       "type": "INT",
       "initial": 0,
@@ -8626,7 +8752,7 @@
     {
       "part": "link13",
       "channel": "rBtoA1",
-      "from": "PLC03::TX_HB",
+      "from": "PLC03::TX_HB_L13",
       "to": "RX03_HB",
       "type": "INT",
       "initial": 0,
@@ -8666,7 +8792,7 @@
     {
       "part": "link23",
       "channel": "rAtoB1",
-      "from": "PLC02::TX_HB",
+      "from": "PLC02::TX_HB_L23",
       "to": "PLC03::RX02_HB",
       "type": "INT",
       "initial": 0,
@@ -8686,7 +8812,7 @@
     {
       "part": "link23",
       "channel": "bAtoB2",
-      "from": "PLC02::TX_BW_ACTIVE",
+      "from": "PLC02::TX_BW_ACTIVE_L23",
       "to": "PLC03::RX02_BW_ACTIVE",
       "type": "BOOL",
       "initial": false,
@@ -8696,7 +8822,7 @@
     {
       "part": "link23",
       "channel": "rBtoA1",
-      "from": "PLC03::TX_HB",
+      "from": "PLC03::TX_HB_L23",
       "to": "PLC02::RX03_HB",
       "type": "INT",
       "initial": 0,
@@ -8897,6 +9023,15 @@
       "action": "Stop; changeover (pairs); sets CM_HOLD if the cause was a condition trip"
     },
     {
+      "name": "ALM_P102_TRIP",
+      "plc": "PLC01",
+      "condition": "command/feedback discrepancy 5 s; run feedback lost 5 s",
+      "delayS": 0,
+      "deadband": "RESET",
+      "latch": true,
+      "action": "Stop; changeover (pairs); sets CM_HOLD if the cause was a condition trip"
+    },
+    {
       "name": "ALM_P101_CHANGEOVER",
       "plc": "PLC01",
       "condition": "A changeover on fault",
@@ -8916,6 +9051,15 @@
     },
     {
       "name": "ALM_P101_NOFLOW",
+      "plc": "PLC01",
+      "condition": "The duty has run >= 20 s at >= 80 % and FT101 < 20 % of the model flow for 10 s (C-01-3)",
+      "delayS": 10,
+      "deadband": "RESET",
+      "latch": true,
+      "action": "Duty trip and changeover"
+    },
+    {
+      "name": "ALM_P101_LOWFLOW",
       "plc": "PLC01",
       "condition": "The process no-flow of §7.1: the new duty also shows no-flow within 10 min of a no-flow changeover",
       "delayS": 0,
@@ -9097,7 +9241,7 @@
     {
       "name": "PLC02::ALM_P203_TRIP",
       "plc": "PLC02",
-      "condition": "P203_FLT or command/feedback discrepancy 5 s; P203_VIB_VEL > 8.5 mm/s for 10 s; P203_TBRG >= 95 °C for 10 s",
+      "condition": "command/feedback discrepancy 5 s; P203_VIB_VEL > 8.5 mm/s for 10 s; P203_TBRG >= 95 °C for 10 s",
       "delayS": 0,
       "deadband": "RESET",
       "latch": true,
@@ -9106,7 +9250,7 @@
     {
       "name": "PLC02::ALM_B204_TRIP",
       "plc": "PLC02",
-      "condition": "B204_FLT or command/feedback discrepancy 5 s; B204_VIB_VEL > 4.5 mm/s for 10 s; B204_TBRG >= 95 °C for 10 s",
+      "condition": "command/feedback discrepancy 5 s; B204_VIB_VEL > 4.5 mm/s for 10 s; B204_TBRG >= 95 °C for 10 s",
       "delayS": 0,
       "deadband": "RESET",
       "latch": true,
@@ -9277,7 +9421,7 @@
     {
       "name": "PLC03::ALM_P401A_TRIP",
       "plc": "PLC03",
-      "condition": "P401A_FLT or command/feedback discrepancy 5 s; run feedback lost 5 s",
+      "condition": "command/feedback discrepancy 5 s; run feedback lost 5 s",
       "delayS": 0,
       "deadband": "RESET",
       "latch": true,
@@ -9286,7 +9430,7 @@
     {
       "name": "PLC03::ALM_P401B_TRIP",
       "plc": "PLC03",
-      "condition": "P401B_FLT or command/feedback discrepancy 5 s; run feedback lost 5 s",
+      "condition": "command/feedback discrepancy 5 s; run feedback lost 5 s",
       "delayS": 0,
       "deadband": "RESET",
       "latch": true,
@@ -9348,6 +9492,15 @@
     },
     {
       "name": "PLC03::ALM_P501_NOFLOW",
+      "plc": "PLC03",
+      "condition": "The duty has run >= 20 s and FT502 < 5 m3/h for 60 s (C-03-6)",
+      "delayS": 60,
+      "deadband": "RESET",
+      "latch": true,
+      "action": "Duty trip and changeover"
+    },
+    {
+      "name": "PLC03::ALM_P501_LOWFLOW",
       "plc": "PLC03",
       "condition": "The process no-flow of §7.1: the new duty also shows no-flow within 10 min of a no-flow changeover",
       "delayS": 0,
@@ -9412,7 +9565,7 @@
     {
       "name": "ALM_COAG_FAIL",
       "plc": "PLC01",
-      "condition": "FT102 < 50 % for 15 min; or LT102 < 5 %; or P-102 tripped",
+      "condition": "FT102 < 50 % for 15 min; or LT102 < 5 %; or ALM_P102_TRIP",
       "delayS": 0,
       "deadband": "RESET with the cause gone",
       "latch": true,

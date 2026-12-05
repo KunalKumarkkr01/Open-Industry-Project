@@ -195,7 +195,8 @@ const WW_COMMANDS = {
   ],
 }
 
-// ---- §6.5 HMI, start-state and tuning inputs: [bare, kind, type, default, unit, desc] --------------------------------
+// ---- §6.5 HMI, start-state and tuning inputs: [bare, kind, type, default, unit, desc, io?] ---------------------------
+// Every INIT_ input defaults to -1: a negative value means the compiled default (§5.5, §7.6), so 0 can be set.
 
 const WW_INPUTS = {
   PLC01: [
@@ -204,9 +205,9 @@ const WW_INPUTS = {
     ['P101B_MAINT', 'HMI', 'BOOL', false, null, 'P-101B locked out for maintenance; the falling edge means done'],
     ['M103_MAINT', 'HMI', 'BOOL', false, null, 'M-103 locked out for maintenance; the falling edge means done'],
     ['P102_MAINT', 'HMI', 'BOOL', false, null, 'P-102 locked out for maintenance; the falling edge means done'],
-    ['INIT_FLOW_SP', 'INIT', 'REAL', 32.2, 'm3/h', 'Start value of the stored RX03_PROD_SP and FLOW_SP (0 = default)'],
-    ['INIT_P101_SPEED', 'INIT', 'REAL', 73.8, '%', 'Start value of the intake PI integrator (0 = default)'],
-    ['INIT_ROT_H_P101', 'INIT', 'REAL', -1, 'h', 'Start running time of the P-101 duty since the last change (-1 = stagger default)'],
+    ['INIT_FLOW_SP', 'INIT', 'REAL', -1, 'm3/h', 'Start value of the stored RX03_PROD_SP and FLOW_SP (negative = the default 32.2)'],
+    ['INIT_P101_SPEED', 'INIT', 'REAL', -1, '%', 'Start value of the intake PI integrator (negative = the default 73.8)'],
+    ['INIT_ROT_H_P101', 'INIT', 'REAL', -1, 'h', 'Start running time of the P-101 duty since the last change (negative = the stagger of §7.1)'],
     ['ROTATE_H', 'TUNE', 'REAL', 8, 'h', 'Planned duty/standby rotation interval'],
     ['CHANGEOVER_S', 'TUNE', 'REAL', 20, 's', 'Planned changeover handover time'],
     ['FLOC_SPEED_SP', 'TUNE', 'REAL', 67, '%', 'Flocculator speed setpoint (tip 0.6 m/s)'],
@@ -218,9 +219,11 @@ const WW_INPUTS = {
     ['BW_FORCE_B', 'HMI', 'BOOL', false, null, 'A rising edge requests a wash of F-201B'],
     ['P203_MAINT', 'HMI', 'BOOL', false, null, 'P-203 locked out for maintenance; the falling edge means done'],
     ['B204_MAINT', 'HMI', 'BOOL', false, null, 'B-204 locked out for maintenance; the falling edge means done'],
-    ['INIT_BW_RUN_H_A', 'INIT', 'REAL', 5.7, 'h', 'F-201A in-service hours since its last wash (0 = default)'],
-    ['INIT_BW_RUN_H_B', 'INIT', 'REAL', 14.9, 'h', 'F-201B in-service hours since its last wash (0 = default)'],
-    ['INIT_BW_SINCE_H', 'INIT', 'REAL', 5.7, 'h', 'Hours since either filter\'s last wash (0 = default)'],
+    ['HS_F201A_OOS', 'HMI', 'BOOL', false, null, 'F-201A out of service by its local hand switch (step 11, §7.3)', 'RIO-02 DI-2.6'],
+    ['HS_F201B_OOS', 'HMI', 'BOOL', false, null, 'F-201B out of service by its local hand switch (step 11, §7.3)', 'RIO-02 DI-3.6'],
+    ['INIT_BW_RUN_H_A', 'INIT', 'REAL', -1, 'h', 'F-201A in-service hours since its last wash (negative = the default 5.7)'],
+    ['INIT_BW_RUN_H_B', 'INIT', 'REAL', -1, 'h', 'F-201B in-service hours since its last wash (negative = the default 14.9)'],
+    ['INIT_BW_SINCE_H', 'INIT', 'REAL', -1, 'h', 'Hours since either filter\'s last wash (negative = the default 5.7)'],
     ['RUN_MAX_H', 'TUNE', 'REAL', 72, 'h', 'Run-time backwash trigger'],
     ['BW_GAP_H', 'TUNE', 'REAL', 2, 'h', 'Minimum time between washes of either filter (waived when urgent)'],
     ['BW_OWN_GAP_H', 'TUNE', 'REAL', 4, 'h', 'Minimum time between washes of the same filter'],
@@ -237,11 +240,11 @@ const WW_INPUTS = {
     ['P501B_MAINT', 'HMI', 'BOOL', false, null, 'P-501B locked out for maintenance; the falling edge means done'],
     ['P401A_MAINT', 'HMI', 'BOOL', false, null, 'P-401A locked out for maintenance; the falling edge means done'],
     ['P401B_MAINT', 'HMI', 'BOOL', false, null, 'P-401B locked out for maintenance; the falling edge means done'],
-    ['INIT_PROD_SP', 'INIT', 'REAL', 32.2, 'm3/h', 'Start value of the level PI integrator and TX_PROD_SP (0 = default)'],
-    ['INIT_P501_SPEED', 'INIT', 'REAL', 83.5, '%', 'Start value of the pressure PI integrator (0 = default)'],
-    ['INIT_CL_IN_SP', 'INIT', 'REAL', 1.9, 'mg/L', 'Start value of CL_IN_SP and the outer chlorine PI integrator (0 = default)'],
-    ['INIT_ROT_H_P501', 'INIT', 'REAL', -1, 'h', 'Start running time of the P-501 duty since the last change (-1 = stagger default)'],
-    ['INIT_ROT_H_P401', 'INIT', 'REAL', -1, 'h', 'Start running time of the P-401 duty since the last change (-1 = stagger default)'],
+    ['INIT_PROD_SP', 'INIT', 'REAL', -1, 'm3/h', 'Start value of the level PI integrator and TX_PROD_SP (negative = the default 32.2)'],
+    ['INIT_P501_SPEED', 'INIT', 'REAL', -1, '%', 'Start value of the pressure PI integrator (negative = the default 83.5)'],
+    ['INIT_CL_IN_SP', 'INIT', 'REAL', -1, 'mg/L', 'Start value of CL_IN_SP and the outer chlorine PI integrator (negative = the default 1.90)'],
+    ['INIT_ROT_H_P501', 'INIT', 'REAL', -1, 'h', 'Start running time of the P-501 duty since the last change (negative = the stagger of §7.1)'],
+    ['INIT_ROT_H_P401', 'INIT', 'REAL', -1, 'h', 'Start running time of the P-401 duty since the last change (negative = the stagger of §7.1)'],
     ['ROTATE_H', 'TUNE', 'REAL', 8, 'h', 'Planned duty/standby rotation interval'],
     ['CHANGEOVER_S', 'TUNE', 'REAL', 20, 's', 'Planned changeover handover time'],
     ['LINK_STALE_S', 'TUNE', 'REAL', 1.0, 's', 'A link is stale after this long without a fresh heartbeat'],
@@ -262,8 +265,8 @@ const WW_STATUS = {
   ],
   PLC02: [
     ['BW_ACTIVE', 'BOOL', null, 'A filter is in wash steps 2-9'],
-    ['BW_STEP_A', 'INT', null, 'F-201A backwash step (0-10)'],
-    ['BW_STEP_B', 'INT', null, 'F-201B backwash step (0-10)'],
+    ['BW_STEP_A', 'INT', null, 'F-201A backwash step (0-11)'],
+    ['BW_STEP_B', 'INT', null, 'F-201B backwash step (0-11)'],
     ['BW_REQ_A', 'BOOL', null, 'F-201A wash requested'],
     ['BW_REQ_B', 'BOOL', null, 'F-201B wash requested'],
     ['FILTER_LIMITING', 'BOOL', null, 'The filter level limiter cuts BASE by more than 1 %'],
@@ -282,25 +285,26 @@ const WW_STATUS = {
 }
 
 // ---- §8.2 the link table: [part, channel, from, to, type, initial, meaning, stale] ---------------------------------
-// type is the source's type; an INT heartbeat travels on a REAL channel and arrives as a REAL.
+// type is the source's type; an INT heartbeat travels on a REAL channel and arrives as a REAL. Every TX tag is read by
+// one channel only (§8.1): a value two links carry has a copy per link, suffixed _L12, _L13 or _L23.
 
 const WW_LINKS = [
-  ['link12', 'rAtoB1', 'TX_HB', 'PLC02::RX01_HB', 'INT', 0, 'Heartbeat', null],
+  ['link12', 'rAtoB1', 'TX_HB_L12', 'PLC02::RX01_HB', 'INT', 0, 'Heartbeat', null],
   ['link12', 'rAtoB2', 'TX_FT101', 'PLC02::RX01_FT101', 'REAL', 0, 'Intake flow; confirms the flow limit before a wash', 'The confirmation is replaced by 180 s after the limit was asserted'],
-  ['link12', 'rBtoA1', 'PLC02::TX_HB', 'RX02_HB', 'INT', 0, 'Heartbeat', null],
+  ['link12', 'rBtoA1', 'PLC02::TX_HB_L12', 'RX02_HB', 'INT', 0, 'Heartbeat', null],
   ['link12', 'rBtoA2', 'PLC02::TX_FLOW_LIMIT', 'RX02_FLOW_LIMIT', 'REAL', 60, 'Maximum intake flow the filters accept (§7.3 limiter)', '36: assume a filter may be out'],
-  ['link12', 'bBtoA1', 'PLC02::TX_BW_ACTIVE', 'RX02_BW_ACTIVE', 'BOOL', false, "A filter is in wash steps 2-9; P-101's planned rotation waits", 'true: defer the rotation'],
-  ['link13', 'rAtoB1', 'TX_HB', 'PLC03::RX01_HB', 'INT', 0, 'Heartbeat', null],
+  ['link12', 'bBtoA1', 'PLC02::TX_BW_ACTIVE_L12', 'RX02_BW_ACTIVE', 'BOOL', false, "A filter is in wash steps 2-9; P-101's planned rotation waits", 'true: defer the rotation'],
+  ['link13', 'rAtoB1', 'TX_HB_L13', 'PLC03::RX01_HB', 'INT', 0, 'Heartbeat', null],
   ['link13', 'rAtoB2', 'TX_FLOW_LIMIT', 'PLC03::RX01_FLOW_LIMIT', 'REAL', 60, "PLC-01's effective limit (its fresh-or-fallback RX02_FLOW_LIMIT)", '36'],
   ['link13', 'bAtoB1', 'TX_INTAKE_RUN', 'PLC03::RX01_INTAKE_RUN', 'BOOL', true, 'An intake pump runs', 'true, with the level integrator held'],
-  ['link13', 'rBtoA1', 'PLC03::TX_HB', 'RX03_HB', 'INT', 0, 'Heartbeat', null],
+  ['link13', 'rBtoA1', 'PLC03::TX_HB_L13', 'RX03_HB', 'INT', 0, 'Heartbeat', null],
   ['link13', 'rBtoA2', 'PLC03::TX_PROD_SP', 'RX03_PROD_SP', 'REAL', 'INIT_PROD_SP (source), INIT_FLOW_SP (receiver)', 'Production flow setpoint, m3/h', 'The last fresh value for 10 min, then 45 m3/h'],
   ['link13', 'rBtoA3', 'PLC03::TX_LT301', 'RX03_LT301', 'REAL', 75, 'Clear-well level, for clearing HW_HIGH', 'Not used: only RESET clears HW_HIGH'],
   ['link13', 'bBtoA1', 'PLC03::TX_DISINF_FAIL', 'RX03_DISINF_FAIL', 'BOOL', false, 'Disinfection has failed: works stop', 'The last fresh value'],
-  ['link23', 'rAtoB1', 'PLC02::TX_HB', 'PLC03::RX02_HB', 'INT', 0, 'Heartbeat', null],
+  ['link23', 'rAtoB1', 'PLC02::TX_HB_L23', 'PLC03::RX02_HB', 'INT', 0, 'Heartbeat', null],
   ['link23', 'bAtoB1', 'PLC02::TX_BW_REQ', 'PLC03::RX02_BW_REQ', 'BOOL', false, 'A wash waits for the permit (HMI and dataset)', 'false'],
-  ['link23', 'bAtoB2', 'PLC02::TX_BW_ACTIVE', 'PLC03::RX02_BW_ACTIVE', 'BOOL', false, "A filter is in steps 2-9; P-501's planned rotation waits", 'true: defer the rotation'],
-  ['link23', 'rBtoA1', 'PLC03::TX_HB', 'PLC02::RX03_HB', 'INT', 0, 'Heartbeat', null],
+  ['link23', 'bAtoB2', 'PLC02::TX_BW_ACTIVE_L23', 'PLC03::RX02_BW_ACTIVE', 'BOOL', false, "A filter is in steps 2-9; P-501's planned rotation waits", 'true: defer the rotation'],
+  ['link23', 'rBtoA1', 'PLC03::TX_HB_L23', 'PLC02::RX03_HB', 'INT', 0, 'Heartbeat', null],
   ['link23', 'bBtoA1', 'PLC03::TX_BW_PERMIT', 'PLC02::RX03_BW_PERMIT', 'BOOL', false, 'Normal backwash permit (§3.6)', 'false: no new wash starts. A wash already past step 3 completes; LSLL301_HW protects P-203.'],
   ['link23', 'bBtoA2', 'PLC03::TX_BW_PERMIT_URGENT', 'PLC02::RX03_BW_PERMIT_URGENT', 'BOOL', false, 'Urgent backwash permit (§3.6)', 'false'],
 ]
@@ -319,14 +323,13 @@ for (const plc of ['PLC01', 'PLC02', 'PLC03']) {
   for (const [bare, type, desc, io] of WW_COMMANDS[plc]) {
     wwAdd(plc, bare, type === 'BOOL' ? 'DO' : 'AO', type, { io, desc, ...(type === 'REAL' ? { min: 0, max: 100, unit: '%' } : {}) })
   }
-  for (const [bare, kind, type, def, unit, desc] of WW_INPUTS[plc]) wwAdd(plc, bare, kind, type, { default: def, unit, desc })
+  for (const [bare, kind, type, def, unit, desc, io] of WW_INPUTS[plc]) wwAdd(plc, bare, kind, type, { default: def, unit, desc, io })
   for (const [bare, type, unit, desc] of WW_STATUS[plc]) wwAdd(plc, bare, 'STATUS', type, { unit, desc })
-  // the link ends: each TX once (several links may carry it), each RX once
-  const txSeen = new Set()
-  for (const [, , from, , type, , meaning] of WW_LINKS) {
-    if (wwPlcOf(from) !== plc || txSeen.has(from)) continue
-    txSeen.add(from)
-    wwAdd(plc, wwBareOf(from), 'TX', type, { desc: from.endsWith('TX_HB') ? 'Heartbeat: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0' : meaning })
+  // the link ends: each TX and each RX once (§8.1: one channel per TX tag)
+  for (const [part, , from, , type, , meaning] of WW_LINKS) {
+    if (wwPlcOf(from) !== plc) continue
+    const desc = wwBareOf(from).startsWith('TX_HB_') ? `Heartbeat on ${part}: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0` : `${meaning} (on ${part})`
+    wwAdd(plc, wwBareOf(from), 'TX', type, { desc })
   }
   for (const [, , from, to, type, initial, meaning] of WW_LINKS) {
     if (wwPlcOf(to) !== plc) continue
@@ -354,9 +357,10 @@ const CONDITION = {
   P501B: { plc: 'PLC03', vib: [4.0, 60], hf: [1.0, 60], tbrg: [85, 60] },
 }
 const TRIP_LIMIT = { P101A: 6.6, P101B: 6.6, M103: null, P203: 8.5, B204: 4.5, P501A: 6.6, P501B: 6.6, P401A: null, P401B: null }
-const TRIPPED = { PLC01: ['P101A', 'P101B', 'M103'], PLC02: ['P203', 'B204'], PLC03: ['P401A', 'P401B', 'P501A', 'P501B'] }
+const TRIPPED = { PLC01: ['P101A', 'P101B', 'M103', 'P102'], PLC02: ['P203', 'B204'], PLC03: ['P401A', 'P401B', 'P501A', 'P501B'] }
 const PAIRS = { PLC01: ['P101'], PLC03: ['P401', 'P501'] }
-// the process no-flow of §7.1 exists only for the centrifugal pairs (C-01-3, C-03-6)
+// the no-flow trip (C-01-3, C-03-6) and the §7.1 process no-flow exist only for the centrifugal pairs; a metering pump
+// fails by its run feedback (ALM_P401x_TRIP)
 const NOFLOW_PAIRS = { PLC01: ['P101'], PLC03: ['P501'] }
 const LINK_ALARMS = { PLC01: ['12', '13'], PLC02: ['12', '23'], PLC03: ['13', '23'] }
 
@@ -376,10 +380,12 @@ for (const plc of ['PLC01', 'PLC02', 'PLC03']) {
     if (c.gmf) cond('VIB_GMF', c.gmf, 'mm/s', 'GMF_HI')
   }
   for (const m of TRIPPED[plc]) {
-    const causes = [`${m}_FLT or command/feedback discrepancy 5 s`]
+    // only the VFD machines have a drive fault relay (§6.3)
+    const hasFlt = ['P101A', 'P101B', 'M103', 'P501A', 'P501B'].includes(m)
+    const causes = [`${hasFlt ? `${m}_FLT or ` : ''}command/feedback discrepancy 5 s`]
     if (TRIP_LIMIT[m]) causes.push(`${m}_VIB_VEL > ${TRIP_LIMIT[m]} mm/s for 10 s`, `${m}_TBRG >= 95 °C for 10 s`)
     if (m.startsWith('P101') || m.startsWith('P501')) causes.push('no-flow (C-01-3, C-03-6)')
-    if (m.startsWith('P401')) causes.push('run feedback lost 5 s')
+    if (m.startsWith('P401') || m === 'P102') causes.push('run feedback lost 5 s')
     wwAlarm(plc, `ALM_${m}_TRIP`, { condition: causes.join('; '), delayS: 0, deadband: 'RESET', latch: true, action: 'Stop; changeover (pairs); sets CM_HOLD if the cause was a condition trip' })
   }
   for (const pair of PAIRS[plc] ?? []) {
@@ -388,7 +394,8 @@ for (const plc of ['PLC01', 'PLC02', 'PLC03']) {
     wwAlarm(plc, `ALM_${pair}_BOTH_FAILED`, { condition: 'Duty fault with no standby available', delayS: 0, deadband: 'RESET', latch: true, action: bothAction })
   }
   for (const pair of NOFLOW_PAIRS[plc] ?? []) {
-    wwAlarm(plc, `ALM_${pair}_NOFLOW`, { condition: 'The process no-flow of §7.1: the new duty also shows no-flow within 10 min of a no-flow changeover', delayS: 0, deadband: 'RESET', latch: true, action: pair === 'P101' ? 'Intake stops (works stop) until RESET' : 'Duty holds at minimum speed' })
+    wwAlarm(plc, `ALM_${pair}_NOFLOW`, { condition: pair === 'P101' ? 'The duty has run >= 20 s at >= 80 % and FT101 < 20 % of the model flow for 10 s (C-01-3)' : 'The duty has run >= 20 s and FT502 < 5 m3/h for 60 s (C-03-6)', delayS: pair === 'P101' ? 10 : 60, deadband: 'RESET', latch: true, action: 'Duty trip and changeover' })
+    wwAlarm(plc, `ALM_${pair}_LOWFLOW`, { condition: 'The process no-flow of §7.1: the new duty also shows no-flow within 10 min of a no-flow changeover', delayS: 0, deadband: 'RESET', latch: true, action: pair === 'P101' ? 'Intake stops (works stop) until RESET' : 'Duty holds at minimum speed' })
   }
   for (const nm of LINK_ALARMS[plc]) {
     wwAlarm(plc, `ALM_LINK${nm}`, { condition: `Link ${nm} stale (§8.3)`, delayS: 5, deadband: '3 s fresh', latch: false, action: 'Fallbacks of §8.2' })
@@ -401,7 +408,7 @@ wwAlarm(P1, 'ALM_LT101_LL', { condition: 'LT101 < 25 %', delayS: 60, deadband: '
 wwAlarm(P1, 'ALM_LT101_HH', { condition: 'LT101 > 90 %, or LSHH101', delayS: 10, deadband: '< 88 % and LSHH101 clear, then RESET', latch: true, action: 'Close XV-101 (C-01-1)' })
 wwAlarm(P1, 'ALM_AIT101_HH', { condition: 'AIT101 > 30 NTU', delayS: 600, deadband: '< 25 NTU for 600 s', latch: false, action: 'Intake stop' })
 wwAlarm(P1, 'ALM_P102_DOSE_LO', { condition: 'FT102 < 80 % of expected (stroke x 5.0 L/h), P-102 running', delayS: 300, deadband: '> 85 % for 60 s', latch: false, action: 'none' })
-wwAlarm(P1, 'ALM_COAG_FAIL', { condition: 'FT102 < 50 % for 15 min; or LT102 < 5 %; or P-102 tripped', delayS: 0, deadband: 'RESET with the cause gone', latch: true, action: 'Works stop' })
+wwAlarm(P1, 'ALM_COAG_FAIL', { condition: 'FT102 < 50 % for 15 min; or LT102 < 5 %; or ALM_P102_TRIP', delayS: 0, deadband: 'RESET with the cause gone', latch: true, action: 'Works stop' })
 wwAlarm(P1, 'ALM_LT102_LO', { condition: 'LT102 < 15 %', delayS: 60, deadband: '> 17 %', latch: false, action: 'none' })
 wwAlarm(P1, 'ALM_CW_HH_HW', { condition: 'LSHH301_HW', delayS: 2, deadband: 'RESET, or RX03_LT301 fresh and below 90 % (C-01-2a)', latch: true, action: 'Intake stop (HW_HIGH)' })
 

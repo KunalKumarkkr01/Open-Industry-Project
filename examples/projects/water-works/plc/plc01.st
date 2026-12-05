@@ -64,20 +64,20 @@ VAR_INPUT
   P101B_MAINT : BOOL;  (* P-101B locked out for maintenance; the falling edge means done *)
   M103_MAINT : BOOL;  (* M-103 locked out for maintenance; the falling edge means done *)
   P102_MAINT : BOOL;  (* P-102 locked out for maintenance; the falling edge means done *)
-  (* start-state inputs (§5.5, §7.6), read on the first scan only; 0 or -1 = the compiled default *)
-  INIT_FLOW_SP : REAL := 32.2;  (* Start value of the stored RX03_PROD_SP and FLOW_SP (0 = default), m3/h *)
-  INIT_P101_SPEED : REAL := 73.8;  (* Start value of the intake PI integrator (0 = default), % *)
-  INIT_ROT_H_P101 : REAL := -1.0;  (* Start running time of the P-101 duty since the last change (-1 = stagger default), h *)
+  (* start-state inputs (§5.5, §7.6), read on the first scan only; a negative value (the declared -1) = the compiled default *)
+  INIT_FLOW_SP : REAL := -1.0;  (* Start value of the stored RX03_PROD_SP and FLOW_SP (negative = the default 32.2), m3/h *)
+  INIT_P101_SPEED : REAL := -1.0;  (* Start value of the intake PI integrator (negative = the default 73.8), % *)
+  INIT_ROT_H_P101 : REAL := -1.0;  (* Start running time of the P-101 duty since the last change (negative = the stagger of §7.1), h *)
   (* tuning inputs (§6.5), with their defaults *)
   ROTATE_H : REAL := 8.0;  (* Planned duty/standby rotation interval, h *)
   CHANGEOVER_S : REAL := 20.0;  (* Planned changeover handover time, s *)
   FLOC_SPEED_SP : REAL := 67.0;  (* Flocculator speed setpoint (tip 0.6 m/s), % *)
   LINK_STALE_S : REAL := 1.0;  (* A link is stale after this long without a fresh heartbeat, s *)
   (* link inputs (§8.2), written by the ww.link parts *)
-  RX02_HB : REAL;  (* From PLC02::TX_HB: Heartbeat *)
+  RX02_HB : REAL;  (* From PLC02::TX_HB_L12: Heartbeat *)
   RX02_FLOW_LIMIT : REAL;  (* From PLC02::TX_FLOW_LIMIT: Maximum intake flow the filters accept (§7.3 limiter) *)
-  RX02_BW_ACTIVE : BOOL;  (* From PLC02::TX_BW_ACTIVE: A filter is in wash steps 2-9; P-101's planned rotation waits *)
-  RX03_HB : REAL;  (* From PLC03::TX_HB: Heartbeat *)
+  RX02_BW_ACTIVE : BOOL;  (* From PLC02::TX_BW_ACTIVE_L12: A filter is in wash steps 2-9; P-101's planned rotation waits *)
+  RX03_HB : REAL;  (* From PLC03::TX_HB_L13: Heartbeat *)
   RX03_PROD_SP : REAL;  (* From PLC03::TX_PROD_SP: Production flow setpoint, m3/h *)
   RX03_LT301 : REAL;  (* From PLC03::TX_LT301: Clear-well level, for clearing HW_HIGH *)
   RX03_DISINF_FAIL : BOOL;  (* From PLC03::TX_DISINF_FAIL: Disinfection has failed: works stop *)
@@ -104,10 +104,11 @@ VAR_OUTPUT
   M103_CM_HOLD : BOOL;  (* M-103 condition hold *)
   ALM_ANY : BOOL;  (* OR of every ALM_ output of PLC01 *)
   (* link outputs (§8.2), read by the ww.link parts *)
-  TX_HB : INT;  (* Heartbeat: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0 *)
-  TX_FT101 : REAL;  (* Intake flow; confirms the flow limit before a wash *)
-  TX_FLOW_LIMIT : REAL;  (* PLC-01's effective limit (its fresh-or-fallback RX02_FLOW_LIMIT) *)
-  TX_INTAKE_RUN : BOOL;  (* An intake pump runs *)
+  TX_HB_L12 : INT;  (* Heartbeat on link12: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0 *)
+  TX_FT101 : REAL;  (* Intake flow; confirms the flow limit before a wash (on link12) *)
+  TX_HB_L13 : INT;  (* Heartbeat on link13: 1, 2, ... 9999, 1, ...; +1 on every scan, never 0 *)
+  TX_FLOW_LIMIT : REAL;  (* PLC-01's effective limit (its fresh-or-fallback RX02_FLOW_LIMIT) (on link13) *)
+  TX_INTAKE_RUN : BOOL;  (* An intake pump runs (on link13) *)
   (* alarms (§7.8) *)
   ALM_LT101_FAULT : BOOL;  (* LT101_Q false, or more than 2 % outside the span *)
   ALM_FT101_FAULT : BOOL;  (* FT101_Q false, or more than 2 % outside the span *)
@@ -128,16 +129,18 @@ VAR_OUTPUT
   ALM_P101A_TRIP : BOOL;  (* P101A_FLT or command/feedback discrepancy 5 s; P101A_VIB_VEL > 6.6 mm/s for 10 s; P101A_TBRG >= 95 °C for 10 s; no-flow (C-01-3, C-03-6) *)
   ALM_P101B_TRIP : BOOL;  (* P101B_FLT or command/feedback discrepancy 5 s; P101B_VIB_VEL > 6.6 mm/s for 10 s; P101B_TBRG >= 95 °C for 10 s; no-flow (C-01-3, C-03-6) *)
   ALM_M103_TRIP : BOOL;  (* M103_FLT or command/feedback discrepancy 5 s *)
+  ALM_P102_TRIP : BOOL;  (* command/feedback discrepancy 5 s; run feedback lost 5 s *)
   ALM_P101_CHANGEOVER : BOOL;  (* A changeover on fault *)
   ALM_P101_BOTH_FAILED : BOOL;  (* Duty fault with no standby available *)
-  ALM_P101_NOFLOW : BOOL;  (* The process no-flow of §7.1: the new duty also shows no-flow within 10 min of a no-flow changeover *)
+  ALM_P101_NOFLOW : BOOL;  (* The duty has run >= 20 s at >= 80 % and FT101 < 20 % of the model flow for 10 s (C-01-3) *)
+  ALM_P101_LOWFLOW : BOOL;  (* The process no-flow of §7.1: the new duty also shows no-flow within 10 min of a no-flow changeover *)
   ALM_LINK12 : BOOL;  (* Link 12 stale (§8.3) *)
   ALM_LINK13 : BOOL;  (* Link 13 stale (§8.3) *)
   ALM_LT101_LL : BOOL;  (* LT101 < 25 % *)
   ALM_LT101_HH : BOOL;  (* LT101 > 90 %, or LSHH101 *)
   ALM_AIT101_HH : BOOL;  (* AIT101 > 30 NTU *)
   ALM_P102_DOSE_LO : BOOL;  (* FT102 < 80 % of expected (stroke x 5.0 L/h), P-102 running *)
-  ALM_COAG_FAIL : BOOL;  (* FT102 < 50 % for 15 min; or LT102 < 5 %; or P-102 tripped *)
+  ALM_COAG_FAIL : BOOL;  (* FT102 < 50 % for 15 min; or LT102 < 5 %; or ALM_P102_TRIP *)
   ALM_LT102_LO : BOOL;  (* LT102 < 15 % *)
   ALM_CW_HH_HW : BOOL;  (* LSHH301_HW *)
 END_VAR
@@ -150,22 +153,23 @@ VAR
   Link13 : LINK_RX;
 END_VAR
 
-(* the start state, once: an INIT_ input of 0 (absent) means the compiled default of §7.6 *)
+(* the start state, once: a negative INIT_ input (the declared -1) means the compiled default of §7.6 *)
 IF NOT FirstScanDone THEN
   FlowSp := INIT_FLOW_SP;
-  IF FlowSp <= 0.0 THEN
+  IF FlowSp < 0.0 THEN
     FlowSp := 32.2;
   END_IF;
   P101Speed := INIT_P101_SPEED;
-  IF P101Speed <= 0.0 THEN
+  IF P101Speed < 0.0 THEN
     P101Speed := 73.8;
   END_IF;
   FirstScanDone := TRUE;
 END_IF;
 
-(* links 12 and 13: heartbeat out, freshness in (§8.3) *)
+(* links 12 and 13: one heartbeat per link out (§8.1), freshness in (§8.3) *)
 Hb();
-TX_HB := Hb.HB;
+TX_HB_L12 := Hb.HB;
+TX_HB_L13 := Hb.HB;
 Link12(HB := RX02_HB, STALE_S := LINK_STALE_S);
 Link13(HB := RX03_HB, STALE_S := LINK_STALE_S);
 ALM_LINK12 := Link12.ALM;
@@ -193,7 +197,8 @@ ALM_ANY := ALM_LT101_FAULT OR ALM_FT101_FAULT OR ALM_AIT101_FAULT OR ALM_FT102_F
   OR ALM_LT102_FAULT OR ALM_P101A_CM_FAULT OR ALM_P101A_VIB_HI OR ALM_P101A_HF_HI
   OR ALM_P101A_TBRG_HI OR ALM_P101B_CM_FAULT OR ALM_P101B_VIB_HI OR ALM_P101B_HF_HI
   OR ALM_P101B_TBRG_HI OR ALM_M103_CM_FAULT OR ALM_M103_VIB_HI OR ALM_M103_GMF_HI
-  OR ALM_P101A_TRIP OR ALM_P101B_TRIP OR ALM_M103_TRIP OR ALM_P101_CHANGEOVER
-  OR ALM_P101_BOTH_FAILED OR ALM_P101_NOFLOW OR ALM_LINK12 OR ALM_LINK13
-  OR ALM_LT101_LL OR ALM_LT101_HH OR ALM_AIT101_HH OR ALM_P102_DOSE_LO
-  OR ALM_COAG_FAIL OR ALM_LT102_LO OR ALM_CW_HH_HW;
+  OR ALM_P101A_TRIP OR ALM_P101B_TRIP OR ALM_M103_TRIP OR ALM_P102_TRIP
+  OR ALM_P101_CHANGEOVER OR ALM_P101_BOTH_FAILED OR ALM_P101_NOFLOW OR ALM_P101_LOWFLOW
+  OR ALM_LINK12 OR ALM_LINK13 OR ALM_LT101_LL OR ALM_LT101_HH
+  OR ALM_AIT101_HH OR ALM_P102_DOSE_LO OR ALM_COAG_FAIL OR ALM_LT102_LO
+  OR ALM_CW_HH_HW;
