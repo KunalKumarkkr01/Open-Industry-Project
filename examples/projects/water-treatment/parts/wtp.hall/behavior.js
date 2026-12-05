@@ -19,8 +19,12 @@ const envV8 = (p) => p.map(envR8)
 
 // ---- the layout ----------------------------------------------------------------------------------------------------
 
-/** The built-in building's floor centre and the inside faces of its walls (2 x 2 sections of 10 m, 0.4 m walls). */
-const ENV_HALL = { cx: 0.8, cz: 2.6, x0: -9.0, x1: 10.6, z0: -7.2, z1: 12.4, eave: 12, trussY: 13.9 }
+/**
+ * The built-in building's floor centre and the inside faces of its walls (2 x 2 sections of 10 m, 0.4 m walls), its
+ * eave (the scene's bld_1 eaveHeight) and the underside of its roof trusses, whose lower chords hang 1.875 m above
+ * the eave (the Roof_A/B modules).
+ */
+const ENV_HALL = { cx: 0.8, cz: 2.6, x0: -9.0, x1: 10.6, z0: -7.2, z1: 12.4, eave: 7, trussY: 8.875 }
 
 /**
  * The plant's positions the hall dressing is placed against, copied from wtpVisuals.js PLANT_LAYOUT and the WTP
@@ -64,10 +68,11 @@ const ENV_DOCK_HALF = 1.5
 // the loading zone inside the dock door: the dock leveler takes the first 2.6 m of floor
 const ENV_LOADING_X0 = 7.95
 
-// LED high-bays: a 3 x 3 grid hung at 9 m from the roof trusses
+// LED high-bays: a 3 x 3 grid hung at 7 m from the roof trusses, 1.4 m over T-301's roof rail and 1.9 m under the
+// trusses' lower chords
 const ENV_BAY_XS = [-5.6, 0.8, 7.2]
 const ENV_BAY_ZS = [-3.2, 2.6, 8.4]
-const ENV_BAY_Y = 9.0
+const ENV_BAY_Y = 7.0
 const ENV_BAY_R = 0.22
 
 // T-301's roof guard rail: inside the slab's edge, a gap and gate at the ladder
