@@ -1,0 +1,37 @@
+{
+  "name": "W2 control: one filter out by hand limits the intake to 36 and keeps the other's wash waiting; both out sets the limit to 0, raises ALM_FILTERS_OUT and stops the intake; release restarts it",
+  "duration": 400,
+  "inputs": [
+    { "at": 0, "tag": "PLC02::FTW_MIN_S", "value": 60 },
+    { "at": 60, "tag": "PLC02::HS_F201A_OOS", "value": true },
+    { "at": 70, "tag": "PLC02::BW_FORCE_B", "value": true },
+    { "at": 71, "tag": "PLC02::BW_FORCE_B", "value": false },
+    { "at": 100, "tag": "PLC02::HS_F201B_OOS", "value": true },
+    { "at": 200, "tag": "PLC02::HS_F201A_OOS", "value": false },
+    { "at": 200, "tag": "PLC02::HS_F201B_OOS", "value": false }
+  ],
+  "checks": [
+    { "at": 61, "tag": "PLC02::BW_STEP_A", "equals": 11 },
+    { "at": 65, "tag": "PLC02::TX_FLOW_LIMIT", "min": 35.9, "max": 36.1 },
+    { "at": 65, "tag": "PLC02::ALM_FILTERS_OUT", "equals": false },
+    { "always": true, "from": 71, "until": 99.9, "tag": "PLC02::BW_STEP_B", "equals": 1 },
+    { "at": 90, "tag": "PLC03::RX02_BW_REQ", "equals": true },
+    { "at": 101, "tag": "PLC02::BW_STEP_B", "equals": 11 },
+    { "at": 101, "tag": "PLC02::TX_FLOW_LIMIT", "max": 0.01 },
+    { "at": 101, "tag": "PLC02::ALM_FILTERS_OUT", "equals": true },
+    { "at": 102, "tag": "FLOW_SP", "max": 0.01 },
+    { "at": 102, "tag": "P101A_RUN", "equals": false },
+    { "at": 102, "tag": "P102_RUN", "equals": false },
+    { "at": 150, "tag": "M103_RUN", "equals": true },
+    { "at": 165, "tag": "XV101_OPEN", "equals": false },
+    { "at": 201, "tag": "PLC02::BW_STEP_A", "equals": 8 },
+    { "at": 201, "tag": "PLC02::BW_STEP_B", "equals": 8 },
+    { "at": 202, "tag": "PLC02::TX_FLOW_LIMIT", "min": 59.9, "max": 60.1 },
+    { "at": 202, "tag": "PLC02::ALM_FILTERS_OUT", "equals": false },
+    { "eventually": true, "from": 200, "until": 204, "tag": "P101A_RUN", "equals": true },
+    { "at": 210, "tag": "XV101_OPEN", "equals": true },
+    { "at": 202, "tag": "PLC02::BW_REQ_B", "equals": true },
+    { "always": true, "from": 1, "tag": "ALM_ANY", "equals": false },
+    { "always": true, "from": 1, "tag": "PLC03::ALM_ANY", "equals": false }
+  ]
+}

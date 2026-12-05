@@ -1,0 +1,51 @@
+{
+  "name": "W2 control: a P-101A vibration trip changes over to P-101B at the loop's speed, latches the trip and the condition hold (RESET clears the trip, maintenance the hold); a P-501 no-flow trips the duty, and a second within 10 min is the process: LOWFLOW, no second trip, minimum speed",
+  "duration": 700,
+  "inputs": [
+    { "at": 300, "tag": "RESET", "value": true },
+    { "at": 301, "tag": "RESET", "value": false },
+    { "at": 400, "tag": "P101A_MAINT", "value": true },
+    { "at": 410, "tag": "P101A_MAINT", "value": false },
+    { "at": 400, "tag": "PLC03::RESET", "value": true },
+    { "at": 401, "tag": "PLC03::RESET", "value": false }
+  ],
+  "faults": [
+    { "at": 100, "until": 350, "kind": "sensorStuck", "tag": "P101A_VIB_VEL", "value": 7.0 },
+    { "at": 100, "until": 390, "kind": "sensorStuck", "tag": "PLC03::FT502", "value": 0 }
+  ],
+  "checks": [
+    { "always": true, "from": 1, "until": 109.5, "tag": "ALM_P101A_TRIP", "equals": false },
+    { "eventually": true, "from": 109.5, "until": 111, "tag": "ALM_P101A_TRIP", "equals": true },
+    { "at": 111, "tag": "P101_DUTY_IS_A", "equals": false },
+    { "at": 111, "tag": "P101A_RUN", "equals": false },
+    { "at": 111, "tag": "P101B_RUN", "equals": true },
+    { "at": 111, "tag": "P101B_SPEED_SP", "min": 73.7, "max": 73.9 },
+    { "at": 111, "tag": "ALM_P101_CHANGEOVER", "equals": true },
+    { "at": 111, "tag": "P101A_CM_HOLD", "equals": true },
+    { "at": 175, "tag": "ALM_P101_CHANGEOVER", "equals": false },
+    { "always": true, "from": 1, "tag": "ALM_P101A_VIB_HI", "equals": false },
+    { "always": true, "from": 1, "tag": "ALM_P101_BOTH_FAILED", "equals": false },
+    { "at": 299, "tag": "ALM_P101A_TRIP", "equals": true },
+    { "at": 302, "tag": "ALM_P101A_TRIP", "equals": false },
+    { "at": 302, "tag": "P101A_CM_HOLD", "equals": true },
+    { "at": 405, "tag": "P101A_CM_HOLD", "equals": true },
+    { "at": 411, "tag": "P101A_CM_HOLD", "equals": false },
+    { "always": true, "from": 111, "until": 700, "tag": "P101_DUTY_IS_A", "equals": false },
+
+    { "always": true, "from": 1, "until": 159.5, "tag": "PLC03::ALM_P501_NOFLOW", "equals": false },
+    { "eventually": true, "from": 159.5, "until": 161.5, "tag": "PLC03::ALM_P501_NOFLOW", "equals": true },
+    { "at": 162, "tag": "PLC03::ALM_P501A_TRIP", "equals": true },
+    { "at": 162, "tag": "PLC03::P501_DUTY_IS_A", "equals": false },
+    { "at": 162, "tag": "PLC03::P501B_RUN", "equals": true },
+    { "at": 162, "tag": "PLC03::ALM_P501_CHANGEOVER", "equals": true },
+    { "always": true, "from": 1, "until": 239, "tag": "PLC03::ALM_P501_LOWFLOW", "equals": false },
+    { "eventually": true, "from": 239, "until": 242, "tag": "PLC03::ALM_P501_LOWFLOW", "equals": true },
+    { "always": true, "from": 1, "tag": "PLC03::ALM_P501B_TRIP", "equals": false },
+    { "at": 250, "tag": "PLC03::P501B_RUN", "equals": true },
+    { "at": 250, "tag": "PLC03::P501B_SPEED_SP", "min": 59.9, "max": 60.1 },
+    { "at": 402, "tag": "PLC03::ALM_P501_NOFLOW", "equals": false },
+    { "at": 402, "tag": "PLC03::ALM_P501_LOWFLOW", "equals": false },
+    { "at": 402, "tag": "PLC03::ALM_P501A_TRIP", "equals": false },
+    { "at": 402, "tag": "PLC03::P501B_RUN", "equals": true }
+  ]
+}
