@@ -244,7 +244,8 @@ options are in [requests/w5.md](requests/w5.md). The specs in `datasets/pdm/` ar
 **The runner cannot yet export the long runs.** Measured on the stub (load average about 20 on 8 cores):
 
 - With `--sample-hz 1 --csv`, a run went at 22× real time: 600 s in 27 s, of which 4.5 s was the simulation and 22.7 s
-  the per-step sample of every tag. The contract assumed 500×.
+  the per-step sample of every tag. Without the CSV, `rotation-planned` (14400 s) ran at 44×. The contract assumed
+  500×; the real physics will be slower than the stub.
 - A row of the CSV is about 2.6 KB (833 columns), and `DatasetSampler.csv()` builds the file as one string. Node's
   largest string is 536,870,888 characters, about 57 h of rows. The 48 h scenarios fit; matrix runs of up to 7 days do
   not.
@@ -255,7 +256,26 @@ every step when sampling at 1 Hz.
 
 ## Status against the stub
 
-STATUS_TABLE
+Every spec was checked three ways:
+
+- **Statically.** `npx vitest run src/core/wwTags.test.ts` passes: every input, fault and check tag and every rules
+  column is a `wwTags.json` tag or a runner column. `validate-project` and `check-wiring` are clean (0 errors, 0
+  warnings). `validate-project` notes the specs are not yet in `project.json` (request 1).
+- **Against the stub, cut to 3600 s.** Every spec was copied with its duration capped at 3600 s, keeping the inputs,
+  faults and checks that fall inside that window, and run. The full lengths add up to about 760 sim hours, about 17 h at
+  the stub's measured 44× (load average about 20). All 57 specs loaded and ran, and every fault applied (no exit 3).
+  Every failed check is a value check on a published tag; none named a tag that was never published.
+- **The smoke matrix** ran end to end, and a second run skipped all four runs (resume).
+
+| Result on the stub (first 3600 s) | Specs |
+|---|---|
+| pass | `startup`, `normal-24h-5ntu`, `normal-24h-10ntu`, `turbidity-event`, `demand-high`, `p101a-bearing`, `p101a-wear-replace`, `p101b-bearing`, `p501a-bearing`, `p501b-bearing`, `b204-bearing`, `m103-gearbox`, `p102-diaphragm`, `p401a-diaphragm`, `f201a-fouling`, `p101b-vibdrift-healthy`, `p203-tbrg-stuck`, `p501a-cur-drift`, `p501a-wear-b-noise`, `p101a-wear-turbidity`, `p101a-cavitation`, `pt501-stuck`, `ait402-drift`, `ft101-noise`, `dpt202a-drift`, `ft301-stuck`, `link12-loss`, `link12-off`, `link23-loss-bw`, `network-loss`, `scaffold-truth-tags` (their checks in the first hour hold on constant values; the wear windows come later) |
+| fail, as expected of the stub (it has no wear, no sequence, no alarms, no fallbacks, and constant transmitters) | `normal-24h-cold` (floc G is the stub's constant), `turbidity-stop`, `shortage-dirty-filter`, `b204-filter`, `p203-bearing`, `p203-cur-start`, `lt301-disconnect`, `lt101-disconnect`, `ait101-disconnect`, `p501a-vib-disconnect`, `rotation-planned`, `p101a-trip`, `p501a-trip`, `p401a-trip`, `both-intake-failed`, `both-p401-failed`, `p101-noflow-process`, `link-interface` (the stub's permits start false, §8.2's initial value), `link13-loss`, `backwash-alternate`, `backwash-dirty-companion`, `backwash-permit-held`, `backwash-valve-stuck`, `backwash-cw-lowlow`, `acceptance` |
+| fail from the cut only | `scaffold-link-loss`: the cut dropped its last fault (220–240 s of a 260 s spec); it is unchanged from W0 |
+
+The rules files were not run against the stub, since its constant CSVs say nothing about them; they were checked for
+their columns by the gate. Their first real run is after W1 and W2 merge: `node scripts/wtp/run-datasets.mjs --project
+examples/projects/water-works`, detached.
 
 ## Measured healthy baselines (§11.2)
 
@@ -267,4 +287,14 @@ outside zone A is a physics defect for W1, not a reason to move a limit.
 
 These are reported to the coordinator in [requests/w5.md](requests/w5.md); none of them is loosened in the specs.
 
-OPEN_LIST
+1. The PdM matrix needs 11,752 sim hours against the 8,000 h budget (request 2).
+2. The dataset export holds every row in memory and builds one string, so it cannot carry runs past about 57 h, and it
+   samples every tag on every step (request 3).
+3. `p101a-cavitation`: the contract's "AIR > 0.3 before the stop" contradicts §3.2's 25 % stop and 23 % air limit
+   (request 6).
+4. Checks kept as written though the contract's own numbers make them doubtful: `ait402-drift` (0.8 mg/L by
+   28800 s), `both-p401-failed` (DISINFECTION_LOST before LSLL), `shortage-dirty-filter` (LSLL inside 12 h),
+   `f201a-fouling` (B within ± 5 % against a ± 4.5 % nozzle-term spread) (request 7).
+5. The filters are balanced together, since there is no per-filter inflow tag (request 5).
+6. The bands that rest on instrument noise and calibration (TBRG 2 %, the VIB_VEL spread 0.2 mm/s) are to be
+   confirmed against W1's figures and the measured baselines.
