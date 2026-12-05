@@ -312,6 +312,7 @@ VAR
 
   DutyRunning : BOOL;
   DutyRunLong : TON;
+  LastDutyIsA : BOOL := TRUE;
   NoFlowFor : TON;
   NoFlowEdge : R_TRIG;
   NoFlowAgeS : LREAL := 1.0E9;
@@ -421,7 +422,9 @@ IF P501_DUTY_IS_A THEN
 ELSE
   DutyRunning := P501B_RUNNING;
 END_IF;
-DutyRunLong(IN := DutyRunning, PT := NOFLOW_RUN);
+(* a changeover restarts the judgement on the new duty: its feedback may follow the old one's without a gap *)
+DutyRunLong(IN := DutyRunning AND P501_DUTY_IS_A = LastDutyIsA, PT := NOFLOW_RUN);
+LastDutyIsA := P501_DUTY_IS_A;
 NoFlowFor(IN := DutyRunLong.Q AND Ft502Sig.OK AND FT502 < NOFLOW_FLOW, PT := NOFLOW_DELAY);
 NoFlowEdge(CLK := NoFlowFor.Q);
 NoFlowAgeS := NoFlowAgeS + Clock.DT;

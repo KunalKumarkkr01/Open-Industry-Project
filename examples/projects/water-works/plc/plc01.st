@@ -299,6 +299,7 @@ VAR
   DutySpeed : REAL;
   DutyRunning : BOOL;
   DutyRunLong : TON;
+  LastDutyIsA : BOOL := TRUE;
   ExpectedFlow : REAL;
   NoFlowFor : TON;
   NoFlowEdge : R_TRIG;
@@ -437,7 +438,9 @@ ELSE
 END_IF;
 ExpectedFlow := SQRT(MAX(0.0, PUMP_H0 * (DutySpeed / 100.0) * (DutySpeed / 100.0) - FLOC_INLET_M
                 + T101_M_PER_PCT * Lt101Sig.VALUE) / CURVES_K);
-DutyRunLong(IN := DutyRunning, PT := NOFLOW_RUN);
+(* a changeover restarts the judgement on the new duty: its feedback may follow the old one's without a gap *)
+DutyRunLong(IN := DutyRunning AND P101_DUTY_IS_A = LastDutyIsA, PT := NOFLOW_RUN);
+LastDutyIsA := P101_DUTY_IS_A;
 NoFlowFor(IN := DutyRunLong.Q AND DutySpeed >= NOFLOW_SPEED AND Ft101Sig.OK
                AND FT101 < NOFLOW_FRACTION * ExpectedFlow, PT := NOFLOW_DELAY);
 NoFlowEdge(CLK := NoFlowFor.Q);
