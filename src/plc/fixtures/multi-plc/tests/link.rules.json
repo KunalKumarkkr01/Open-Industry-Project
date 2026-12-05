@@ -1,0 +1,5 @@
+{
+  "rules": [
+    { "kind": "fractionOfTime", "name": "the clear well permits a backwash", "tag": "PLC03::BW_PERMIT", "op": "==", "value": true, "minFraction": 0.9, "when": { "tag": "PLC03::LT301", "op": ">", "value": 45 } }
+  ]
+}

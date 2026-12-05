@@ -1,0 +1,55 @@
+{
+  "version": 7,
+  "name": "Multi-PLC fixture",
+  "packages": [
+    "parts/mplc.plant",
+    "parts/mplc.link"
+  ],
+  "scene": "scene.json",
+  "program": [
+    "plc/plc02.st",
+    "plc/plc03.st",
+    "plc/plc01.st"
+  ],
+  "controller": {
+    "tasks": [
+      {
+        "name": "T01",
+        "intervalMs": 100,
+        "priority": 10
+      },
+      {
+        "name": "T02",
+        "intervalMs": 100,
+        "priority": 10,
+        "plc": "PLC02"
+      },
+      {
+        "name": "T03",
+        "intervalMs": 100,
+        "priority": 10,
+        "plc": "PLC03"
+      }
+    ],
+    "programs": [
+      {
+        "name": "Main",
+        "task": "T01"
+      },
+      {
+        "name": "Filtration",
+        "type": "Filtration",
+        "task": "T02"
+      },
+      {
+        "name": "Clearwell",
+        "type": "Clearwell",
+        "task": "T03"
+      }
+    ]
+  },
+  "tests": [
+    "tests/link.test.json",
+    "tests/comms.test.json"
+  ]
+}

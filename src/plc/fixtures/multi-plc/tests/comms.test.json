@@ -1,0 +1,12 @@
+{
+  "name": "comms",
+  "duration": 8,
+  "faults": [{ "at": 2, "until": 5, "kind": "commsLoss", "part": "link", "statusTag": "PLC02::LINK_FAULT" }],
+  "checks": [
+    { "at": 1, "tag": "PLC02::LINK_FAULT", "equals": false },
+    { "at": 4, "tag": "PLC02::LINK_FAULT", "equals": true },
+    { "at": 4, "tag": "PLC02::CW_ROOM", "equals": false },
+    { "at": 7, "tag": "PLC02::LINK_FAULT", "equals": false },
+    { "at": 7, "tag": "PLC02::CW_ROOM", "equals": true }
+  ]
+}

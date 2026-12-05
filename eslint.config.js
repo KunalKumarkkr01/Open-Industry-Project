@@ -75,8 +75,9 @@ export default tseslint.config(
   { ignores: ['dist/**', '.types/**', 'node_modules/**', '**/*.d.ts'] },
   {
     // A part script kept as a test fixture (src/sim/fixtures/<part>/behavior.js) runs in the part sandbox, which hands
-    // it `definePart` as its one global (core/parts/partScript.ts). Linted as a script, with that global declared.
-    files: ['src/**/fixtures/**/behavior.js'],
+    // it `definePart` as its one global (core/parts/partScript.ts). Linted as a script, with that global declared. A
+    // fixture project's part source (src/plc/fixtures/<project>/parts/<part>/part.js) is the same script before its build.
+    files: ['src/**/fixtures/**/behavior.js', 'src/**/fixtures/**/part.js'],
     languageOptions: { sourceType: 'script', globals: { definePart: 'readonly' } },
   },
   {
