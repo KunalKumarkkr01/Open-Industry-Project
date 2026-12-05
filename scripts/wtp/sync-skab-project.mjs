@@ -49,8 +49,10 @@ function addPlant(folder, plant, extra) {
 export function build(folder) {
   const manifest = JSON.parse(readFileSync(join(MAIN, 'project.json'), 'utf8'))
   const scene = JSON.parse(readFileSync(join(MAIN, manifest.scene), 'utf8'))
-  if (scene.parts.length !== 1) throw new Error(`the main scene holds ${scene.parts.length} parts; this script places only the plant`)
-  const plant = scene.parts[0]
+  // the variant takes only the plant: the main scene's building and hall dressing (wtp.hall) are its setting, not its physics
+  const plants = scene.parts.filter((p) => p.packageId === 'wtp.plant')
+  if (plants.length !== 1) throw new Error(`the main scene holds ${plants.length} wtp.plant parts; this script places exactly one`)
+  const plant = plants[0]
   let profile = true
   let r = addPlant(folder, plant, SKAB_PARAMS)
   if (r.status !== 0 && /no param "instrumentProfile"/.test(r.output)) {
