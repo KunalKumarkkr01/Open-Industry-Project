@@ -377,7 +377,7 @@ temperature.
 
 **The scaffold's `tests/startup.test.json` fails four checks on real physics.**
 
-- The other 57 checks pass, and so do the other two scaffold specs.
+- The other 51 of its 55 checks pass, and so do the other two scaffold specs.
 - The stub's bands are its own constants (±0.01):
   - LT101 59.99–60.01
   - `PLC02::LT201B` 59.89–59.91
