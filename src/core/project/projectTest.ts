@@ -1468,7 +1468,11 @@ export class DatasetSampler {
     this.spool = spool ?? memorySpool()
   }
 
-  /** Whether a step at simulated time `time` keeps a row: {@link sample} keeps none on a step where this is false. */
+  /**
+   * Whether a step at simulated time `time` keeps a row: {@link sample} keeps none on a step where this is false.
+   * In: the step's simulated time. Out: true when a sample time has been reached.
+   * Example: at 2 Hz, after the row at 0 s, due(0.25) is false and due(0.5) is true.
+   */
   due(time: number): boolean {
     return this.next / this.hz <= time + EPS
   }
@@ -1555,7 +1559,11 @@ export class DatasetSampler {
   }
 }
 
-/** The place of `key` in a row's cells: the one it was given when first seen, or the next one. */
+/**
+ * The place of `key` in a row's cells: the one it was given when first seen, or the next one.
+ * In: the places given so far (added to) and the key. Out: its place.
+ * Example: with { a: 0 } given, slotOf(slots, 'b') is 1, and slotOf(slots, 'a') stays 0.
+ */
 function slotOf(slots: Map<string, number>, key: string): number {
   let at = slots.get(key)
   if (at === undefined) {
@@ -1565,7 +1573,11 @@ function slotOf(slots: Map<string, number>, key: string): number {
   return at
 }
 
-/** One value as a dataset cell: a BOOL is `1` or `0`, no value is empty. */
+/**
+ * One value as a dataset cell: a BOOL is `1` or `0`, no value is empty, and text with a comma, a quote or a line break
+ * is quoted.
+ * In: a sample value, or undefined. Out: the CSV cell. Example: datasetCell(true) is '1'; datasetCell('a,b') is '"a,b"'.
+ */
 function datasetCell(v: SampleValue | undefined): string {
   return v === undefined ? '' : csvCell(typeof v === 'boolean' ? (v ? '1' : '0') : String(v))
 }

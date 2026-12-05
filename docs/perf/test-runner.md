@@ -58,8 +58,9 @@ table, although the sampler keeps one row a second:
 | `LocalPlcLink.tagView` / the typed POU's `watchInto` / `blocksInto` (each program's whole watch table) | 96 |
 | spreading the whole sample together | about 82 |
 
-The physics step itself is not where the time goes. Jolt has no rigid bodies that matter here, and it costs under
-1 % of a step. The "about 22 µs a physics step" figure in the brief is Jolt's share. The plant part's own model (the
+The physics step itself is not where the time goes. Jolt has no rigid bodies that matter here, and its wasm frames are
+under 1 % of the profile. The brief's "about 22 µs a physics step" fits that, though it was not measured again here.
+The plant part's own model (the
 hydraulics, the water quality and the instruments, all in `parts/_shared/ww*.js`) runs inside `world.step` on every
 60 Hz step. With the runner's copying gone, it is the largest cost left.
 
@@ -82,7 +83,13 @@ All of these changes are in `src/editor/project/projectTestRunner.ts`, unless th
 4. **Look up another controller's inputs by name** (`inputsOf`). The link only reads its own inputs
    (`LocalPlcLink.cycle`), so it gets the same values.
 5. **Rename another controller's outputs only when its table changed**, using a cache of the renamed keys.
-6. **Copy tables a key at a time** (`layered()`; `BehaviorBus.tagWrites` in `src/sim/behaviorBus.ts`). With a few
+6. **Hand the faults only the tags they act on.** `FaultInjector.overrides` reads, on the PLC side, the held inputs,
+   a value fault's tag and a quality bit, and on the parts' side, the outputs a held fault keeps. A spread of the
+   whole line (`{ ...worldTags, ...overlay }`, `{ ...plcOut, ...overlay }`) is no longer built for it each step;
+   `picked()` builds just those keys, each with the value the spread would give. A fault table toward the parts that
+   holds the same keys, order and values as the step before is kept as the same object (`steady()`), so the parts'
+   table is not rebuilt for it.
+7. **Copy tables a key at a time** (`layered()`; `BehaviorBus.tagWrites` in `src/sim/behaviorBus.ts`). With a few
    hundred keys in dictionary mode, `Object.assign` and object spread cost about three times as much as a `for...in`
    copy. A micro-benchmark with 252 + 18 tags gave 52 µs for `Object.assign` against 15 µs for `for...in`. The keys,
    the values and the order are the same. This one change took `tagWrites` from 29 % of the run to 9 %.
@@ -101,8 +108,9 @@ cost about 6 s.
 
 ## The CSV: streamed, with its own columns
 
-`DatasetSampler` used to keep every row as an object and build the CSV as one string at the end. That capped a run
-at about 57 h of 1866 columns. The columns are only known once the run ends, because they are every tag the run
+`DatasetSampler` used to keep every row as an object and build the CSV as one string at the end. A JavaScript string
+holds at most about 2^29 characters (536 M), so that capped a run at roughly 15 simulated hours of the works' 1866
+columns at 1 Hz (35 MB an hour); the 57 h in the brief is a narrower CSV. The columns are only known once the run ends, because they are every tag the run
 published and every tag a fault touched. So a row is now written as CSV cells when it is taken, with its cells in the
 order the tags were first seen. The row goes to a spool (`DatasetSpool`): memory in the unit tests, or a file of JSON
 lines beside the CSV in the CLI (`scripts/lib/datasetFile.mjs`). When the run ends, the CSV is written from the spool
@@ -116,8 +124,21 @@ the file writer against each other.
 - `--columns <tag,tag,...|all>` sets the tag columns apart from `--trace`. Without it, the columns are what they were
   before, so the existing commands, including `scripts/wtp/run-datasets.mjs`, write the same files.
 - `--gzip` writes `<test>.csv.gz`, a series of gzip members of about 4 MB of CSV each.
+- A run that is killed (Ctrl-C) leaves its spool, `<test>.csv.rows` (or `.csv.gz.rows`), and maybe a `.part`, in the
+  output folder. Delete them by hand; they can be large.
 - Size: every tag of the works is 35 MB a simulated hour at 1 Hz, or about 830 MB a day. The spool needs as much
   again until the run ends. For 3-to-7-day runs, use `--columns` with the tags the model needs, and `--gzip`.
+- Memory, measured with `/usr/bin/time -l` on the works with every column and `--gzip`:
+
+  | run | rows | CSV | max resident |
+  |---|---:|---:|---:|
+  | 2 h | 7,201 | 9 MB gzipped | 916 MB |
+  | 8 h | 28,801 | 38 MB gzipped | 953 MB |
+  | 26 h | 93,601 | 123 MB gzipped, 879 MB as text | 929 MB |
+
+  The 26 h file is past the old cap, and `gzip -t` passes on it. Writing it from the spool took about 27 s after a
+  16-minute run. Most of the resident set is vite's module graph and the program. `scripts/wtp/check-dataset.mjs`
+  still reads a whole CSV into one string, so it cannot check a file past about 500 MB. That is out of scope here.
 
 ## Speed-ups
 
@@ -130,10 +151,17 @@ the file writer against each other.
 | water works, 2 copies of `perf-2h`, `--jobs 2`, each | 61.9× | 122.3× | alone, one after the other |
 | WTP-B `normal-24h-5ntu` / `-15ntu`, 1 job, no CSV | 269× / 257× | 277× / 277× | beside one other test-project process (the proof runs) |
 | WTP-B both `normal-24h` specs, `--jobs 2`, each | 287× / 286× | 279× / 278× | alone, one after the other |
+| water works `perf-2h-faults` (1 job, no CSV): `perf-2h` with an `equipmentFault` ramp on `SIM_RAW_TURBIDITY` over the whole run, `sensorNoise` on `LT102`, a `sensorDrift` on `PLC03::LT301`, and a held `commsLoss` of `link13` | 57.1× | 91.8× | beside one other test-project process |
+| the same, `--sample-hz 1 --csv` | 8.0× | 78.2× | beside one other test-project process |
 
 - **The water works runs twice as fast with no CSV, and 17 times as fast with one.** A run with a CSV is now close to a
   run without one. At about 120×, a 7-day run takes about 1.4 h, and 10,000 simulated hours take about 80 h of one
   core, or about 40 h with `--jobs 2`, which scales without loss.
+- **A fault that ramps every step costs about a quarter of the run.** The parts' table then changes on every step,
+  so it is copied (`layered`, 12 % of the faulted profile) and compared by the bus (`flatRecEq`, 6 %) every step. A
+  table that changes has to be a new object, because the bus holds the last one by reference and parts wake up when
+  it changes. Making this cheaper needs the bus to take the faults as a layer of their own, which is a change to
+  `sim/behaviorBus.ts` and to Play's host as well. It is proposed here, not made.
 - **WTP-B does not change, within the Mac's noise.** It runs one PLC, and with no fault and no input yet it takes the
   plain path, which never made the copies. Its time is the plant's rig (see below) and the plant model.
 - **The 22× and 44× figures in the brief were measured on the scaffold's stub plant, before `ww-int`.** The real works
@@ -151,6 +179,7 @@ seeds:
 | `test-project examples/projects/water-treatment-skab --json` | 2/2 both, identical |
 | water works `perf-2h` with `--sample-hz 1 --csv` | CSV byte-identical (35 MB, 7201 rows, 1866 columns); verdicts identical |
 | the water works' 13 specs (`ww-int`, plus `perf-2h`) | 13/13 both, identical |
+| water works `perf-2h-faults` (4 faults), with and without `--csv` | CSV byte-identical (68 MB); verdicts identical, the same 2 of 37 checks failing in both |
 
 While the work was in progress, each change was checked against the CSV of `w2-rotation` (1 h, 1866 columns) from
 the code before it, with `cmp`.

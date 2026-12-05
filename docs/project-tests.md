@@ -423,7 +423,7 @@ changes as before; `--json` carries `csv: { path, rows, columns }` per test. `Da
 when the run ends (every tag it published, every tag a fault touched), so each row is spooled as it is taken to
 `<dir>/<test>.csv.rows`, its cells already written as CSV, and when the run ends the CSV is written from the spool a
 line at a time under `<test>.csv.part`, then renamed. The spool is removed; a test that could not run leaves no file,
-as before. The CSV is byte for byte what the in-memory writer gives (scripts/lib/datasetFile.mjs, tested in
+as before. A run that is killed leaves its spool (and maybe a `.part`) behind, to be deleted by hand. The CSV is byte for byte what the in-memory writer gives (scripts/lib/datasetFile.mjs, tested in
 core/project/datasetFile.test.ts). The disk needs room for the spool and the CSV at once, about twice the CSV: every
 tag of the 3-PLC water works (1866 columns) is about 35 MB a simulated hour at 1 Hz, 830 MB a day, which is the case
 for `--columns`. `--gzip` writes `<test>.csv.gz` instead, a series of gzip members of about 4 MB of CSV each, which

@@ -93,6 +93,41 @@ export function layered<V>(tables: readonly Readonly<Record<string, V>>[]): Reco
 }
 
 /**
+ * The part of {@link layered}'s table under `keys`: each key that one of the tables holds, with the value of the last
+ * table that holds it, in the order of `keys`. For a reader of a few keys of large tables (the faults read only the tags
+ * they act on), without copying the rest.
+ * In: the keys and the tables, the bottom one first. Out: a fresh table.
+ * Example: picked(['b', 'z'], [{ a: 1, b: 2 }, { b: 3 }]) is { b: 3 }.
+ */
+export function picked<V>(keys: readonly string[], tables: readonly Readonly<Record<string, V>>[]): Record<string, V> {
+  const out: Record<string, V> = {}
+  for (const k of keys) {
+    for (let t = tables.length - 1; t >= 0; t--) {
+      if (!Object.hasOwn(tables[t]!, k)) continue
+      out[k] = tables[t]![k]!
+      break
+    }
+  }
+  return out
+}
+
+/**
+ * `next`, or `last` when the two hold the same keys in the same order with the same values: a table that has not
+ * changed stays the same object, so whoever was handed it can tell so at once (BehaviorBus.setInputTags), and what is
+ * built from it need not be built again.
+ * In: the table handed over last (or null) and this step's. Out: one of the two.
+ * Example: steady({ a: 1 }, { a: 1 }) is its first argument; steady({ a: 1 }, { a: 2 }) its second.
+ */
+export function steady<V>(last: Readonly<Record<string, V>> | null, next: Readonly<Record<string, V>>): Readonly<Record<string, V>> {
+  if (last === null) return next
+  const a = Object.keys(last)
+  const b = Object.keys(next)
+  if (a.length !== b.length) return next
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i] || !Object.is(last[a[i]!], next[b[i]!])) return next
+  return last
+}
+
+/**
  * Resolve each fault against the scene: which tag keys it forces, and to what. A fault names a device, so
  * its tags come from what the device's package declares - its `'tag'` params with a direction - read the way the
  * sim reads them (the param's default when the scene leaves it unset).
@@ -354,6 +389,12 @@ export function runProjectTest(
   const equipmentTags = [...new Set(faults.flatMap((r) => (r.fault.kind === 'equipmentFault' ? [r.tag!] : [])))]
   // the tags faults touch on the PLC side, whose true values a dataset keeps
   const touched = [...new Set(faults.flatMap((r) => (r.side !== 'toPlc' ? [] : [...Object.keys(r.forced), ...(r.tag !== undefined ? [r.tag] : []), ...(r.quality ? [r.quality.key] : [])])))]
+  // What the faults read of the tables they are applied to (FaultInjector.overrides): on the PLC side, the tags above
+  // (a held input, a value fault's tag, a quality bit); on the parts' side, the outputs a held fault keeps. Each step
+  // hands them those keys only, not a copy of every tag of the line.
+  const heldOutputs = [...new Set(faults.flatMap((r) => (r.side === 'toPart' ? Object.keys(r.forced) : [])))]
+  // the faults' table toward the parts as handed over last: kept while each step's holds the same (steady)
+  let lastFaultToPart: Readonly<Record<string, TestValue>> | null = null
   // jams, each with the body it caught (null until it catches one, and again once released)
   const jams = (spec.faults ?? []).flatMap((fault, index) => (fault.kind === 'jam' ? [{ fault, index, body: null as number | null, caught: false }] : []))
 
@@ -414,9 +455,9 @@ export function runProjectTest(
       // They are applied last on their side: a fault is the wire itself failing, so it outranks both what the device does
       // and what the test pokes
       // what the PLC side reads before the faults: a dataset's true values come from the same table
-      const liveToPlc = faults.length === 0 ? NO_FAULT : { ...worldTags, ...overlay }
+      const liveToPlc = faults.length === 0 ? NO_FAULT : picked(touched, [worldTags, overlay])
       const faultToPlc = faults.length === 0 ? NO_FAULT : injector.overrides('toPlc', time, liveToPlc)
-      const faultToPart = faults.length === 0 ? NO_FAULT : injector.overrides('toPart', time, { ...plcOut, ...overlay })
+      const faultToPart = faults.length === 0 ? NO_FAULT : (lastFaultToPart = steady(lastFaultToPart, injector.overrides('toPart', time, picked(heldOutputs, [plcOut, overlay]))))
 
       // PLC scan (part→PLC inputs = the parts' tags of the last step + the test overlay); outputs hold between scans.
       // Not before the parts' first step, which is when they first publish: Play's rule (sim/plcHost.ts interleave)
@@ -502,7 +543,11 @@ export function runProjectTest(
       const probed = frame ? probes.values(frame, needsMarks ? world.cargoMarks() : undefined) : NO_FAULT
       // A faulted input reads what the PLC reads (stuck, or lost to comms) - what the device really sensed is a probe's
       // to say. A dead actuator's command reads what the PLC commanded: the program's own view, from its watch.
-      /** every tag of the step, each from the last layer that holds it (and the equipment faults' tags) */
+      /**
+       * Every tag of the step, each from the last layer that holds it: the parts', the programs' (another controller's
+       * under its name), the test's inputs, the faults, the probes; and the equipment faults' tags, 0 when not in effect.
+       * In: nothing (this step's tables). Out: a fresh table. Example: wholeSample()['PLC02::LT201'] is PLC02's LT201.
+       */
       const wholeSample = (): Record<string, SampleValue> => {
         const whole: Record<string, SampleValue> = layered<SampleValue>([
           worldTags,
