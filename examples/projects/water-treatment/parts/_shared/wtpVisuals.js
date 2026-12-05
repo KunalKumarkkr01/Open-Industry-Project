@@ -8,11 +8,12 @@
 // in front between F-201 and T-301, and the hypochlorite skid (T-302, P-302) behind T-301. Every vessel is sized from
 // WTP, so the drawn water stands where the physics has it; the rest of the layout follows the vessel radii.
 //
-// Pipes are DN50 (60.3 mm OD), the size that keeps 125 l/min near 1 m/s. The pump sets, the metering pump, T-101,
+// The pipework is drawn by wtpPiping.js (docs/wtp/piping.md is its line list). The pump sets, the metering pump, T-101,
 // T-302, the hand valves, the pressure gauges and LCP-01 are downloaded models (../../ASSETS.md), baked to plant
 // metres with their origin where the rig places them; the rest is drawn here.
 
 import { WTP } from './wtpPhysics.js'
+import { NOZZLE_FACE, PIPING_MATERIALS, eccentricRise, pipingGeometry, pipingLinks } from './wtpPiping.js'
 
 const PI = Math.PI
 const r8 = (n) => (Math.abs(n) < 1e-9 ? 0 : +n.toFixed(8))
@@ -31,9 +32,8 @@ const GUARD = [0.95, 0.55, 0.05]
 
 const PLINTH_H = 0.3
 const PIPE_R = 0.0302 // DN50
-const BW_R = 0.0381 // DN65 backwash
+const BW_R = 0.04445 // DN80 backwash
 const FLANGE_R = 0.0825 // DN50 PN16 flange
-const BEND = 0.09 // 1.5 D long-radius elbows
 const T101_R = Math.sqrt(WTP.T101_AREA_M2 / Math.PI)
 const T101_H = WTP.T101_HEIGHT_M
 const T301_R = Math.sqrt(WTP.T301_AREA_M2 / Math.PI)
@@ -290,11 +290,14 @@ const PUMP_DISCHARGE_END = [PUMP_MODEL.dischargeX, r8(PUMP_PLINTH + PUMP_MODEL.d
 
 // The nozzles and run ends the piping and the valves share, part-local.
 const N = (() => {
-  const t101Out = [T101_X + T101_R + 0.011, PUMP_SHAFT, 0]
+  // the suction line runs above the shaft by the rise of P-101's eccentric reducer (flat side up)
+  const t101Out = [T101_X + T101_R + 0.011, r8(PUMP_SHAFT + eccentricRise(80, 50)), 0]
   // the pipe ends at the pumps: the suction line's reducer and the discharge riser's mating flange (pumpNozzles)
   const p101Suction = placeLocal(PUMP_SUCTION_END, 1, 0, P101_AT)
   const p101Discharge = placeLocal(PUMP_DISCHARGE_END, 1, 0, P101_AT)
   const shaft202 = PUMP_SHAFT * P202_K
+  // the backwash suction runs above P-202's shaft by its eccentric reducer's rise
+  const bwSuctionY = r8(shaft202 + eccentricRise(100, 80))
   const p202Suction = placeLocal(PUMP_SUCTION_END, P202_K, PI, P202_AT)
   const p202Discharge = placeLocal(PUMP_DISCHARGE_END, P202_K, PI, P202_AT)
   return {
@@ -308,7 +311,7 @@ const N = (() => {
     f201BwOut: [F201_X, 1.98, F201_R + 0.03],
     t301In: [T301_X - t301HalfChord(0), PLINTH_H + T301_H - 0.25, 0],
     // into the side where the backwash line meets the shell, else out of the front and round to it
-    t301BwOut: Math.abs(BW_Z - T301_Z) < T301_RO - 0.25 ? [T301_X - t301HalfChord(BW_Z), shaft202, BW_Z] : [T301_X, shaft202, T301_Z + T301_RO],
+    t301BwOut: Math.abs(BW_Z - T301_Z) < T301_RO - 0.25 ? [T301_X - t301HalfChord(BW_Z), bwSuctionY, BW_Z] : [T301_X, bwSuctionY, T301_Z + T301_RO],
     t301Demand: [T301_X + t301HalfChord(0), PUMP_SHAFT, 0],
     p202Suction,
     p202Discharge,
@@ -317,29 +320,8 @@ const N = (() => {
   }
 })()
 
-// Every pipe run: corner points (bends are rounded), radius, and the material it is drawn in.
-const RUNS = (() => {
-  const s = N
-  const runs = {
-    rawIn: { pts: [[SLAB.x0 + 0.05, 0.4, 0], [s.t101In[0] - 0.35, 0.4, 0], [s.t101In[0] - 0.35, s.t101In[1], 0], s.t101In], r: PIPE_R, mat: 'pipeRaw' },
-    suction: { pts: [s.t101Out, s.p101Suction], r: PIPE_R, mat: 'pipeRaw' },
-    discharge: { pts: [s.p101Discharge, [s.p101Discharge[0], 1.15, 0], [F201_X - F201_R - 0.3, 1.15, 0], [F201_X - F201_R - 0.3, s.f201In[1], 0], s.f201In], r: PIPE_R, mat: 'pipeRaw' },
-    filtered: { pts: [s.f201Out, [T301_RISER_X, s.f201Out[1], 0], [T301_RISER_X, s.t301In[1], 0], s.t301In], r: PIPE_R, mat: 'pipeClean' },
-    toWaste: { pts: [[XV202_X, s.f201Out[1], 0], [XV202_X, s.f201Out[1], 0.82], [XV202_X, 0.32, 0.82]], r: PIPE_R, mat: 'pipeClean' },
-    bwWaste: { pts: [s.f201BwOut, [F201_X, s.f201BwOut[1], 0.98], [XV202_X, s.f201BwOut[1], 0.98], [XV202_X, 0.32, 0.98]], r: BW_R, mat: 'pipeRaw' },
-    bwSuction: {
-      pts: s.t301BwOut[2] === BW_Z ? [s.t301BwOut, s.p202Suction] : [s.t301BwOut, [s.t301BwOut[0], s.shaft202, BW_Z], s.p202Suction],
-      r: BW_R,
-      mat: 'pipeClean',
-    },
-    bwSupply: { pts: [s.p202Discharge, [s.p202Discharge[0], 1.25, BW_Z], [s.f201BwIn[0], 1.25, BW_Z], [s.f201BwIn[0], 1.25, 0.8], [s.f201BwIn[0], s.f201BwIn[1], 0.8], s.f201BwIn], r: BW_R, mat: 'pipeClean' },
-    demand: { pts: [s.t301Demand, [SLAB.x1 - 0.25, PUMP_SHAFT, 0], [SLAB.x1 - 0.25, 0.02, 0]], r: PIPE_R, mat: 'pipeClean' },
-  }
-  return runs
-})()
-
 // Inline items on the runs: where along which run, for the flanges, the valves and the spools.
-const XV101_AT = [RUNS.rawIn.pts[1][0] - 0.45, 0.4, 0]
+const XV101_AT = [r8(N.t101In[0] - 0.8), 0.4, 0]
 const XV201_AT = [0.05, N.f201Out[1], 0]
 const XV202_AT = [XV202_X, N.f201Out[1], 0.42]
 const FT101_AT = [-2.05, 1.15, 0]
@@ -355,6 +337,60 @@ const F201_GAUGES = [[N.f201In[0] - 0.12, N.f201In[1] + PIPE_R, 0], [N.f201Out[0
 const GAUGE_NECK = 0.05
 // LCP-01's stand: two posts behind the panel, the panel's back face on them
 const LCP_BACK = r8(LCP[2] - 0.098)
+
+// The hand valves (downloaded gate valves): inlet end, run direction and size (1.21 = DN80, 200 mm flanges). HV-101
+// bolts straight onto T-101's outlet nozzle.
+const HAND_VALVES = {
+  hv101: { at: [r8(N.t101Out[0] + NOZZLE_FACE), N.t101Out[1], 0], dir: '+x', size: 1 },
+  hv102: { at: [N.p101Discharge[0], N.p101Discharge[1] + RISER_VALVE_DY, 0], dir: '+y', size: 1 },
+  hv202: { at: [N.p202Discharge[0], r8(N.p202Discharge[1] + RISER_VALVE_DY * P202_K), BW_Z], dir: '+y', size: 1.21 },
+  hv203: { at: [r8(N.p202Suction[0] + 0.1 + GATE_VALVE_LEN * 1.21), N.t301BwOut[1], BW_Z], dir: '-x', size: 1.21 },
+  hv301: { at: [N.t301Demand[0] + 0.12, PUMP_SHAFT, 0], dir: '+x', size: 1 },
+}
+
+// What wtpPiping.js routes the pipework from: the nozzles, the inline items, the vessels and the pumps.
+export const PIPE_LAYOUT = (() => {
+  const nz = (p, axis, sign, dn, mat, line, extra) => ({ p, axis, sign, dn, mat, line, ...extra })
+  const bw = N.t301BwOut[2] === BW_Z
+  return {
+    N,
+    nozzles: [
+      nz(N.t101Out, 'x', 1, 50, 'stainless', 'paintRaw', { valve: 1 }),
+      nz(N.t101In, 'x', -1, 50, 'stainless', 'paintRaw'),
+      nz(N.f201In, 'x', -1, 50, 'vessel', 'paintRaw'),
+      nz(N.f201Out, 'x', 1, 50, 'vessel', 'paintDrink'),
+      nz(N.f201BwIn, 'z', 1, 80, 'vessel', 'paintDrink'),
+      nz(N.f201BwOut, 'z', 1, 80, 'vessel', 'paintWaste'),
+      nz(N.t301In, 'x', -1, 50, 'stainless', 'paintDrink'),
+      nz(N.t301Demand, 'x', 1, 50, 'stainless', 'paintDrink'),
+      nz(N.t301BwOut, bw ? 'x' : 'z', bw ? -1 : 1, 80, 'stainless', 'paintDrink', { slip: true }),
+    ],
+    slab: SLAB,
+    xv: { XV101: XV101_AT, XV201: XV201_AT, XV202: XV202_AT },
+    xv202X: XV202_X,
+    ft101: FT101_AT,
+    hv: HAND_VALVES,
+    gateLen: GATE_VALVE_LEN,
+    pumps: { P101: { k: 1, yaw: 0, at: P101_AT }, P202: { k: P202_K, yaw: PI, at: P202_AT } },
+    pumpModel: PUMP_MODEL,
+    pumpPlinth: PUMP_PLINTH,
+    shaft: PUMP_SHAFT,
+    reducerLen: REDUCER_LEN,
+    bwZ: BW_Z,
+    t301RiserX: T301_RISER_X,
+    t101: { x: T101_X, r: T101_R, ro: r8(T101_R + 0.01), top: PLINTH_H + T101_H },
+    t301: { x: T301_X, z: T301_Z, r: T301_R, ro: T301_RO, top: PLINTH_H + T301_H, roof: PLINTH_H + T301_H + 0.18 },
+    tundish: N.tundish,
+    dosing: {
+      head: v8([P302_X + P302_HEAD[0], P302_TOP + P302_HEAD[1], SKID_Z + P302_HEAD[2]]),
+      lanceX: r8(T302_X + 0.1),
+      t302Base: T302_BASE,
+      t302Top: r8(T302_BASE + T302_TOP),
+      skidZ: SKID_Z,
+      bundFloor: 0.05,
+    },
+  }
+})()
 
 /**
  * The plant's rig: every link the step code moves or lights, the water columns, the glass the windows show, the
@@ -380,11 +416,7 @@ export function plantRig() {
     { name: 't301Wall', shape: { kind: 'cylinder', radius: r8(T301_RO), height: T301_H }, offset: [T301_X, r8(PLINTH_H + T301_H / 2), T301_Z], hidden: true },
   ]
   const valves = [
-    handValve('hv101', [N.t101Out[0] + 0.06, PUMP_SHAFT, 0], '+x'),
-    handValve('hv102', [N.p101Discharge[0], N.p101Discharge[1] + RISER_VALVE_DY, 0], '+y'),
-    handValve('hv202', [N.p202Discharge[0], N.p202Discharge[1] + RISER_VALVE_DY * P202_K, BW_Z], '+y', 1.12),
-    handValve('hv203', [N.p202Suction[0] + 0.1 + GATE_VALVE_LEN * 1.12, N.shaft202, BW_Z], '-x', 1.12),
-    handValve('hv301', [N.t301Demand[0] + 0.12, PUMP_SHAFT, 0], '+x'),
+    ...Object.entries(HAND_VALVES).map(([name, v]) => handValve(name, v.at, v.dir, v.size)),
     // the local gauges: each pump's discharge, the filter's inlet and outlet
     gauge('pi101', placeLocal(RISER_GAUGE, 1, 0, P101_AT)),
     gauge('pi202', placeLocal(RISER_GAUGE, P202_K, PI, P202_AT)),
@@ -421,7 +453,7 @@ export function plantRig() {
   ]
   const top = PLINTH_H + Math.max(T101_H + 0.55, T301_H + 1.25)
   return {
-    links: [...t101.links, ...t301.links, ...t302.links, ...p101.links, ...p202.links, ...p302.links, ...f201, ...valves, ...labels],
+    links: [...t101.links, ...t301.links, ...t302.links, ...p101.links, ...p202.links, ...p302.links, ...f201, ...valves, ...labels, ...pipingLinks(PIPE_LAYOUT)],
     joints: [...t101.joints, ...t301.joints, ...t302.joints, p101.joint, p202.joint, p302.joint],
     bounds: { length: r8(SLAB.x1 - SLAB.x0), width: r8(SLAB.z1 - SLAB.z0), top: r8(top), centerX: r8((SLAB.x0 + SLAB.x1) / 2), centerZ: r8((SLAB.z0 + SLAB.z1) / 2) },
   }
@@ -454,6 +486,7 @@ export const PLANT_MATERIALS = [
   { id: 'water', color: [0.08, 0.25, 0.4], metalness: 0.1, roughness: 0.1 },
   { id: 'grate', color: [0.12, 0.12, 0.12], metalness: 0.5, roughness: 0.6 },
 ]
+PLANT_MATERIALS.push(...PIPING_MATERIALS)
 
 /**
  * The drawn plant: every static piece, in buckets by material, plus the parts that turn with each pump's hub.
@@ -477,12 +510,12 @@ export function plantGeometry(g) {
     if (name === 'P302') hub.push(...dosingPump(g, put, cyl, box, bbox, name, spec))
     else hub.push(...centrifugalPump(g, put, cyl, box, bbox, name, spec))
   }
-  piping(g, put)
+  const pipework = pipingGeometry(g, put, PIPE_LAYOUT)
   valvesAndInstruments(g, put, cyl, box, bbox, flange)
   lcpStand(box)
 
   const parts = Object.entries(B).map(([material, list]) => ({ desc: g.merge(...list), material }))
-  return parts.concat(hub)
+  return parts.concat(hub, pipework)
 }
 
 /** The concrete floor slab and its edge: one surface the plant stands on, kerbed round its edge. */
@@ -544,10 +577,6 @@ function vesselT101(g, put, cyl, box) {
   // a caged ladder up the front, left of the window, past the roof to a handhold
   const lx = x - 0.45
   ladder(g, put, box, [lx, 0, r8(Math.sqrt(ro * ro - 0.45 * 0.45) + 0.2)], top + 1.0)
-  // overflow: a side nozzle at the top dropping to the floor gully behind
-  const ov = [x, top - 0.12, -ro]
-  put('pipeRaw', g.sweep(circle(PIPE_R), bendPath([ov, [x, ov[1], -T101_R - 0.35], [x, 0.12, -T101_R - 0.35]], BEND), { caps: true, frame: 'transport' }))
-  cyl('galv', FLANGE_R, 0.02, [x, ov[1], -ro - 0.06], 'z')
   // nozzles where the piping meets the shell
   nozzle(g, put, cyl, N.t101Out, 'x', 1)
   nozzle(g, put, cyl, N.t101In, 'x', -1)
@@ -570,16 +599,13 @@ function windowFrame(g, put, box, x, ro, win) {
   for (const y of [win.y0, win.y1]) put('stainless', g.sweep([[-0.025, -0.006], [0.025, -0.006], [0.025, 0.006], [-0.025, 0.006]], arc.map((p) => v8([p[0], y, p[2]])), { caps: true, frame: 'transport' }))
 }
 
-/** A shell nozzle: a short stub out of the wall ending in a flange. In: the end point, axis, and which way is out. */
+/** A shell nozzle: a short stub out of the wall (wtpPiping.js bolts the flanges on). In: the end point, axis, and which way is out. */
 function nozzle(g, put, cyl, p, axis, sign, r) {
   const i = { x: 0, y: 1, z: 2 }[axis]
   const a = p.slice()
   a[i] -= sign * 0.06
   const c = lerp3(a, p, 0.5)
   cyl('stainless', r ?? PIPE_R + 0.002, 0.08, c, axis)
-  const f = p.slice()
-  f[i] += sign * 0.01
-  cyl('galv', FLANGE_R, 0.02, f, axis)
 }
 
 /** A gooseneck vent: a riser turned down 180 degrees, capped with an insect screen. */
@@ -625,11 +651,6 @@ function clearWell(g, put, cyl, box, bbox) {
   const lx = x + win / 2 + 0.55
   const lz = zc + Math.sqrt(Math.max(0, ro * ro - (lx - x) ** 2)) + 0.2
   if (lx < x + ro - 0.2) ladder(g, put, box, [lx, PLINTH_H, lz], roof + 1.0)
-  // overflow: a side nozzle near the top, down the back to a floor gully
-  const ox = x + T301_R * 0.6
-  const oz = zc - Math.sqrt(Math.max(0, ro * ro - (ox - x) ** 2))
-  const gz = zc - ro * 0.8 - 0.35
-  put('pipeClean', g.sweep(circle(BW_R), bendPath([[ox, top - 0.15, oz + 0.05], [ox, top - 0.15, gz], [ox, 0.12, gz]], BEND), { caps: true, frame: 'transport' }))
   // nozzles
   nozzle(g, put, cyl, N.t301In, 'x', -1)
   nozzle(g, put, cyl, N.t301Demand, 'x', 1)
@@ -722,17 +743,8 @@ function dosingSkid(g, put, cyl, box) {
   // the stand for P-302, as wide and deep as the pump's feet
   box('galv', [0.46, 0.02, 0.48], [P302_X, P302_TOP - 0.01, z])
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) box('galv', [0.03, P302_TOP - 0.05, 0.03], [P302_X + sx * 0.21, (P302_TOP + 0.05) / 2, z + sz * 0.22])
-  // suction lance down through the tank's lid, over to the dosing head's foot valve; the dosing line out of its top
-  const head = [P302_X + P302_HEAD[0], P302_TOP + P302_HEAD[1], z + P302_HEAD[2]]
-  const lance = [T302_X + 0.1, top, z]
-  put('white', g.sweep(circle(0.007, 8), bendPath([[lance[0], T302_BASE + 0.05, z], [lance[0], top + 0.15, z], [head[0] - 0.08, top + 0.15, z], [head[0] - 0.08, top + 0.15, head[2]], [head[0] - 0.08, head[1] - 0.06, head[2]], [head[0], head[1] - 0.06, head[2]]], 0.05), { caps: true, frame: 'transport' }))
-  cyl('black', 0.04, 0.03, [lance[0], top + 0.012, z], 'y', 16)
-  const out = [head[0], head[1] + 0.1, head[2]]
-  // the dosing line rises beside the tank and drops through the roof to a lance near the inlet side
-  const roof = PLINTH_H + T301_H + 0.18
-  const dx = T301_X + Math.max(0.2, T301_RO - 0.45)
-  put('white', g.sweep(circle(0.007, 8), bendPath([out, [out[0], roof + 0.35, out[2]], [out[0], roof + 0.35, T301_Z], [dx, roof + 0.35, T301_Z], [dx, roof + 0.02, T301_Z]], 0.06), { caps: true, frame: 'transport' }))
-  cyl('stainless', 0.03, 0.05, [dx, roof + 0.025, T301_Z], 'y', 14)
+  // the suction lance's head on the lid; the hypochlorite tubing is drawn by wtpPiping.js
+  cyl('black', 0.04, 0.03, [T302_X + 0.1, top + 0.012, z], 'y', 16)
 }
 
 /**
@@ -745,17 +757,11 @@ function dosingSkid(g, put, cyl, box) {
 function centrifugalPump(g, put, cyl, box, bbox, name, spec) {
   const { k, yaw, at } = spec
   const S = PUMP_SHAFT
-  const M = PUMP_MODEL
   const L = {}
   const lput = (mat, d) => (L[mat] ??= []).push(d)
   const lc = (mat, r, h, c, axis, seg) => lput(mat, g.cylinder(r, h, c, { axis: axis ?? 'y', segments: seg ?? 20 }))
   // the plinth under the set's baseplate
   lput('concrete', g.bevelBox([1.0, PUMP_PLINTH, 0.38], [0, PUMP_PLINTH / 2, 0], 0.01))
-  // suction: the flange bolted to the pump's, and a concentric reducer down to the DN50 line
-  lc('galv', M.suctionR, 0.02, [M.suctionX - 0.01, S, 0], 'x', 28)
-  lput('pipeRaw', g.lathe([[0, M.suctionX - 0.02], [0.05, M.suctionX - 0.02], [PIPE_R, M.suctionX - 0.02 - REDUCER_LEN], [0, M.suctionX - 0.02 - REDUCER_LEN]], { axis: 'x', segments: 24, center: [0, S, 0] }))
-  // discharge: the flange bolted to the pump's, under the riser
-  lc('galv', M.dischargeR, 0.02, [M.dischargeX, PUMP_PLINTH + M.dischargeTop + 0.01, 0], 'y', 24)
   // the gauge tapping: a half-inch nipple out of the riser and an elbow up to the gauge
   const tap = RISER_TAP
   lc('stainless', 0.008, TAP_OUT, [tap[0] - TAP_OUT / 2, tap[1], 0], 'x', 10)
@@ -798,25 +804,6 @@ function dosingPump(g, put, cyl, box, bbox, name, spec) {
     blades.push(g.transform(g.box([0.055, 0.03, 0.006], [0.037, 0, 0]), { rotate: [0, Math.sin(a / 2), 0, Math.cos(a / 2)] }))
   }
   return [{ desc: g.merge(...blades, g.cylinder(0.014, 0.034, [0, 0, 0], { segments: 14 })), material: 'yellow', link: `${name}Hub` }]
-}
-
-/** Every pipe run, with a flange pair wherever a run meets an inline item. */
-function piping(g, put) {
-  for (const run of Object.values(RUNS)) {
-    put(run.mat, g.sweep(circle(run.r), bendPath(run.pts, run.r > PIPE_R ? BEND * 1.25 : BEND), { caps: true, frame: 'transport' }))
-  }
-  // pipe supports under the long overhead runs: a galvanised post with a U-bolt saddle
-  const supports = [[-2.35, 1.15, 0], [-1.55, 1.15, 0.0], [F201_X + 0.6, 1.25, BW_Z], [P202_X - 1.0, 1.25, BW_Z], [T301_RISER_X - 0.25, 0.82, 0], [SLAB.x0 + 0.5, 0.4, 0]]
-  for (const [x, y, z] of supports) {
-    put('galv', g.box([0.05, y - PIPE_R - 0.02, 0.05], v8([x, (y - PIPE_R - 0.02) / 2, z])))
-    put('galv', g.box([0.12, 0.01, 0.12], v8([x, 0.035, z])))
-    put('galv', g.box([0.1, 0.012, 0.08], v8([x, y - PIPE_R - 0.014, z])))
-  }
-  // the drain tundish both waste lines fall into
-  const [tx, , tz] = N.tundish
-  put('galv', g.lathe([[0, 0.04], [0.04, 0.04], [0.14, 0.3], [0, 0.3]], { segments: 24, center: [tx, 0, tz] }))
-  put('grate', g.cylinder(0.13, 0.006, v8([tx, 0.302, tz]), { segments: 24 }))
-  put('galv', g.cylinder(0.035, 0.04, [tx, 0.02, tz], { segments: 14 }))
 }
 
 /**

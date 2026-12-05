@@ -42,7 +42,7 @@ The pipe is not drawn between the two faces; the item fills the gap.
 | XV-101 wafer butterfly | [-5.775, 0.4, 0] | X, flow +X | ±0.025 from centre (the wafer body, 50 mm) | Instruments: `xv()` keeps drawing both line flanges at ±0.025…±0.045 (radius 0.0825). Pipes: the pipe up to ±0.045 and the 4 long studs and nuts through both flanges and the wafer. Pipes draws no flange here, so there are no doubled flanges and none missing |
 | XV-201 wafer butterfly | [0.05, 0.82, 0] | X, flow +X | ±0.025 | as XV-101 |
 | XV-202 wafer butterfly | [-0.25, 0.82, 0.42] | Z, flow +Z | ±0.025 | as XV-101 |
-| HV-101 gate valve (rig link `hv101`) | starts at x = -3.805 (bolted straight to the T-101 outlet nozzle), runs +X, 0.311 long | X | x = -3.805 and -3.494, y = 0.4143 | Pipes |
+| HV-101 gate valve (rig link `hv101`) | starts at x = -3.803 (bolted straight to the T-101 outlet nozzle), runs +X, 0.311 long | X | x = -3.803 and -3.492, y = 0.4143 | Pipes |
 | HV-102 (`hv102`) | P-101 riser, x = -2.958, from y = 0.724 up, 0.311 long | Y | y = 0.724 and 1.035 | Pipes |
 | HV-202 (`hv202`) | P-202 riser, x = 0.844, z = 1.35, from y = 0.797 up, now scale 1.21 (DN80, was 1.12), 0.376 long | Y | y = 0.797 and 1.173 | Pipes |
 | HV-203 (`hv203`) | backwash suction, y = 0.4527, z = 1.35, x from 1.562 to 1.186 (scale 1.21) | X | x = 1.186 and 1.562 | Pipes |

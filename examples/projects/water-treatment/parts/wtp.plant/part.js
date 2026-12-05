@@ -115,6 +115,8 @@ definePart({
       { id: 'lcp', mime: 'model/gltf-binary', file: 'assets/ce7942051428fdfd089537293cc4fdfbb9e3af15afec299f0d6fcd48ad1eb7fe.glb' },
       { id: 'texStainless', mime: 'image/webp', file: 'assets/bc54b4db0869ee6de35e2b0f1bb7fbdc5f326d0eabee713d106325b3f2dc4d4f.webp' },
       { id: 'texConcrete', mime: 'image/webp', file: 'assets/831e3ac59665567e144e9669f8922e3acb41198f83797d83d7a40c0ca22cab1b.webp' },
+      // the pipework's worn-paint albedo, generated for this project (wtpPiping.js, ASSETS.md)
+      { id: 'texPaintWear', mime: 'image/webp', file: 'assets/7f07eb18b68223369c5b34db3233100304bd18daaff33ef4e50c6cc72a10c624.webp' },
     ],
   },
   lamps: ['P101Run', 'P202Run', 'P302Run'],
