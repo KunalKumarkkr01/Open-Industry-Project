@@ -300,6 +300,8 @@ const SWITCH_BOX_Y = 0.3175
 const INDICATOR_Y = 0.377
 // a level switch's local frame: +Z out of the mounting, the LED on its head
 const LSHH_HEAD_Z = 0.125
+// on a roof the switch stands on a flanged stub 78 mm tall, so its parts start this much higher
+const LSHH_ROOF_Z0 = 0.048
 // T-101's level switch, round the shell from the front towards +X (clear of the sight window and the ladder)
 const LSHH101_DEG = 55
 // FT-101's flange faces (gasket planes) either side of its centre, and its flanges' thickness (docs/wtp/piping.md)
@@ -308,6 +310,8 @@ const FT_FLANGE_T = 0.02
 // the radars' nozzle stubs: on T-101's steel roof, and the sleeve standing out of T-301's slab
 const LT101_STUB = 0.1
 const LT301_STUB = 0.07
+// how far in front of P-101's shaft its motor's side is, where TT-102's plate sits
+const TT102_PLATE_Z = 0.1
 // VT-101's junction box on P-101's station post: its height, and how far its middle stands in front of the post
 const VT_JB_Y = 0.6
 const VT_JB_DZ = 0.055
@@ -347,17 +351,19 @@ function instrumentPlaces(s) {
     PT101: { anchor: top(at.pt101, 0.38), bubble: top(at.pt101, 0.64) },
     FT101: { anchor: top(at.ft101, 0.24), bubble: top(at.ft101, 0.62) },
     VT101: { anchor: top(at.vt101, 0.08), bubble: fix8v([at.vt101[0] - 0.03, 0.98, 0.42]) },
-    TT102: { anchor: fix8v([s.P101_AT[0] + 0.3, 0.56, 0.06]), bubble: fix8v([s.P101_AT[0] + 0.5, 0.8, 0.5]) },
+    // from the top of the motor's terminal box, where the winding sensor's leads come out
+    TT102: { anchor: fix8v([s.P101_AT[0] + 0.22, 0.53, 0]), bubble: fix8v([s.P101_AT[0] + 0.5, 0.8, 0.5]) },
     ZSO101: { anchor: top(s.xv101At, INDICATOR_Y + 0.03), bubble: top(s.xv101At, 0.72) },
     PI201: { anchor: top(g.pi201, 0.13), bubble: top(g.pi201, 0.4) },
     DPT201: { anchor: top(at.dpt201, 0.27), bubble: top(at.dpt201, 0.88) },
-    PI203: { anchor: top(g.pi203, 0.13), bubble: top(g.pi203, 0.45) },
+    // PI-203's and ZSC-202's bubbles stand left of the waste line's drop, which would hide them from the front
+    PI203: { anchor: top(g.pi203, 0.13), bubble: fix8v([g.pi203[0] - 0.2, 1.56, g.pi203[2] + 0.3]) },
     ZSC201: { anchor: top(s.xv201At, INDICATOR_Y + 0.03), bubble: top(s.xv201At, 0.75) },
-    ZSC202: { anchor: top(s.xv202At, INDICATOR_Y + 0.03), bubble: top(s.xv202At, 0.98) },
+    ZSC202: { anchor: top(s.xv202At, INDICATOR_Y + 0.03), bubble: fix8v([s.xv202At[0] - 0.32, s.xv202At[1] + 1.04, s.xv202At[2]]) },
     AIT201: { anchor: fix8v([at.ait201[0], 1.872, at.ait201[2] + 0.14]), bubble: fix8v([at.ait201[0], 2.08, at.ait201[2] + 0.14]) },
     PI202: { anchor: top(g.pi202, 0.13), bubble: fix8v([g.pi202[0] + 0.1, 1.42, g.pi202[2] + 0.25]) },
     LT301: { anchor: top(at.lt301, 0.33), bubble: top(at.lt301, 0.62) },
-    LSHH301: { anchor: top(at.lshh301, 0.2), bubble: fix8v([at.lshh301[0] + 0.6, at.lshh301[1] + 0.42, at.lshh301[2]]) },
+    LSHH301: { anchor: top(at.lshh301, 0.23), bubble: fix8v([at.lshh301[0] + 0.6, at.lshh301[1] + 0.42, at.lshh301[2]]) },
     AIT301: { anchor: fix8v([panel301 - 0.16, 1.872, at.ait301[2] + 0.14]), bubble: fix8v([panel301 - 0.2, 2.08, at.ait301[2] + 0.14]) },
     AIT302: { anchor: fix8v([panel301 + 0.16, 1.872, at.ait301[2] + 0.14]), bubble: fix8v([panel301 + 0.2, 2.28, at.ait301[2] + 0.14]) },
     LT302: { anchor: top(at.lt302, 0.17), bubble: top(at.lt302, 0.5) },
@@ -382,6 +388,11 @@ function instrumentPlaces(s) {
     ['lblPI203', 'PI-203', fix8v([g.pi203[0], g.pi203[1] + 0.012, 0.014]), [0.05, 0.016]],
     ['lblZSO101', 'ZSO-101', fix8v([s.xv101At[0], s.xv101At[1] + SWITCH_BOX_Y, s.xv101At[2] + 0.0415]), [0.07, 0.022]],
     ['lblZSC201', 'ZSC-201', fix8v([s.xv201At[0], s.xv201At[1] + SWITCH_BOX_Y, s.xv201At[2] + 0.0415]), [0.07, 0.022]],
+    // LSHH-101's on the shell under the switch, turned with it; LSHH-301's on its roof stub; TT-102's on the motor's
+    // side, where its winding sensor's leads come out
+    ['lblLSHH101', 'LSHH-101', fix8v([at.lshh101[0] + Math.sin(lshhA) * 0.004, at.lshh101[1] - 0.09, at.lshh101[2] + Math.cos(lshhA) * 0.004]), [0.08, 0.024], lshhA],
+    ['lblLSHH301', 'LSHH-301', fix8v([at.lshh301[0], at.lshh301[1] + 0.048, at.lshh301[2] + 0.0255]), [0.07, 0.02]],
+    ['lblTT102', 'TT-102', fix8v([s.P101_AT[0] + 0.32, s.PUMP_SHAFT, TT102_PLATE_Z]), [0.07, 0.022]],
     ['lblZSC202', 'ZSC-202', fix8v([s.xv202At[0], s.xv202At[1] + SWITCH_BOX_Y, s.xv202At[2] + 0.0415]), [0.07, 0.022]],
   ]
   return { places, plates, at }
@@ -482,7 +493,7 @@ export function instrumentRig(site) {
   // the level switches' LEDs, on top of each head (LSHH-301's head faces up out of the roof)
   const lshhA = (LSHH101_DEG * HALF_TURN) / 180
   const led101 = fix8v([at.lshh101[0] + Math.sin(lshhA) * LSHH_HEAD_Z, at.lshh101[1] + 0.027, at.lshh101[2] + Math.cos(lshhA) * LSHH_HEAD_Z])
-  const led301 = fix8v([at.lshh301[0], at.lshh301[1] + 0.07 + LSHH_HEAD_Z, at.lshh301[2] + 0.027])
+  const led301 = fix8v([at.lshh301[0], at.lshh301[1] + LSHH_ROOF_Z0 + LSHH_HEAD_Z, at.lshh301[2] + 0.027])
   for (const [name, p, rot] of [['LSHH101Led', led101, [0, 0, 0]], ['LSHH301Led', led301, [HALF_TURN / 2, 0, 0]]]) {
     links.push({ name: `${name}Lens`, shape: { kind: 'cylinder', radius: 0.006, height: 0.004 }, offset: p, rotation: fix8v(rot), collision: 'none', lamps: [{ emissive: [1, 0.12, 0.05], name }] })
   }
@@ -793,7 +804,7 @@ function levelSwitch(g, put, p, rot, onRoof) {
     lc('galv', 0.075, 0.018, 0.009, 28)
     lc('stainless', 0.024, 0.06, 0.048)
   } else lc('stainless', 0.024, 0.03, 0.015)
-  const z0 = onRoof ? 0.07 : 0
+  const z0 = onRoof ? LSHH_ROOF_Z0 : 0
   lc('stainless', 0.02, 0.012, z0 + 0.036, 6)
   lc('stainless', 0.017, 0.06, z0 + 0.072)
   lput('instrBlue', g.cylinder(0.026, 0.045, [0, 0, z0 + LSHH_HEAD_Z - 0.003], { axis: 'z', segments: 24 }))

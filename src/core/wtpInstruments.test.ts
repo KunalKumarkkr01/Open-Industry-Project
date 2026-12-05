@@ -30,7 +30,8 @@ const I = (await import('../../examples/projects/water-treatment/parts/_shared/w
 // @ts-expect-error - a plain .js part module, untyped
 const P = (await import('../../examples/projects/water-treatment/parts/_shared/wtpPhysics.js')) as Physics
 // @ts-expect-error - a plain .js part module, untyped
-const { INSTRUMENT_SITE } = (await import('../../examples/projects/water-treatment/parts/_shared/wtpVisuals.js')) as { INSTRUMENT_SITE: unknown }
+const V = (await import('../../examples/projects/water-treatment/parts/_shared/wtpVisuals.js')) as { INSTRUMENT_SITE: unknown; plantRig: () => { links: { name: string }[] } }
+const { INSTRUMENT_SITE } = V
 const z = I.gaugeElevations(INSTRUMENT_SITE)
 const B = P.WTP.BAR_PER_M
 
@@ -115,7 +116,7 @@ describe('tag bubbles', () => {
     for (const text of Object.values(d)) expect(text).not.toMatch(/TRUTH|999/)
   })
 
-  it('show a stuck or failed transmitter value as it is, and a dash for no number', () => {
+  it('format an out-of-range transmitter value as it is, and a dash for no number', () => {
     const d = I.instrumentDisplays({ ...tx, LT301: -25, FT101: Number.NaN }, out({}), pi)
     expect(d.tagLT301).toBe('LT-301  -25.0 %')
     expect(d.tagFT101).toBe('FT-101  ---- l/min')
@@ -155,6 +156,16 @@ describe('the step driver', () => {
     I.createInstrumentDriver(INSTRUMENT_SITE).drive(ctx, {}, { ...out({}), t: 1 }, { p202Speed: 0, xv101: 0, xv201: 0, xv202: 0 })
     expect(shown).toEqual({})
     expect(ctx.joints.PI101Needle).toBeDefined()
+  })
+})
+
+describe('identification', () => {
+  it('gives every instrument with a tag bubble an engraved tag plate', () => {
+    const { plantRig } = V
+    const names = new Set(plantRig().links.map((l) => l.name))
+    const bubbles = [...names].filter((n) => /^tag[A-Z0-9]+Value$/.test(n)).map((n) => n.slice(3, -5))
+    expect(bubbles).toHaveLength(21)
+    for (const id of bubbles) expect(names, id).toContain(`lbl${id}`)
   })
 })
 

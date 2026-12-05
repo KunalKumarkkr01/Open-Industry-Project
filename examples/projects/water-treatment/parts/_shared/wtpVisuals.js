@@ -364,7 +364,7 @@ export const INSTRUMENT_SITE = {
   F201: { x: F201_X, r: F201_R },
   P101_AT,
   p101Station: PUMPS.P101.station,
-  dischargeY: RUNS.discharge.pts[1][1],
+  dischargeY: FT101_AT[1],
   FT101_AT,
   xv101At: XV101_AT,
   xv201At: XV201_AT,

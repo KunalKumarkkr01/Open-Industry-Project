@@ -1959,7 +1959,7 @@
         },
         "offset": [
           2.15591234,
-          4.675,
+          4.653,
           -0.75814598
         ],
         "rotation": [
@@ -2339,6 +2339,74 @@
           0.05,
           1.1375,
           0.0415
+        ]
+      },
+      {
+        "name": "lblLSHH101",
+        "shape": {
+          "kind": "label",
+          "text": "LSHH-101",
+          "size": [
+            0.08,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -3.92637482,
+          2.11,
+          0.33163593
+        ],
+        "rotation": [
+          0,
+          0.95993109,
+          0
+        ]
+      },
+      {
+        "name": "lblLSHH301",
+        "shape": {
+          "kind": "label",
+          "text": "LSHH-301",
+          "size": [
+            0.07,
+            0.02
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.15591234,
+          4.528,
+          -0.75964598
+        ]
+      },
+      {
+        "name": "lblTT102",
+        "shape": {
+          "kind": "label",
+          "text": "TT-102",
+          "size": [
+            0.07,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.28,
+          0.4,
+          0.1
         ]
       },
       {
@@ -3477,12 +3545,12 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.0785
+          "height": 0.1085
         },
         "offset": [
-          -2.3,
-          0.59925,
-          0.06
+          -2.38,
+          0.58425,
+          0
         ],
         "rotation": [
           0,
@@ -3502,12 +3570,12 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2
+          "height": 0.28
         },
         "offset": [
-          -2.2,
+          -2.24,
           0.6385,
-          0.06
+          0
         ],
         "rotation": [
           0,
@@ -3527,12 +3595,12 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.44
+          "height": 0.5
         },
         "offset": [
           -2.1,
           0.6385,
-          0.28
+          0.25
         ],
         "rotation": [
           1.57079633,
@@ -3943,9 +4011,9 @@
           ]
         },
         "offset": [
-          -0.42,
-          1.3502,
-          0
+          -0.62,
+          1.56,
+          0.3
         ],
         "color": [
           0.95,
@@ -3974,9 +4042,9 @@
           ]
         },
         "offset": [
-          -0.42,
-          1.3772,
-          0.0045
+          -0.62,
+          1.587,
+          0.3045
         ],
         "showParam": "showInstrumentTags"
       },
@@ -3996,9 +4064,9 @@
           ]
         },
         "offset": [
-          -0.42,
-          1.3057,
-          0.0045
+          -0.62,
+          1.5155,
+          0.3045
         ],
         "showParam": "showInstrumentTags"
       },
@@ -4007,15 +4075,65 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1585
+          "height": 0.3683
         },
         "offset": [
           -0.42,
-          1.10945,
+          1.21435,
           0
         ],
         "rotation": [
           0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI203Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.2
+        },
+        "offset": [
+          -0.52,
+          1.3985,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI203Lead3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.3
+        },
+        "offset": [
+          -0.62,
+          1.3985,
+          0.15
+        ],
+        "rotation": [
+          1.57079633,
           0,
           0
         ],
@@ -4035,9 +4153,9 @@
           "height": 0.08
         },
         "offset": [
-          -0.42,
-          1.2287,
-          0
+          -0.62,
+          1.4385,
+          0.3
         ],
         "rotation": [
           0,
@@ -4183,8 +4301,8 @@
           ]
         },
         "offset": [
-          -0.25,
-          1.8,
+          -0.57,
+          1.86,
           0.42
         ],
         "color": [
@@ -4214,8 +4332,8 @@
           ]
         },
         "offset": [
-          -0.25,
-          1.827,
+          -0.57,
+          1.887,
           0.4245
         ],
         "showParam": "showInstrumentTags"
@@ -4236,8 +4354,8 @@
           ]
         },
         "offset": [
-          -0.25,
-          1.7555,
+          -0.57,
+          1.8155,
           0.4245
         ],
         "showParam": "showInstrumentTags"
@@ -4247,17 +4365,42 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.4115
+          "height": 0.4715
         },
         "offset": [
           -0.25,
-          1.43275,
+          1.46275,
           0.42
         ],
         "rotation": [
           0,
           0,
           0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC202Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.32
+        },
+        "offset": [
+          -0.41,
+          1.6985,
+          0.42
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
         ],
         "color": [
           0.42,
@@ -4275,8 +4418,8 @@
           "height": 0.08
         },
         "offset": [
-          -0.25,
-          1.6785,
+          -0.57,
+          1.7385,
           0.42
         ],
         "rotation": [
@@ -4777,11 +4920,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.0585
+          "height": 0.0285
         },
         "offset": [
           2.15591234,
-          4.70925,
+          4.72425,
           -0.78514598
         ],
         "rotation": [
