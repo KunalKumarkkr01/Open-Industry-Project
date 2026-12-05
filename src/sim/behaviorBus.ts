@@ -122,7 +122,13 @@ export class BehaviorBus {
    *  partId-gated (SimWorld.behaviorTagWrites) */
   tagWrites(): Record<string, number | boolean> {
     const flat: Record<string, number | boolean> = {}
-    for (const b of this.behaviors) if (b.partId && b.tags) Object.assign(flat, b.tags)
+    // a key at a time, not Object.assign: the same keys, values and order, at about a third of the cost on a part
+    // writing a few hundred tags (Object.assign took 29% of a project test on a 3-PLC works, docs/perf/test-runner.md)
+    for (const b of this.behaviors) {
+      if (!b.partId || !b.tags) continue
+      const tags = b.tags
+      for (const k in tags) flat[k] = tags[k]!
+    }
     return flat
   }
 

@@ -366,7 +366,7 @@ reset with a box standing at the eye), or delete the fault from the test, and it
 ## The runner
 
 ```
-npm run test-project -- <project-folder> [--only <file-or-name>] [--trace <tag,tag,...|all>] [--cargo <t,t,...>] [--context <seconds>] [--jobs <n>] [--sample-hz <n> --csv <dir>] [--json]
+npm run test-project -- <project-folder> [--only <file-or-name>] [--trace <tag,tag,...|all>] [--cargo <t,t,...>] [--context <seconds>] [--jobs <n>] [--sample-hz <n> --csv <dir> [--columns <tag,tag,...|all>] [--gzip]] [--json]
 ```
 
 | exit | meaning |
@@ -405,8 +405,9 @@ agent that cannot look at a running scene sees what the program did.
 simulated seconds, for a tool that learns from labelled runs. The two flags go together. The columns are:
 
 - `t`: the sample time, `k / n`. Its values are those of the first step at or after it.
-- one per tag, as the PLC saw it (the table the checks read): the `--trace` tags in the order given, or every tag
-  the run published, by name, when `--trace` is not given. A BOOL is `1` or `0`; a tag with no value yet is empty.
+- one per tag, as the PLC saw it (the table the checks read): the `--columns` tags in the order given; else the
+  `--trace` tags in the order given; else every tag the run published, by name. `--columns all` is every tag whatever
+  `--trace` says. A BOOL is `1` or `0`; a tag with no value yet, or never published, is empty.
 - `<TAG>__true` for each tag a fault touched on the PLC side: the value the part reported before the fault, from the
   same table the fault was applied to. Outside the fault it is the tag's own value (the tag column holds it as the
   PLC holds it, so a REAL shows its 32-bit rounding).
@@ -416,14 +417,31 @@ simulated seconds, for a tool that learns from labelled runs. The two flags go t
 
 A row's fault columns and label say which faults acted on the values in that row. `--trace` still prints its
 changes as before; `--json` carries `csv: { path, rows, columns }` per test. `DatasetSampler`
-(core/project/projectTest.ts) does the sampling and writing.
+(core/project/projectTest.ts) does the sampling and the CSV layout.
+
+**A dataset is streamed to disk**, so a run of days exports in the memory of a short one. The columns are known only
+when the run ends (every tag it published, every tag a fault touched), so each row is spooled as it is taken to
+`<dir>/<test>.csv.rows`, its cells already written as CSV, and when the run ends the CSV is written from the spool a
+line at a time under `<test>.csv.part`, then renamed. The spool is removed; a test that could not run leaves no file,
+as before. A run that is killed leaves its spool (and maybe a `.part`) behind, to be deleted by hand. The CSV is byte for byte what the in-memory writer gives (scripts/lib/datasetFile.mjs, tested in
+core/project/datasetFile.test.ts). The disk needs room for the spool and the CSV at once, about twice the CSV: every
+tag of the 3-PLC water works (1866 columns) is about 35 MB a simulated hour at 1 Hz, 830 MB a day, which is the case
+for `--columns`. `--gzip` writes `<test>.csv.gz` instead, a series of gzip members of about 4 MB of CSV each, which
+gunzip, zcat, Python's gzip, pandas and Node's zlib read as one file.
+
+`--columns <tag,tag,...>` names the dataset's tag columns, in that order, apart from `--trace`: a long run can keep a
+few hundred columns without printing a trace of them. Another controller's tag is spelled as the checks spell it
+(`PLC02::LT201`). Without `--columns`, the columns are as before (the `--trace` tags, or every tag), so a command that
+worked before writes the same file. `--columns` and `--gzip` need `--csv`; without it they are a usage error (exit 2).
 
 **Each test says how fast it ran**: `ran 720s in 72.8s, 9.9x real time (sim 45.3s, checks 27.1s, setup 0.4s)`, and
 `--json` carries the three times as `timing` per test, in milliseconds. `sim` is the physics steps and the program's
 scans, `checks` is reading each step's values and judging them, and `setup` is building the world and the program.
 A step's sample holds only the tags the checks and the trace read, each looked up where it is, once every checked
 tag has appeared. Before that, and for `--trace all`, it holds every tag of the line, which on a large line costs
-more than the step itself. A frame of the cargo is built only for a run with a probe, a jam or `--cargo`.
+more than the step itself. A dataset of every tag is handed the whole table only on the steps that keep a row, so it
+does not widen the other steps' samples. A frame of the cargo is built only for a run with a probe, a jam or `--cargo`.
+Where the time of a long run goes, and what each change bought: [perf/test-runner.md](perf/test-runner.md).
 
 **Tests that would take long run several at a time**, each on a worker thread that opens the folder again
 (scripts/lib/projectTestWorker.mjs). A worker takes about as long to open the folder as the command took to start,

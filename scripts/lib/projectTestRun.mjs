@@ -2,13 +2,14 @@
 // run one of them. The worker that runs tests beside the main thread (projectTestWorker.mjs) opens the folder through
 // this too, so both read the folder and run a test the same way, and a test's record is the same wherever it ran.
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { declareBuiltIns } from './builtIns.mjs'
 import { collectTests, listedTestPaths, pickTests, readTestSpecs } from './projectTests.mjs'
 import { readProjectFolder } from './projectFolderFiles.mjs'
+import { fileSpool, writeDatasetFile } from './datasetFile.mjs'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -17,8 +18,10 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
  *
  * `only`: the `--only` filter. `traceTags`: tags to follow through each whole run, `'all'` of them, or null.
  * `cargoTimes`: sim times at which to list the live cargo, or null. `context`: how many seconds before a failed check
- * to record every tag that changed in (0: none). `dataset`: `{ hz, dir }` from `--sample-hz` and `--csv`, to write each
- * test's run sampled at `hz` to `<dir>/<test>.csv` (its tag columns are `traceTags`, or every tag), or absent.
+ * to record every tag that changed in (0: none). `dataset`: `{ hz, dir, columns, gzip }` from `--sample-hz`, `--csv`,
+ * `--columns` and `--gzip`, to write each test's run sampled at `hz` to `<dir>/<test>.csv` (`.csv.gz` with `gzip`), or
+ * absent. Its tag columns are `columns` when given (a list, or `'all'`), else `traceTags`, else every tag. The rows
+ * wait in a spool file beside the CSV while the test runs (scripts/lib/datasetFile.mjs), so a run of any length fits.
  *
  * Answers `{ loadErrors, close }` for a folder that does not load. Otherwise the folder's projects and tests as
  * scripts/lib/projectTests.mjs sorts them, `runOne(i)` and `close()`. `runOne(i)` runs `specs[i]` and answers its
@@ -91,24 +94,33 @@ export async function openProjectTests({ target, only, traceTags, cargoTimes, co
       const timing = { setupMs: 0, simMs: 0, checkMs: 0 }
       let result
       let sampler = null
+      // the dataset: <dir>/<test file without .test.json>.csv, its rows spooled beside it until the run ends
+      const csvPath = dataset ? join(dataset.dir, `${name.replace(/\.test\.json$/, '').replace(/[^\w.-]+/g, '_')}.csv${dataset.gzip ? '.gz' : ''}`) : null
+      let spool = null
       try {
-        sampler = dataset ? new DatasetSampler(dataset.hz, traceTags ?? 'all', spec.faults ?? []) : null
+        if (dataset) {
+          mkdirSync(dataset.dir, { recursive: true })
+          spool = fileSpool(`${csvPath}.rows`)
+          sampler = new DatasetSampler(dataset.hz, dataset.columns ?? traceTags ?? 'all', spec.faults ?? [], spool)
+        }
         // (a compiled program that never returns is ended with the command)
         const module = project.module ? { module: moduleOf(project.module) } : {}
         result = runProjectTest(Jolt, project, spec, { timing, ...module, ...(trace ? { trace } : {}), ...(sampler ? { dataset: sampler } : {}), ...(onFrame ? { onFrame } : {}) })
       } catch (e) {
+        spool?.dispose()
         // the test could not run (a fault the scene cannot apply, a jam that caught nothing): not a verdict on the program
         return { report: { name, ok: false, error: e instanceof Error ? e.message : String(e) }, cargoMissed: [] }
       }
       // Why each failed check failed is in the OTHER tags just before it: run the test again, recording every tag that
       // changes in the `context` seconds before each failure. Same project, same spec, same seed-free sim: same run.
-      // the dataset: <dir>/<test file without .test.json>.csv
       let csv = null
       if (sampler) {
-        mkdirSync(dataset.dir, { recursive: true })
-        const path = join(dataset.dir, `${name.replace(/\.test\.json$/, '').replace(/[^\w.-]+/g, '_')}.csv`)
-        writeFileSync(path, sampler.csv())
-        csv = { path, rows: sampler.length, columns: sampler.columns().length }
+        try {
+          writeDatasetFile(sampler, csvPath, { gzip: dataset.gzip === true })
+        } finally {
+          spool.dispose()
+        }
+        csv = { path: csvPath, rows: sampler.length, columns: sampler.columns().length }
       }
       const failedChecks = result.checks.filter((c) => !c.ok && c.failedAt !== undefined)
       let lead = null

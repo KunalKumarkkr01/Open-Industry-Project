@@ -1403,48 +1403,103 @@ export interface DatasetStep {
   active: readonly boolean[]
 }
 
-type DatasetRow = DatasetStep & { t: number }
+/**
+ * One kept row as the sampler spools it: every cell already written as CSV, so a spool holds text, not values.
+ * `tags` and `truth` are in the order their tags were first seen ({@link DatasetSampler}); a tag first seen after the
+ * row was taken has no cell in it, and reads empty. `tail` is the fault columns and the label, joined.
+ */
+export interface DatasetRowCells {
+  t: string
+  tags: string[]
+  truth: string[]
+  tail: string
+}
+
+/**
+ * Where a sampler keeps its rows until the CSV is written: in memory by default, or in a file for a run too long to
+ * hold (scripts/lib/datasetFile.mjs). `add` takes each row as it is kept; `rows` hands them back once, in order.
+ */
+export interface DatasetSpool {
+  add(row: DatasetRowCells): void
+  rows(): Iterable<DatasetRowCells>
+}
+
+/**
+ * The default spool: the rows in an array.
+ * In: nothing. Out: a spool that holds every row it is given.
+ * Example: new DatasetSampler(1, 'all', [], memorySpool()) is what new DatasetSampler(1, 'all', []) builds.
+ */
+export function memorySpool(): DatasetSpool {
+  const kept: DatasetRowCells[] = []
+  return { add: (row) => void kept.push(row), rows: () => kept }
+}
 
 /**
  * Samples a run at a fixed rate and writes it as CSV. `hz`: samples per simulated second. `tags`: the tag columns, in
  * this order, or `'all'` for every tag the run published (sorted by name). `faults`: the spec's faults, one label
- * column each. The runner calls {@link sample} after every step; a row is kept at each time `k / hz`, from the first
+ * column each. `spool`: where the rows wait for the CSV ({@link DatasetSpool}), memory unless given. The runner calls
+ * {@link sample} on a step where {@link due} says a row is due; a row is kept at each time `k / hz`, from the first
  * step at or after it (several rows from one step when the step is longer than the sample period).
+ * Each row is written as CSV cells when it is taken, so what is held is text whatever the spool; the columns are known
+ * only at the end (every tag the run published, and every tag a fault touched), so the header and the order of the
+ * cells are worked out when the CSV is written ({@link writeCsv}).
  * Used by `test-project --sample-hz <n> --csv <dir>`.
  */
 export class DatasetSampler {
   /** The tags it keeps, or null for every one: what the runner has to put in a sample. */
   readonly tags: ReadonlySet<string> | null
   private readonly order: readonly string[] | null
-  private readonly rows: DatasetRow[] = []
+  private readonly spool: DatasetSpool
+  // the tags and the true values seen so far, each with its place in a spooled row's cells
+  private readonly tagSlots = new Map<string, number>()
+  private readonly truthSlots = new Map<string, number>()
   private next = 0
+  private count = 0
 
   constructor(
     private readonly hz: number,
     tags: readonly string[] | 'all',
     private readonly faults: readonly TestFault[],
+    spool?: DatasetSpool,
   ) {
     if (!(hz > 0) || !Number.isFinite(hz)) throw new Error(`a sample rate must be a positive number of samples a second, not ${hz}`)
     this.tags = tags === 'all' ? null : new Set(tags)
     this.order = tags === 'all' ? null : [...new Set(tags)]
+    this.spool = spool ?? memorySpool()
+  }
+
+  /**
+   * Whether a step at simulated time `time` keeps a row: {@link sample} keeps none on a step where this is false.
+   * In: the step's simulated time. Out: true when a sample time has been reached.
+   * Example: at 2 Hz, after the row at 0 s, due(0.25) is false and due(0.5) is true.
+   */
+  due(time: number): boolean {
+    return this.next / this.hz <= time + EPS
   }
 
   /** Feed one step, sampled at simulated time `time`. Keeps a row for every sample time it has reached. */
   sample(time: number, step: DatasetStep): void {
-    while (this.next / this.hz <= time + EPS) {
-      const keep: Record<string, SampleValue> = {}
-      for (const k of Object.keys(step.tags)) {
-        if (k.charCodeAt(0) === 0) continue // probe bookkeeping, not a tag anyone can name
-        if (this.tags && !this.tags.has(k)) continue
-        keep[k] = step.tags[k]!
-      }
-      this.rows.push({ t: this.next / this.hz, tags: keep, truth: { ...step.truth }, active: [...step.active] })
+    if (!this.due(time)) return
+    // one step's cells, the same for every row it keeps
+    const tags: string[] = []
+    for (const k of Object.keys(step.tags)) {
+      if (k.charCodeAt(0) === 0) continue // probe bookkeeping, not a tag anyone can name
+      if (this.tags && !this.tags.has(k)) continue
+      tags[slotOf(this.tagSlots, k)] = datasetCell(step.tags[k])
+    }
+    const truth: string[] = []
+    for (const k of Object.keys(step.truth)) truth[slotOf(this.truthSlots, k)] = datasetCell(step.truth[k])
+    const kinds = [...new Set(this.faults.filter((_, i) => step.active[i]).map((f) => f.kind))]
+    const tail = [...step.active.map((on) => (on ? '1' : '0')), kinds.length === 0 ? 'normal' : kinds.join('+')].join(',')
+    while (this.due(time)) {
+      this.spool.add({ t: String(Number((this.next / this.hz).toFixed(9))), tags, truth, tail })
       this.next++
+      this.count++
     }
   }
 
   /** How many rows it holds. */
-  get length(): number { return this.rows.length }
+  get length(): number { return this.count }
 
   /**
    * The column names: `t`, the tags, `<TAG>__true` for each tag a fault touched that had a value, one
@@ -1455,30 +1510,41 @@ export class DatasetSampler {
     return ['t', ...tags, ...truth.map((t) => `${t}__true`), ...this.faultColumns(), 'label']
   }
 
-  /** The dataset as CSV text, a header line then one line per row, each ending in a newline. */
-  csv(): string {
+  /**
+   * Write the dataset as CSV, a piece at a time: the header line, then one line per row, each ending in a newline.
+   * Reads the spool's rows once.
+   * In: `write`, handed each line in order. Out: nothing.
+   * Example: const out = []; sampler.writeCsv((s) => out.push(s)); out.join('') === sampler.csv().
+   */
+  writeCsv(write: (text: string) => void): void {
     const { tags, truth } = this.layout()
-    const value = (v: SampleValue | undefined): string => (v === undefined ? '' : csvCell(typeof v === 'boolean' ? (v ? '1' : '0') : String(v)))
-    const lines = [this.columns().map(csvCell).join(',')]
-    for (const r of this.rows) {
-      const cells: string[] = [String(Number(r.t.toFixed(9)))]
-      for (const c of tags) cells.push(value(r.tags[c]))
-      for (const c of truth) cells.push(value(r.truth[c]))
-      for (const on of r.active) cells.push(on ? '1' : '0')
-      const kinds = [...new Set(this.faults.filter((_, i) => r.active[i]).map((f) => f.kind))]
-      cells.push(kinds.length === 0 ? 'normal' : kinds.join('+'))
-      lines.push(cells.join(','))
+    // each column's place in a spooled row's cells
+    const tagAt = tags.map((c) => this.tagSlots.get(c))
+    const truthAt = truth.map((c) => this.truthSlots.get(c)!)
+    write(this.columns().map(csvCell).join(',') + '\n')
+    for (const r of this.spool.rows()) {
+      const cells: string[] = [r.t]
+      for (const at of tagAt) cells.push(at === undefined ? '' : (r.tags[at] ?? ''))
+      for (const at of truthAt) cells.push(r.truth[at] ?? '')
+      cells.push(r.tail)
+      write(cells.join(',') + '\n')
     }
-    return lines.join('\n') + '\n'
+  }
+
+  /** The dataset as CSV text, a header line then one line per row, each ending in a newline. Reads the spool's rows once. */
+  csv(): string {
+    const parts: string[] = []
+    this.writeCsv((s) => parts.push(s))
+    return parts.join('')
   }
 
   /** The tag columns and the tags with a true column. The true columns follow the tag order where the tag is a
    *  column, then the rest by name. */
   private layout(): { tags: string[]; truth: string[] } {
     const byName = (a: string, b: string): number => a.localeCompare(b)
-    const tags = this.order ? [...this.order] : [...new Set(this.rows.flatMap((r) => Object.keys(r.tags)))].sort(byName)
-    const truthKeys = new Set(this.rows.flatMap((r) => Object.keys(r.truth)))
-    const truth = [...tags.filter((t) => truthKeys.has(t)), ...[...truthKeys].filter((t) => !tags.includes(t)).sort(byName)]
+    const tags = this.order ? [...this.order] : [...this.tagSlots.keys()].sort(byName)
+    const truthKeys = this.truthSlots
+    const truth = [...tags.filter((t) => truthKeys.has(t)), ...[...truthKeys.keys()].filter((t) => !tags.includes(t)).sort(byName)]
     return { tags, truth }
   }
 
@@ -1491,6 +1557,29 @@ export class DatasetSampler {
       return n === 1 ? base : `${base}#${n}`
     })
   }
+}
+
+/**
+ * The place of `key` in a row's cells: the one it was given when first seen, or the next one.
+ * In: the places given so far (added to) and the key. Out: its place.
+ * Example: with { a: 0 } given, slotOf(slots, 'b') is 1, and slotOf(slots, 'a') stays 0.
+ */
+function slotOf(slots: Map<string, number>, key: string): number {
+  let at = slots.get(key)
+  if (at === undefined) {
+    at = slots.size
+    slots.set(key, at)
+  }
+  return at
+}
+
+/**
+ * One value as a dataset cell: a BOOL is `1` or `0`, no value is empty, and text with a comma, a quote or a line break
+ * is quoted.
+ * In: a sample value, or undefined. Out: the CSV cell. Example: datasetCell(true) is '1'; datasetCell('a,b') is '"a,b"'.
+ */
+function datasetCell(v: SampleValue | undefined): string {
+  return v === undefined ? '' : csvCell(typeof v === 'boolean' ? (v ? '1' : '0') : String(v))
 }
 
 /** One CSV cell: quoted when it holds a comma, a quote or a line break. */

@@ -216,4 +216,22 @@ describe('runProjectTest - dataset', () => {
   it('is the same dataset on every run', () => {
     expect(sampled().csv()).toBe(sampled().csv())
   })
+
+  // A dataset of every tag is given the whole table only on the steps that keep a row, while the checks read their own
+  // few tags on every step: the rows and the verdict must be what they are when every step's sample is whole.
+  it('of every tag, holds the values a dataset of named columns holds, and leaves the verdict as it is', () => {
+    const named = sampled().csv().trimEnd().split('\n').map((l) => l.split(','))
+    const all = new DatasetSampler(2, 'all', spec.faults!)
+    const withAll = runProjectTest(Jolt, project(), spec, { dataset: all })
+    const rows = all.csv().trimEnd().split('\n').map((l) => l.split(','))
+    expect(rows.length).toBe(named.length)
+    expect(rows[0]).toEqual(expect.arrayContaining(['LT101', 'LT101_Q', 'Level', 'SIM_WEAR', 'Healthy', 'WearSeen']))
+    for (const name of named[0]!) {
+      const k = rows[0]!.indexOf(name)
+      const j = named[0]!.indexOf(name)
+      expect(rows.map((r) => r[k]), name).toEqual(named.map((r) => r[j]))
+    }
+    const without = runProjectTest(Jolt, project(), spec)
+    expect(withAll.checks).toEqual(without.checks)
+  })
 })
