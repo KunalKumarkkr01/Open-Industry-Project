@@ -114,6 +114,11 @@ simplified and recompressed) as ASSETS.md describes:
   (shown with the project's own dial faces and needle in place of the model's)
 - "Control Panel 2" by yuliya_yulya, <https://sketchfab.com/3d-models/none-f78add99c98f406e97f2f94699c57792>
 
+The WTP-3 water treatment works example (`examples/projects/water-works/`) reuses three of those models, the same
+files byte for byte, placed at its own scales: "Centrifugal pump", "Motor-Driven Metering Pump Sigma X Control Type"
+and "Overhead Water tank", with the two ambientCG textures, in `parts/ww.plant/assets/` and `parts/ww.hall/assets/`.
+[examples/projects/water-works/ASSETS.md](examples/projects/water-works/ASSETS.md) lists them and what was changed.
+
 No licensor endorses this project or its use of their work.
 
 The parts under `libraries/` (code, models and thumbnails) are first-party too, and in this repository
@@ -392,7 +397,7 @@ and their names appear in this repository. None of them are ours:
 - **OpenPLC** - a project of Autonomy Logic.
 - **MATIEC, STruC++** - see the license sections above.
 - **ProMinent, Sigma** - names of ProMinent GmbH and its metering pumps. They appear only in the title of a CC BY
-  model credited above (the WTP-B example's metering pump), whose maker's colours are retinted to grey.
+  model credited above (the WTP-B and WTP-3 examples' metering pump), whose maker's colours are retinted to grey.
 
 We use these names only to identify the products: to say what a file format is, what a connection
 reaches, or which open-source tool a check runs. The PLC engine implements a subset of IEC 61131-3, a

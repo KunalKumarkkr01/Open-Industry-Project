@@ -1005,16 +1005,19 @@ function wwHallBoards(g, put) {
     put('hallSignGreen', g.box([0.6, 0.2, 0.01], wwHallV8([x, 2.55, zz])))
     put('hallSignRed', g.box([0.09, 0.09, 0.05], wwHallV8([x + 0.85, 1.4, zz + (d.wall === 'back' ? 0.025 : -0.025)])))
   }
-  // a life ring on its post on the clear-well's roof by the stair to the filter platform (the filters are open water)
-  const lr = [6.0, 3.6, 0.0]
-  put('hallGalv', g.box([0.05, 1.3, 0.05], wwHallV8([lr[0], lr[1] + 0.8, lr[2]])))
+  // a life ring on its post at the filter platform's west end (the filters are open water)
+  const lr = WW_HALL_LIFE_RING
+  put('hallGalv', g.box([0.05, 1.5, 0.05], wwHallV8([lr[0], lr[1] + 0.75, lr[2]])))
   const ring = []
   for (let i = 0; i <= 24; i++) {
     const a = (2 * WW_HALL_PI * i) / 24
-    ring.push(wwHallV8([lr[0] - 0.04 + 0.0, lr[1] + 1.2 + 0.25 * Math.sin(a), lr[2] + 0.25 * Math.cos(a)]))
+    ring.push(wwHallV8([lr[0] + 0.25 * Math.cos(a), lr[1] + 1.15 + 0.25 * Math.sin(a), lr[2] + 0.05]))
   }
   put('hallExtRed', g.sweep(wwHallTube(0.045, 10), ring, { caps: true, frame: 'transport' }))
 }
+
+// the life ring's post foot on the filter platform's west end, by its front rail
+const WW_HALL_LIFE_RING = [-0.55, WW_EQUIPMENT.FILTER_PLATFORM.y, -3.82]
 
 // the hazard boards' posts, [x, z]: at the coagulant bund's front-east corner and the hypochlorite bund's front-west
 const WW_HALL_HAZARD_POSTS = [

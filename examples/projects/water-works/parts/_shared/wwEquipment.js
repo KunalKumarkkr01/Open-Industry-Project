@@ -134,39 +134,50 @@ function wwEqTube(r, n = 12) {
 }
 
 /**
- * The unit quaternion that turns local +X onto a direction.
- * In: a direction [x, y, z] (any length). Out: [x, y, z, w]. Example: wwEqQuatX([0, 1, 0]) stands a beam up.
+ * The unit quaternion of a member's frame: local +X along a direction, local +Y as near to up as the direction allows
+ * (or toward +Z for a vertical member), so a stringer's depth stays in its vertical plane.
+ * In: a direction [x, y, z] (any length). Out: [x, y, z, w]. Example: wwEqFrameQuat([0, 1, 0]) stands a member up.
  */
-function wwEqQuatX(d) {
+function wwEqFrameQuat(d) {
   const l = Math.hypot(d[0], d[1], d[2])
-  const v = [d[0] / l, d[1] / l, d[2] / l]
-  const dot = v[0]
-  if (dot < -0.999999) return [0, 1, 0, 0]
-  // axis = x cross v = [0, -v2, v1]
-  const q = [0, -v[2], v[1], 1 + dot]
-  const n = Math.hypot(...q)
-  return q.map((c) => c / n)
+  const X = [d[0] / l, d[1] / l, d[2] / l]
+  const ref = Math.abs(X[1]) > 0.99 ? [0, 0, 1] : [0, 1, 0]
+  const k = ref[0] * X[0] + ref[1] * X[1] + ref[2] * X[2]
+  const y0 = [ref[0] - k * X[0], ref[1] - k * X[1], ref[2] - k * X[2]]
+  const ly = Math.hypot(...y0)
+  const Y = y0.map((c) => c / ly)
+  const Z = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]]
+  // the rotation matrix's columns are X, Y, Z: convert it to a quaternion
+  const [m00, m10, m20] = X
+  const [m01, m11, m21] = Y
+  const [m02, m12, m22] = Z
+  const tr = m00 + m11 + m22
+  if (tr > 0) {
+    const s = 0.5 / Math.sqrt(tr + 1)
+    return [(m21 - m12) * s, (m02 - m20) * s, (m10 - m01) * s, 0.25 / s]
+  }
+  if (m00 > m11 && m00 > m22) {
+    const s = 2 * Math.sqrt(1 + m00 - m11 - m22)
+    return [0.25 * s, (m01 + m10) / s, (m02 + m20) / s, (m21 - m12) / s]
+  }
+  if (m11 > m22) {
+    const s = 2 * Math.sqrt(1 + m11 - m00 - m22)
+    return [(m01 + m10) / s, 0.25 * s, (m12 + m21) / s, (m02 - m20) / s]
+  }
+  const s = 2 * Math.sqrt(1 + m22 - m00 - m11)
+  return [(m02 + m20) / s, (m12 + m21) / s, 0.25 * s, (m10 - m01) / s]
 }
 
 /**
- * A straight member between two points: a box whose x runs from a to b, `size` [thickness up, thickness across] in the
- * member's own frame (its local y and z). In: builder, a, b, size, an optional roll about its axis (rad).
+ * A straight member between two points: a box whose x runs from a to b, `size` [depth, width] in the member's own frame
+ * (its local y, kept as near to up as it can be, and z). In: builder, a, b, size.
  * Out: a mesh description. Example: wwEqBeam(g, [0, 0, 0], [2, 1.5, 0], [0.2, 0.01]) for a stair stringer.
  */
-function wwEqBeam(g, a, b, size, roll = 0) {
+function wwEqBeam(g, a, b, size) {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
   const len = Math.hypot(d[0], d[1], d[2])
-  const q = wwEqQuatX(d)
-  const r = [Math.sin(roll / 2), 0, 0, Math.cos(roll / 2)]
-  // q * r: roll about the member's own axis first
-  const m = [
-    q[3] * r[0] + q[0] * r[3] + q[1] * r[2] - q[2] * r[1],
-    q[3] * r[1] - q[0] * r[2] + q[1] * r[3] + q[2] * r[0],
-    q[3] * r[2] + q[0] * r[1] - q[1] * r[0] + q[2] * r[3],
-    q[3] * r[3] - q[0] * r[0] - q[1] * r[1] - q[2] * r[2],
-  ]
   const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
-  return g.transform(g.box(wwEqV8([len, size[0], size[1]]), [0, 0, 0]), { rotate: m, translate: wwEqV8(c) })
+  return g.transform(g.box(wwEqV8([len, size[0], size[1]]), [0, 0, 0]), { rotate: wwEqFrameQuat(d), translate: wwEqV8(c) })
 }
 
 /**
