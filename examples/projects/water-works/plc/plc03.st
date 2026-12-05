@@ -284,6 +284,7 @@ VAR
   ProdInit : REAL;
   P501Init : REAL;
   ClInInit : REAL;
+  RatioBase : REAL;        (* r0, % stroke per m3/h, set on the first scan (§7.4) *)
 
   Hb : HEARTBEAT_TX;
   Link13 : LINK_RX;
@@ -368,6 +369,7 @@ IF Clock.FIRST THEN
   ProdInit := INIT_OR(INIT_PROD_SP, PROD_SP_DEFAULT);
   P501Init := INIT_OR(INIT_P501_SPEED, P501_SPEED_DEFAULT);
   ClInInit := INIT_OR(INIT_CL_IN_SP, CL_IN_SP_DEFAULT);
+  RatioBase := (ClInInit + CL_DEMAND) / P401_DOSE_PER_PCT;
 END_IF;
 
 (* ===== 2. links 13 and 23: one heartbeat per link out (§8.1), freshness in (§8.3) ===== *)
@@ -519,9 +521,10 @@ LevelPi(SP := LT301_SP, PV := Lt301Sig.VALUE, KP := LEVEL_KP, TI := LEVEL_TI, DT
 TX_PROD_SP := LevelPi.OUT;
 
 (* ===== 9. chlorine =====
-   Inner, compound (AWWA M20): stroke = r x FT301, r = r0 (1 + trim), r0 = (CL_IN_SP + demand)/3 the ratio the dose
-   model asks for, so a flow change moves the dose at once; a slow PI on AIT401 trims r for pump wear and model error.
-   r0 follows the live CL_IN_SP (the contract set it once from INIT_CL_IN_SP): the trim's range then stays for wear.
+   Inner, compound (AWWA M20): stroke = r x FT301, r = r0 (1 + trim), so a flow change moves the dose at once.
+   r0 = (CL_IN_SP + demand)/3 is the ratio the dose model asks for at the start, set once on the first scan from
+   INIT_CL_IN_SP (§7.4); a slow PI on AIT401 trims r toward CL_IN_SP, for the outer loop's moves, pump wear and model
+   error.
    Outer, slow: a PI on AIT402 sets CL_IN_SP, 1.0-4.0 mg/L. A bad analyser holds its loop: dosing goes on flow-paced
    at the last good ratio (Q9). Dosing needs T-401 above 5 % (restart 8 %) and FT301 good above 5 m3/h. *)
 IF Lt401Sig.OK THEN
@@ -540,7 +543,7 @@ CL_IN_SP := OuterPi.OUT;
 TrimPi(SP := CL_IN_SP, PV := Ait401Sig.VALUE, KP := TRIM_KP, TI := TRIM_TI, DT := Clock.DT,
        OUT_MIN := TRIM_MIN, OUT_MAX := TRIM_MAX, RUN := Dosing AND Ait401Sig.OK,
        TRACK := Clock.FIRST, TRACK_VAL := 0.0);
-Ratio := (CL_IN_SP + CL_DEMAND) / P401_DOSE_PER_PCT * (1.0 + TrimPi.OUT);
+Ratio := RatioBase * (1.0 + TrimPi.OUT);
 Stroke := LIMIT(0.0, Ratio * Ft301Sig.VALUE, STROKE_MAX);
 
 (* ===== 10. outlet pressure: PT501 to the duty P-501 speed (§7.4) =====
