@@ -80,9 +80,12 @@ another case (`HeldFor`, not `Held`, beside the output `HELD`).
 - **Planned rotation.** It needs no deferral, no alarm on either machine, and a standby that is available and not in
   hold. The standby starts at `S_MIN`. It must have run 2 s. Then, over `CHANGEOVER_S`, the handover fraction λ ramps
   from 0 to 1 with the PI live:
-  - incoming = s_min + λ(u − s_min)
+  - incoming = s_min + λ(u − s_min) (P-401)
   - outgoing = u − λ(u − s_min)
   - With `S_MIN` 0 these are the metering pumps' λu and (1 − λ)u, so one block serves all three pairs.
+  - v2.2: `SPAN` staggers the two ramps: the incoming rises over λ 0..SPAN, the outgoing falls over 1 − SPAN..1.
+    P-401 uses 1 (the form above), P-101 0.75, P-501 0.5. The plain form let P-501's outlet fall to 3.27 bar and
+    P-101's flow 12 % at 60 m³/h, because the outgoing slowed before the incoming could deliver.
 - **Stopped pair.** When the pair is stopped the duty simply changes.
 - **Duty locked out.** A duty in `MAINT` rotates at once.
 - **Changeover on fault.** The standby starts at once at u, even one in condition hold. `CHANGEOVER` stays on for
