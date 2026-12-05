@@ -3035,8 +3035,8 @@
       "albedo": "texPaintWear",
       "triplanar": {
         "space": "world",
-        "scale": 2.2,
-        "boost": 1.08
+        "scale": 1.2,
+        "boost": 1.1
       },
       "color": [
         0.13,
@@ -3051,8 +3051,8 @@
       "albedo": "texPaintWear",
       "triplanar": {
         "space": "world",
-        "scale": 2.2,
-        "boost": 1.08
+        "scale": 1.2,
+        "boost": 1.1
       },
       "color": [
         0.02,
@@ -3067,8 +3067,8 @@
       "albedo": "texPaintWear",
       "triplanar": {
         "space": "world",
-        "scale": 2.2,
-        "boost": 1.08
+        "scale": 1.2,
+        "boost": 1.1
       },
       "color": [
         0.26,
@@ -3083,8 +3083,8 @@
       "albedo": "texPaintWear",
       "triplanar": {
         "space": "world",
-        "scale": 2.2,
-        "boost": 1.08
+        "scale": 1.2,
+        "boost": 1.1
       },
       "color": [
         0.45,
@@ -3189,7 +3189,7 @@
     {
       "id": "texPaintWear",
       "mime": "image/webp",
-      "file": "assets/7f07eb18b68223369c5b34db3233100304bd18daaff33ef4e50c6cc72a10c624.webp"
+      "file": "assets/81d4cc199d3fc254bb55dec4845b9bc05b35572b42cf243354b6655fd2377aab.webp"
     }
   ]
 }

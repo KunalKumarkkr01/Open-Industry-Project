@@ -17,7 +17,7 @@ two textures are CC0 1.0 (public domain dedication); they ask for no credit and 
 | `ce794205…b7fe.glb` | LCP-01, the local control panel | "Control Panel 2" | yuliya_yulya | <https://sketchfab.com/3d-models/none-f78add99c98f406e97f2f94699c57792> | CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>) | 676 KB |
 | `bc54b4db…4d4f.webp` | Brushed stainless steel: nozzles, flanges, window frames, galvanised and aluminium parts, and the grain under T-101's white paint (tinted) | "Metal 009": <https://ambientcg.com/view?id=Metal009> | ambientCG | ambientCG | CC0 1.0 (<https://ambientcg.com/license>) | 13 KB |
 | `831e3ac5…ab1b.webp` | Concrete: the floor slab, plinths and the T-301 clear-well's walls and roof | "Concrete 047 A": <https://ambientcg.com/view?id=Concrete047A> | ambientCG | ambientCG | CC0 1.0 (<https://ambientcg.com/license>) | 77 KB |
-| `7f07eb18…c624.webp` | Worn paint: the albedo under every painted pipe (tinted per line, wtpPiping.js) | – | generated for this project (a seeded noise script, near-white mottle with chips and scuffs) | – | project's own work, no third-party rights | 3 KB |
+| `81d4cc19…7aab.webp` | Worn paint: the albedo under every painted pipe (tinted per line, wtpPiping.js) | – | generated for this project (`scripts/wtp/make-paint-wear.mjs`, seeded noise: a near-white mottle with chips and scuffs) | – | project's own work, no third-party rights | 8 KB |
 
 Total: 2.33 MB.
 

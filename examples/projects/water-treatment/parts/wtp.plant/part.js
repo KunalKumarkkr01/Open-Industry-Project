@@ -116,7 +116,7 @@ definePart({
       { id: 'texStainless', mime: 'image/webp', file: 'assets/bc54b4db0869ee6de35e2b0f1bb7fbdc5f326d0eabee713d106325b3f2dc4d4f.webp' },
       { id: 'texConcrete', mime: 'image/webp', file: 'assets/831e3ac59665567e144e9669f8922e3acb41198f83797d83d7a40c0ca22cab1b.webp' },
       // the pipework's worn-paint albedo, generated for this project (wtpPiping.js, ASSETS.md)
-      { id: 'texPaintWear', mime: 'image/webp', file: 'assets/7f07eb18b68223369c5b34db3233100304bd18daaff33ef4e50c6cc72a10c624.webp' },
+      { id: 'texPaintWear', mime: 'image/webp', file: 'assets/81d4cc199d3fc254bb55dec4845b9bc05b35572b42cf243354b6655fd2377aab.webp' },
     ],
   },
   lamps: ['P101Run', 'P202Run', 'P302Run'],

@@ -95,3 +95,17 @@ crosses them below 2.1 m. The hypochlorite dosing line crosses the T-301/skid ga
   a 0.095 m elbow instead of a weld neck and a 1.5 D elbow.
 - The pump discharges have no non-return valve: the risers have no room between the pump flange and the gate valve,
   and the contract has no tag for one.
+
+## Merging with the instrument branch
+
+- `RUNS`, `BEND` and `piping()` are gone from `wtpVisuals.js`. `XV101_AT` no longer reads `RUNS.rawIn`; it is
+  `[N.t101In[0] - 0.8, 0.4, 0]`, the same [-5.775, 0.4, 0] as before. `FLANGE_R`, `PIPE_R`, `circle` and `bendPath`
+  stay in `wtpVisuals.js` for the instrument code.
+- The part's modules are joined into one scope when it is built. Everything private in `wtpPiping.js` is inside one
+  closure; its only top-level names are `WTP_PIPING`, `PIPE_DN`, `NOZZLE_FACE`, `PIPING_MATERIALS`,
+  `eccentricRise`, `pipingPlan`, `pipingGeometry` and `pipingLinks`. Its label links are `lblLine1` to `lblLine16`.
+- Expected textual conflicts, all additive on both sides: the import block, the layout export after `LCP_BACK`
+  (`HAND_VALVES` and `PIPE_LAYOUT` here, `INSTRUMENT_SITE` there: keep both), the `valves` list (keep the
+  `HAND_VALVES` line and the instrument branch's removal of the gauges), plantRig's `links`/`joints` (append both
+  `...pipingLinks(PIPE_LAYOUT)` and the instrument links and joints), part.js's assets list (keep `texPaintWear` and
+  `...INSTRUMENT_ASSETS`), ASSETS.md, and the built behavior.js/manifest.json (rebuild, then run the skab sync).

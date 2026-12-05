@@ -39,7 +39,10 @@ const run = (id: string): Run => {
 const dist = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!)
 const MM = 0.001
 
-/** Where point p falls on a run's straight pipe: the leg index and the distance to the leg's ends, or null. */
+/**
+ * Where a point falls on a run's centreline. In: the run, the point. Out: the leg index and the point's distance from
+ * the leg's two ends, or null when it is on no leg. Example: onStraight(run('50-RW-103'), [-2.838, 1.15, 0]) is leg 1.
+ */
 function onStraight(r: Run, p: V3): { leg: number; fromStart: number; fromEnd: number } | null {
   for (let i = 0; i + 1 < r.pts.length; i++) {
     const a = r.pts[i]!
@@ -53,12 +56,19 @@ function onStraight(r: Run, p: V3): { leg: number; fromStart: number; fromEnd: n
   return null
 }
 
-/** True when p lies inside one of the run's gaps (an inline item's span). */
+/**
+ * Whether a point lies inside one of the run's gaps, the span an inline item (valve, magmeter) fills.
+ * In: the run, the point. Out: true or false. Example: FT-101's centre is in a gap of 50-RW-103.
+ */
 function inGap(r: Run, p: V3): boolean {
   return r.gaps.some(([a, b]) => dist(a, p) + dist(p, b) - dist(a, b) < MM)
 }
 
-/** Assert p is on plain straight pipe: on a leg, clear of its elbows and of every gap and joint by `clear`. */
+/**
+ * Assert a point is on plain straight pipe: on a leg, clear of its elbows and of every gap and flanged joint.
+ * In: the run, the point, the clearance in metres. Out: nothing; fails the test otherwise.
+ * Example: expectOnPipe(run('50-DW-401'), [6.285, 0.4, 0], 0.01) for AIT-301's sample tap.
+ */
 function expectOnPipe(r: Run, p: V3, clear: number): void {
   const at = onStraight(r, p)
   expect(at, `${p} on ${r.id}`).not.toBeNull()

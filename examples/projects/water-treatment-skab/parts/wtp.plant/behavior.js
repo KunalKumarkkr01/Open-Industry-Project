@@ -1146,7 +1146,10 @@ const WTP_PIPING = (() => {
   const RF_H = 0.002
   // a flange's face, from the back of its plate to its raised face; the gasket plane is half a gasket further on
   const FLANGE_T = RF_H + 0.018
-  /** From a nozzle's end (the back of its flange) to the face of the item bolted on it: flange, raised face, gasket. */
+  /**
+   * From a nozzle's end (the back of its flange) to the face of the item bolted on it: flange, raised face, gasket.
+   * wtpVisuals uses it to stand HV-101 straight on T-101's outlet nozzle. Example: 0.022 m.
+   */
   const NOZZLE_FACE = r8(FLANGE_T + GASKET)
   // concentric and eccentric reducer lengths (EN 10253-2): DN50 x 40, DN80 x 50, DN100 x 80
   const REDUCER_LEN = { '50x40': 0.076, '80x50': 0.09, '100x80': 0.102 }
@@ -1184,7 +1187,7 @@ const WTP_PIPING = (() => {
    * gaskets. wtpVisuals adds them to PLANT_MATERIALS. Example: { id: 'paintRaw', ... } is the green raw-water paint.
    */
   const PIPING_MATERIALS = [
-    ...Object.entries(PAINT).map(([id, color]) => ({ id, albedo: 'texPaintWear', triplanar: { space: 'world', scale: 2.2, boost: 1.08 }, color, metalness: 0.05, roughness: 0.52 })),
+    ...Object.entries(PAINT).map(([id, color]) => ({ id, albedo: 'texPaintWear', triplanar: { space: 'world', scale: 1.2, boost: 1.1 }, color, metalness: 0.05, roughness: 0.52 })),
     { id: 'pvcHypo', color: [0.9, 0.42, 0.03], metalness: 0, roughness: 0.36 },
     { id: 'pvcGrey', color: [0.32, 0.34, 0.36], metalness: 0, roughness: 0.4 },
     { id: 'boltZinc', albedo: 'texStainless', triplanar: { space: 'object', scale: 20 }, color: [0.72, 0.72, 0.68], metalness: 0.85, roughness: 0.38 },
@@ -1193,6 +1196,8 @@ const WTP_PIPING = (() => {
 
   // ---- vectors -------------------------------------------------------------------------------------------------------
 
+  // Vector helpers on [x, y, z] arrays: add(a, b), sub(a, b), mul(a, s), dot(a, b), cross(a, b), len(a), unit(a).
+  // Example: unit([3, 0, 4]) is [0.6, 0, 0.8].
   const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
   const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s]
@@ -1229,27 +1234,39 @@ const WTP_PIPING = (() => {
     return v8(q)
   }
 
-  /** The rotation that turns local +Y onto the unit vector `a`. Example: yTo([1,0,0]) lays a Y-axis flange along X. */
+  /**
+   * The rotation that turns local +Y onto a unit vector, for laying a Y-axis template (flange, stud, weld bead) along
+   * a pipe. In: the unit vector `a`. Out: a quaternion [x, y, z, w]. Example: yTo([1, 0, 0]) lays a flange along X.
+   */
   function yTo(a) {
     const ref = Math.abs(a[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]
     const ez = unit(cross(ref, a))
     return basisQuat(cross(a, ez), a, ez)
   }
 
-  /** Two unit vectors square to `a`, for laying bolts round a flange: the first is vertical on a horizontal pipe. */
+  /**
+   * Two unit vectors square to a pipe axis and to each other, for laying bolts round a flange.
+   * In: the unit axis `a`. Out: [u, v]; u is vertical on a horizontal pipe. Example: across([1, 0, 0]) is [Y, Z].
+   */
   function across(a) {
     const u = Math.abs(a[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]
     return [u, cross(a, u)]
   }
 
-  /** A round section for g.sweep or g.loft: [up, width] pairs counter-clockwise, centred `up0` up. */
+  /**
+   * A round section for g.sweep or g.loft. In: the radius, the facet count, how far up its centre sits (an eccentric
+   * reducer's small end). Out: [up, width] pairs, counter-clockwise. Example: circle(0.03015) is a DN50 pipe's section.
+   */
   function circle(r, n = 24, up0 = 0) {
     const out = []
     for (let i = 0; i < n; i++) out.push([r8(up0 + r * Math.cos((2 * PI * i) / n)), r8(r * Math.sin((2 * PI * i) / n))])
     return out
   }
 
-  /** The axis letter ('x', 'y' or 'z') a straight, axis-aligned leg runs along. */
+  /**
+   * The axis a straight, axis-aligned leg runs along. In: the leg's direction vector. Out: 'x', 'y' or 'z'.
+   * Example: axisOf([0, -0.4, 0]) is 'y', for g.cylinder's `axis` option.
+   */
   function axisOf(d) {
     const a = [Math.abs(d[0]), Math.abs(d[1]), Math.abs(d[2])]
     return a[0] > a[1] && a[0] > a[2] ? 'x' : a[1] > a[2] ? 'y' : 'z'
@@ -1285,7 +1302,10 @@ const WTP_PIPING = (() => {
     return { straights, arcs }
   }
 
-  /** Points along an elbow's centreline, from its leg-in tangent to its leg-out tangent. */
+  /**
+   * Points along an elbow's centreline, for sweeping the elbow. In: an arc from legs(), the point count less one.
+   * Out: [x, y, z] points from the incoming leg's tangent point to the outgoing one's. Example: arcPoints(arcs[0]).
+   */
   function arcPoints(arc, seg = 10) {
     const out = []
     for (let s = 0; s <= seg; s++) {
@@ -1295,13 +1315,14 @@ const WTP_PIPING = (() => {
     return out
   }
 
-  /** The point a fraction `t` along a straight leg. */
+  /** The point a fraction of the way along a segment. In: its ends a, b and t (0..1). Out: [x, y, z]. Example: along(a, b, 0.5) is the middle. */
   const along = (a, b, t) => add(a, mul(sub(b, a), t))
 
   /**
    * One end of a flanged joint: whether this code draws it, its size and paint, and how far its back face stands
    * from the gasket plane (for the bolts). In: the DN, the paint, options { draw, D (outside diameter, when it must
-   * match a bought-in item's flange), back (an outside item's flange thickness) }. Out: a side record.
+   * match a bought-in item's flange), back (an outside item's flange thickness), slip }. Out: a side record.
+   * Example: side(50, 'paintRaw', { draw: false, back: 0.02 }) is a gate valve's own flange.
    */
   function side(dn, mat, o = {}) {
     // o.slip: a slip-on flange (no hub), where an elbow follows the flange too closely for a weld neck
@@ -1621,7 +1642,7 @@ const WTP_PIPING = (() => {
       const r = plan.runs.find((q) => q.id === m.run)
       const spec = PIPE_DN[r.dn]
       const size = m.size ?? markerSize(r.dn)
-      const axis = axisAt(r, m.c)
+      const axis = axisOf(flowAt(r, m.c))
       // the marker's white backing band round the pipe, the label plate on its front
       cyl('white', spec.od / 2 + 0.0015, size[0] + 0.03, m.c, axis, 24)
     }
@@ -1630,26 +1651,18 @@ const WTP_PIPING = (() => {
     return [...banks.values()]
   }
 
-  /** A marker plate's [width, height] by line size: the text a little over half the pipe's diameter high. */
+  /**
+   * A line marker plate's size by line size: the text a little over half the pipe's diameter high.
+   * In: the DN. Out: [width, height] in metres. Example: markerSize(80) is [0.42, 0.05].
+   */
   function markerSize(dn) {
     return dn >= 80 ? [0.42, 0.05] : [0.36, 0.036]
   }
 
-  /** The axis letter of the run's straight leg that holds point `c`. */
-  function axisAt(r, c) {
-    for (let i = 0; i + 1 < r.pts.length; i++) {
-      const a = r.pts[i]
-      const b = r.pts[i + 1]
-      const d = sub(b, a)
-      const t = dot(sub(c, a), d) / dot(d, d)
-      if (t >= 0 && t <= 1 && len(sub(along(a, b, t), c)) < 1e-6) return axisOf(d)
-    }
-    throw new Error(`wtpPiping: marker at ${c} is not on run ${r.id}`)
-  }
-
   /**
    * One run: its straight lengths (less the stretches inline items fill), long-radius or socket elbows, and a weld bead
-   * at each butt weld (or a socket on the PVC). In: builder, bucket helper, instancer, the run.
+   * at each butt weld (or a socket on the PVC), plus the PVC unions and ball valve. In: builder, bucket helper,
+   * instancer, the run. Out: nothing; adds to the buckets and instances. Example: drawRun(g, put, inst, rw101).
    */
   function drawRun(g, put, inst, r) {
     const spec = PIPE_DN[r.dn]
@@ -1674,25 +1687,15 @@ const WTP_PIPING = (() => {
     }
     for (const u of r.unions ?? []) {
       const d = AXIS[axisOf(sub(r.pts[1], r.pts[0]))]
-      inst('union15', r.mat, () => g.merge(g.cylinder(R + 0.009, 0.022, [0, 0, 0], { segments: 8 }), g.cylinder(R + 0.006, 0.036, [0, 0, 0], { segments: 16 })), u, yTo(axisAtPoint(r, u) ?? d))
+      inst('union15', r.mat, () => g.merge(g.cylinder(R + 0.009, 0.022, [0, 0, 0], { segments: 8 }), g.cylinder(R + 0.006, 0.036, [0, 0, 0], { segments: 16 })), u, yTo(legThrough(r, u) ?? d))
     }
-    if (r.ballValve) pvcBallValve(g, put, r.ballValve, axisAtPoint(r, r.ballValve))
-  }
-
-  /** The unit direction of the run's leg through point `p`, or null. */
-  function axisAtPoint(r, p) {
-    for (let i = 0; i + 1 < r.pts.length; i++) {
-      const a = r.pts[i]
-      const d = sub(r.pts[i + 1], a)
-      const t = dot(sub(p, a), d) / dot(d, d)
-      if (t >= 0 && t <= 1 && len(sub(along(a, r.pts[i + 1], t), p)) < 1e-6) return AXIS[axisOf(d)]
-    }
-    return null
+    if (r.ballValve) pvcBallValve(g, put, r.ballValve, legThrough(r, r.ballValve))
   }
 
   /**
    * The parts of a straight leg the pipe is drawn on: the leg less every gap (an inline item's span) lying on it.
    * In: the leg's ends, the run's gaps as [from, to] point pairs. Out: [[from, to]] stretches.
+   * Example: the discharge's horizontal leg less FT-101's 240 mm gap is two stretches.
    */
   function openStretches(a, b, gaps) {
     const d = sub(b, a)
@@ -1718,7 +1721,11 @@ const WTP_PIPING = (() => {
     return out
   }
 
-  /** An equal tee's three butt welds; the branch run itself starts on the main's centreline. */
+  /**
+   * An equal tee's three butt welds (the branch run itself starts on the main's centreline).
+   * In: the builder, the instancer, { c (centre), main (axis letter), branch (unit vector), dn, mat, branchMat }.
+   * Out: nothing; adds weld-bead instances. Example: the filter-to-waste branch off the filtered-water line.
+   */
   function drawTee(g, inst, t) {
     const spec = PIPE_DN[t.dn]
     const C = 0.064 // DN50 equal tee, centre to end (EN 10253)
@@ -1730,7 +1737,7 @@ const WTP_PIPING = (() => {
   /**
    * A weld-neck flange, as a unit template: raised face up at y = 0, the plate and the tapered hub below it.
    * In: the builder, the DN (hub and neck), the outside diameter, slip (a slip-on: a short fillet weld, no hub).
-   * Out: a closed lathe.
+   * Out: a closed lathe. Example: flangeDesc(g, 50, 0.165, false) is a DN50 PN16 weld-neck flange.
    */
   function flangeDesc(g, dn, D, slip) {
     const s = PIPE_DN[dn]
@@ -1741,7 +1748,11 @@ const WTP_PIPING = (() => {
     ], { segments: 40 })
   }
 
-  /** A flanged joint: our flange(s), the gasket, and the studs with a nut at each end, all instanced. */
+  /**
+   * Draw a flanged joint from joint(): our flange(s), the gasket, and the studs with a nut at each end, all instanced.
+   * In: the builder, the instancer, the joint record. Out: nothing; adds instances.
+   * Example: drawJoint(g, inst, plan.joints[0]) bolts T-101's outlet nozzle to HV-101.
+   */
   function drawJoint(g, inst, j) {
     const { c, a, A, B } = j
     if (A.draw) inst(`flange${A.dn}-${A.D}-${A.slip}`, A.mat, () => flangeDesc(g, A.dn, A.D, A.slip), sub(c, mul(a, GASKET / 2)), yTo(a))
@@ -1767,7 +1778,7 @@ const WTP_PIPING = (() => {
   /**
    * A reducer: concentric (a cone) or eccentric with its flat side up (the small end's centre lifted `eccentric`).
    * In: builder, bucket helper, { from (small end centre, on the large end's axis line for an eccentric one), to,
-   * rs, rl, eccentric, mat }.
+   * rs, rl, eccentric, mat }. Out: nothing; adds to the buckets. Example: P-101's DN80 x DN50 suction reducer.
    */
   function drawReducer(g, put, rd) {
     const d = sub(rd.to, rd.from)
@@ -1788,6 +1799,7 @@ const WTP_PIPING = (() => {
   /**
    * A U-bolt clamp, as a template: the pipe along local Z, the support it bolts to below (-Y), the rod arched over the
    * pipe with a nut on each leg under the support. In: builder, DN. Out: a merged desc.
+   * Example: uBoltDesc(g, 80) is the clamp every DN80 stand and bracket instances.
    */
   function uBoltDesc(g, dn) {
     const R = PIPE_DN[dn].od / 2
@@ -1801,7 +1813,10 @@ const WTP_PIPING = (() => {
     return g.merge(g.sweep(circle(rod, 8), path.map(v8), { caps: true, frame: 'transport' }), nut(ru), nut(-ru))
   }
 
-  /** The clamp's turn for a pipe along `pipeAxis` resting on a support that lies the unit way `w` from it. */
+  /**
+   * How to turn the U-bolt template for a pipe resting on a support. In: the pipe's axis letter, the unit way `w` from
+   * the pipe to the support. Out: a quaternion. Example: clampQuat('x', [0, -1, 0]) for a floor stand under an X run.
+   */
   function clampQuat(pipeAxis, w) {
     const ez = AXIS[pipeAxis]
     const ey = mul(w, -1)
@@ -1811,6 +1826,7 @@ const WTP_PIPING = (() => {
   /**
    * A floor stand under a horizontal pipe: base plate with anchors, a square-hollow-section post, a cross plate under
    * the pipe, and the U-bolt. In: builder, bucket helper, instancer, { c (pipe centre), axis, dn }.
+   * Out: nothing; adds to the buckets and instances. Example: the stand under the discharge between PT-101 and FT-101.
    */
   function floorStand(g, put, inst, s) {
     const R = PIPE_DN[s.dn].od / 2
@@ -1826,7 +1842,11 @@ const WTP_PIPING = (() => {
     inst(`ubolt${s.dn}`, 'galv', () => uBoltDesc(g, s.dn), s.c, clampQuat(s.axis, [0, -1, 0]))
   }
 
-  /** A dummy leg: a pipe stub welded under an elbow that turns up, down to a base plate on the floor. */
+  /**
+   * A dummy leg: a galvanised pipe stub under an elbow that turns up, down to an anchored base plate.
+   * In: the bucket helper, the builder, { c (the elbow's corner), dn }. Out: nothing; adds to the buckets.
+   * Example: the leg under the filtered-water riser's foot beside T-301.
+   */
   function dummyLegAt(put, g, s) {
     const R = PIPE_DN[s.dn].od / 2
     const [x, y, z] = s.c
@@ -1841,6 +1861,7 @@ const WTP_PIPING = (() => {
   /**
    * A bracket from a wall, tank shell or post: a square arm from the wall plate to the pipe, and its U-bolt (or a
    * plastic pipe clip on the PVC). In: builder, bucket helper, instancer, { c, pipeAxis, w, dist, dn, clip, post }.
+   * Out: nothing; adds to the buckets and instances. Example: the brackets holding the filtered riser to T-301.
    */
   function wallBracket(g, put, inst, b) {
     const R = PIPE_DN[b.dn].od / 2
@@ -1866,7 +1887,8 @@ const WTP_PIPING = (() => {
 
   /**
    * A DN15 vent (on the pipe's top) or drain (underneath): a nipple, a ball valve with its lever, and a plug.
-   * In: builder, bucket helper, { c (pipe centre), dir (+1 up, -1 down), od }.
+   * In: builder, bucket helper, { c (pipe centre), dir (+1 up, -1 down), od }. Out: nothing; adds to the buckets.
+   * Example: the drain under the backwash supply's low leg.
    */
   function smallValve(g, put, v) {
     const s = v.dir
@@ -1878,7 +1900,10 @@ const WTP_PIPING = (() => {
     put('galv', g.cylinder(0.012, 0.014, at(0.095), { segments: 6 }))
   }
 
-  /** A PVC-U ball valve with its red handle, on a run along `d`. */
+  /**
+   * A PVC-U ball valve with its red handle. In: the builder, the bucket helper, its centre, the run's unit direction.
+   * Out: nothing; adds to the buckets. Example: the isolating valve on the dosing line above P-302.
+   */
   function pvcBallValve(g, put, p, d) {
     const ax = axisOf(d)
     put('pvcGrey', g.cylinder(0.024, 0.07, v8(p), { axis: ax, segments: 16 }))
@@ -1889,6 +1914,7 @@ const WTP_PIPING = (() => {
   /**
    * The hypochlorite line's supports: the strut post on the skid, the galvanised angle tray it crosses the gap to
    * T-301 on, the roof stand, and the stainless injection quill. In: builder, bucket helper, box helper, the plan's hypo.
+   * Out: nothing; adds to the buckets.
    */
   function hypoSupports(g, put, box, h) {
     const { post, tray, roofStand, quill } = h
@@ -1908,7 +1934,10 @@ const WTP_PIPING = (() => {
     put('stainless', g.cylinder(0.038, 0.012, v8([quill[0], quill[1] + 0.006, quill[2]]), { segments: 6 }))
   }
 
-  /** The drain tundish the two waste lines discharge into, over its floor drain, with an air break above it. */
+  /**
+   * The drain tundish the two waste lines discharge into, on three legs over its floor drain, with an air break above.
+   * In: the builder, the bucket helper, its foot [x, y, z]. Out: nothing; adds to the buckets.
+   */
   function tundish(g, put, t) {
     const [tx, , tz] = t
     put('galv', g.lathe([[0, 0.04], [0.04, 0.04], [0.14, 0.3], [0, 0.3]], { segments: 24, center: [tx, 0, tz] }))
@@ -1953,15 +1982,30 @@ const WTP_PIPING = (() => {
     })
   }
 
-  /** The flow direction (unit) of the run's leg through point `c`. */
-  function flowAt(r, c) {
+  /**
+   * The unit flow direction of the run's straight leg that holds point `p`, or null when `p` is on none.
+   * In: a run from pipingPlan, a part-local point. Out: [x, y, z] or null.
+   * Example: legThrough(rw103, [-2.56, 1.15, 0]) is [1, 0, 0], the discharge running toward F-201.
+   */
+  function legThrough(r, p) {
     for (let i = 0; i + 1 < r.pts.length; i++) {
       const a = r.pts[i]
       const d = sub(r.pts[i + 1], a)
-      const t = dot(sub(c, a), d) / dot(d, d)
-      if (t >= 0 && t <= 1 && len(sub(along(a, r.pts[i + 1], t), c)) < 1e-6) return unit(d)
+      const t = dot(sub(p, a), d) / dot(d, d)
+      if (t >= 0 && t <= 1 && len(sub(along(a, r.pts[i + 1], t), p)) < 1e-6) return unit(d)
     }
-    throw new Error(`wtpPiping: marker at ${c} is not on run ${r.id}`)
+    return null
+  }
+
+  /**
+   * The flow direction at a line marker, which must sit on the run's straight pipe.
+   * In: a run, the marker's centre. Out: the unit direction; throws if the marker is off the run (a layout error).
+   * Example: flowAt(bw302, [0.3, 1.4, 1.35]) is [-1, 0, 0], so its label reads "← BACKWASH WATER ...".
+   */
+  function flowAt(r, c) {
+    const d = legThrough(r, c)
+    if (!d) throw new Error(`wtpPiping: marker at ${c} is not on run ${r.id}`)
+    return d
   }
 
   return { PIPE_DN, NOZZLE_FACE, PIPING_MATERIALS, eccentricRise, pipingPlan, pipingGeometry, pipingLinks }
