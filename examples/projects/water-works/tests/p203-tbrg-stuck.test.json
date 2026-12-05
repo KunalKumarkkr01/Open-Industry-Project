@@ -1,0 +1,29 @@
+{
+  "name": "P203_TBRG stuck at 40 C on the wash-only schedule: no TBRG alarm, P-203 healthy, the washes run normally",
+  "duration": 86400,
+  "inputs": [
+    {"at": 0, "tag": "PLC02::RUN_MAX_H", "value": 4},
+    {"at": 0, "tag": "PLC02::BW_GAP_H", "value": 1},
+    {"at": 0, "tag": "PLC02::BW_OWN_GAP_H", "value": 2},
+    {"at": 0, "tag": "SIM_DEPOSIT_A0", "value": 0.001},
+    {"at": 0, "tag": "SIM_DEPOSIT_B0", "value": 0.087},
+    {"at": 0, "tag": "PLC02::INIT_BW_RUN_H_A", "value": 0},
+    {"at": 0, "tag": "PLC02::INIT_BW_RUN_H_B", "value": 2},
+    {"at": 0, "tag": "PLC02::INIT_BW_SINCE_H", "value": 0}
+  ],
+  "faults": [
+    {"at": 600, "kind": "sensorStuck", "tag": "PLC02::P203_TBRG", "value": 40}
+  ],
+  "checks": [
+    {"always": true, "tag": "PLC02::ALM_P203_TBRG_HI", "equals": false},
+    {"always": true, "from": 1, "tag": "TRUTH_P203_HEALTH", "equals": 0},
+    {"always": true, "from": 60, "tag": "ALM_ANY", "equals": false},
+    {"always": true, "from": 60, "tag": "PLC02::ALM_ANY", "equals": false},
+    {"always": true, "from": 60, "tag": "PLC03::ALM_ANY", "equals": false},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

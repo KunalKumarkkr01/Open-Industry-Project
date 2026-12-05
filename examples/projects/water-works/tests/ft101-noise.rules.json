@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "P101A_SPEED_SP standard deviation at most 3 % over 900-3600 s", "kind": "stdev", "tag": "P101A_SPEED_SP", "from": 900, "to": 3600, "max": 3}
+  ]
+}

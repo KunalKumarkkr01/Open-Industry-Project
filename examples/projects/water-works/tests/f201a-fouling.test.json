@@ -1,0 +1,25 @@
+{
+  "name": "F-201A media fouling, 48 h in service, on the wash-only schedule: the clean head loss per unit flow rises wash to wash; B unchanged",
+  "duration": 172800,
+  "inputs": [
+    {"at": 0, "tag": "PLC02::RUN_MAX_H", "value": 4},
+    {"at": 0, "tag": "PLC02::BW_GAP_H", "value": 1},
+    {"at": 0, "tag": "PLC02::BW_OWN_GAP_H", "value": 2},
+    {"at": 0, "tag": "SIM_DEPOSIT_A0", "value": 0.001},
+    {"at": 0, "tag": "SIM_DEPOSIT_B0", "value": 0.087},
+    {"at": 0, "tag": "PLC02::INIT_BW_RUN_H_A", "value": 0},
+    {"at": 0, "tag": "PLC02::INIT_BW_RUN_H_B", "value": 2},
+    {"at": 0, "tag": "PLC02::INIT_BW_SINCE_H", "value": 0},
+    {"at": 0, "tag": "SIM_F201A_FOULING_LIFE_H", "value": 48}
+  ],
+  "faults": [
+    {"at": 600, "kind": "equipmentFault", "tag": "SIM_F201A_FOULING", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

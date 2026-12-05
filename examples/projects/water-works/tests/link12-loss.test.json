@@ -1,0 +1,23 @@
+{
+  "name": "Link 12 lost (hold): the intake limit falls back to 36 (FT101 <= 38 after 60 s), no intake trip; recovery",
+  "duration": 10800,
+  "faults": [
+    {"at": 3600, "until": 7200, "kind": "commsLoss", "part": "link12", "inputs": "hold", "outputs": "hold"}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 3599, "tag": "ALM_LINK12", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3607, "tag": "ALM_LINK12", "equals": true},
+    {"always": true, "from": 7210, "tag": "ALM_LINK12", "equals": false},
+    {"always": true, "from": 60, "until": 3599, "tag": "PLC02::ALM_LINK12", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3607, "tag": "PLC02::ALM_LINK12", "equals": true},
+    {"always": true, "from": 7210, "tag": "PLC02::ALM_LINK12", "equals": false},
+    {"always": true, "from": 3660, "until": 7200, "tag": "FT101", "max": 38},
+    {"always": true, "tag": "ALM_P101A_TRIP", "equals": false},
+    {"always": true, "from": 600, "tag": "P101A_RUNNING", "equals": true},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

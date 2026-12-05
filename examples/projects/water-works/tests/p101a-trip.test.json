@@ -1,0 +1,22 @@
+{
+  "name": "P-101A trips: B runs within 5 s, FT101 back within 5 % in 120 s, RESET clears the trip, A becomes standby",
+  "duration": 5400,
+  "inputs": [
+    {"at": 3600, "tag": "RESET", "value": true},
+    {"at": 3601, "tag": "RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 1800, "until": 3590, "kind": "equipmentFault", "tag": "SIM_P101A_TRIP", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "from": 600, "until": 1799, "tag": "P101_DUTY_IS_A", "equals": true},
+    {"eventually": true, "from": 1800, "until": 1806, "tag": "ALM_P101A_TRIP", "equals": true},
+    {"eventually": true, "from": 1800, "until": 1805, "tag": "P101B_RUNNING", "equals": true},
+    {"eventually": true, "from": 1800, "until": 1806, "tag": "ALM_P101_CHANGEOVER", "equals": true},
+    {"always": true, "from": 1870, "tag": "ALM_P101_CHANGEOVER", "equals": false},
+    {"always": true, "from": 3602, "tag": "ALM_P101A_TRIP", "equals": false},
+    {"always": true, "from": 1810, "tag": "P101_DUTY_IS_A", "equals": false},
+    {"always": true, "from": 1810, "tag": "P101B_RUNNING", "equals": true},
+    {"always": true, "tag": "ALM_P101_BOTH_FAILED", "equals": false}
+  ]
+}

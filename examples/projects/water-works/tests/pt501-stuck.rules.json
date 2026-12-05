@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"name": "the duty speed holds (sd under 0.01 %)", "kind": "stdev", "tag": "PLC03::P501A_SPEED_SP", "from": 700, "to": 21500, "max": 0.01},
+    {"name": "the true pressure stays within 3-5 bar", "kind": "whileThen", "when": {"tag": "fault:sensorStuck:PLC03::PT501", "op": "==", "value": 1}, "then": [{"tag": "PLC03::PT501__true", "op": ">=", "value": 3},{"tag": "PLC03::PT501__true", "op": "<=", "value": 5}]}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Raw turbidity 40 NTU: ALM_AIT101_HH after 10 min stops the intake; restart after 10 min below 25 NTU",
+  "duration": 7200,
+  "inputs": [
+    {"at": 0, "tag": "SIM_RAW_TURBIDITY", "value": 5},
+    {"at": 600, "tag": "SIM_RAW_TURBIDITY", "value": 40},
+    {"at": 3000, "tag": "SIM_RAW_TURBIDITY", "value": 5}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 1199, "tag": "ALM_AIT101_HH", "equals": false},
+    {"eventually": true, "from": 1200, "until": 1300, "tag": "ALM_AIT101_HH", "equals": true},
+    {"eventually": true, "from": 3600, "until": 4200, "tag": "P101A_RUN", "equals": true},
+    {"at": 7200, "tag": "ALM_AIT101_HH", "equals": false},
+    {"at": 7200, "tag": "P101A_RUNNING", "equals": true},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

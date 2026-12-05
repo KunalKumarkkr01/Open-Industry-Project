@@ -1,0 +1,17 @@
+{
+  "name": "Both hypochlorite pumps trip: disinfection failed stops the intake within 5 s; the high-lift pumps keep supplying chlorinated water",
+  "duration": 28800,
+  "faults": [
+    {"at": 1800, "kind": "equipmentFault", "tag": "SIM_P401A_TRIP", "from": 1, "to": 1, "rampSeconds": 0.001},
+    {"at": 1900, "kind": "equipmentFault", "tag": "SIM_P401B_TRIP", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"eventually": true, "from": 1900, "until": 1915, "tag": "PLC03::ALM_P401_BOTH_FAILED", "equals": true},
+    {"eventually": true, "from": 1900, "until": 1916, "tag": "RX03_DISINF_FAIL", "equals": true},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

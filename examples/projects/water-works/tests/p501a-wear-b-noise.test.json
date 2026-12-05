@@ -1,0 +1,22 @@
+{
+  "name": "P-501A bearing wear with noise on P501B_VIB_HF: B stays healthy, A labels as in p501a-bearing",
+  "duration": 86400,
+  "inputs": [
+    {"at": 0, "tag": "SIM_P501A_BEARING_LIFE_H", "value": 12},
+    {"at": 0, "tag": "PLC03::ROTATE_H", "value": 2}
+  ],
+  "faults": [
+    {"at": 600, "kind": "equipmentFault", "tag": "SIM_P501A_BEARING", "from": 1, "to": 1, "rampSeconds": 0.001},
+    {"at": 600, "kind": "sensorNoise", "tag": "PLC03::P501B_VIB_HF", "sigma": 0.2, "seed": 1}
+  ],
+  "checks": [
+    {"always": true, "from": 1, "tag": "TRUTH_P501B_HEALTH", "equals": 0},
+    {"always": true, "tag": "PLC03::ALM_P501B_HF_HI", "equals": false},
+    {"always": true, "tag": "PLC03::ALM_P501B_TRIP", "equals": false},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

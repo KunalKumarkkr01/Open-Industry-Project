@@ -1,0 +1,24 @@
+{
+  "name": "Both filters ask at once: A (higher DPT) first, B waits, B starts at least 2 h after A ends; the limit holds in steps 4-7; each sequence runs 1-9, 0",
+  "duration": 21600,
+  "inputs": [
+    {"at": 0, "tag": "SIM_DEPOSIT_A0", "value": 0.97},
+    {"at": 0, "tag": "SIM_DEPOSIT_B0", "value": 0.6},
+    {"at": 0, "tag": "PLC02::INIT_BW_RUN_H_A", "value": 22.2},
+    {"at": 0, "tag": "PLC02::INIT_BW_RUN_H_B", "value": 13.7},
+    {"at": 0, "tag": "PLC02::INIT_BW_SINCE_H", "value": 13.7},
+    {"at": 600, "tag": "PLC02::BW_FORCE_A", "value": true},
+    {"at": 601, "tag": "PLC02::BW_FORCE_A", "value": false},
+    {"at": 600, "tag": "PLC02::BW_FORCE_B", "value": true},
+    {"at": 601, "tag": "PLC02::BW_FORCE_B", "value": false}
+  ],
+  "checks": [
+    {"eventually": true, "from": 600, "until": 1200, "tag": "PLC02::BW_STEP_A", "equals": 3},
+    {"always": true, "from": 600, "until": 3000, "tag": "PLC02::BW_STEP_B", "max": 1},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

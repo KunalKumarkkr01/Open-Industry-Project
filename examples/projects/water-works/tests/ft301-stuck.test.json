@@ -1,0 +1,14 @@
+{
+  "name": "FT301 stuck: the chlorine trim compensates within 30 min, AIT402 within 0.5-1.5; recovery",
+  "duration": 18000,
+  "inputs": [
+    {"at": 14460, "tag": "PLC03::RESET", "value": true},
+    {"at": 14461, "tag": "PLC03::RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 600, "until": 14400, "kind": "sensorStuck", "tag": "PLC03::FT301"}
+  ],
+  "checks": [
+    {"always": true, "from": 600, "tag": "PLC03::AIT402", "min": 0.5, "max": 1.5}
+  ]
+}

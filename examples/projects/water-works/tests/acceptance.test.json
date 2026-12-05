@@ -1,0 +1,38 @@
+{
+  "name": "Acceptance (v2-style mix): LT101 break, P-101A wear to its alarms, link 23 lost, P-501A trip; labels and TRUTH_ columns in the 1 Hz CSV",
+  "duration": 7200,
+  "inputs": [
+    {"at": 0, "tag": "SIM_P101A_BEARING_W0", "value": 0.5},
+    {"at": 0, "tag": "SIM_P101A_BEARING_LIFE_H", "value": 0.5},
+    {"at": 660, "tag": "RESET", "value": true},
+    {"at": 661, "tag": "RESET", "value": false}
+  ],
+  "faults": [
+    {"at": 600, "until": 660, "kind": "sensorDisconnect", "tag": "LT101", "lo": 0, "hi": 100},
+    {"at": 900, "kind": "equipmentFault", "tag": "SIM_P101A_BEARING", "from": 1, "to": 1, "rampSeconds": 0.001},
+    {"at": 2400, "until": 3000, "kind": "commsLoss", "part": "link23", "inputs": "hold", "outputs": "hold"},
+    {"at": 3600, "kind": "equipmentFault", "tag": "SIM_P501A_TRIP", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"always": true, "from": 60, "until": 599, "tag": "ALM_ANY", "equals": false},
+    {"always": true, "from": 60, "until": 599, "tag": "PLC02::ALM_ANY", "equals": false},
+    {"always": true, "from": 60, "until": 599, "tag": "PLC03::ALM_ANY", "equals": false},
+    {"always": true, "from": 605, "until": 660, "tag": "XV101_OPEN", "equals": false},
+    {"always": true, "from": 662, "tag": "ALM_LT101_FAULT", "equals": false},
+    {"eventually": true, "from": 900, "until": 1000, "tag": "ALM_P101A_HF_HI", "equals": true},
+    {"eventually": true, "from": 1140, "until": 1320, "tag": "ALM_P101A_VIB_HI", "equals": true},
+    {"always": true, "from": 60, "until": 2399, "tag": "PLC02::ALM_LINK23", "equals": false},
+    {"eventually": true, "from": 2400, "until": 2407, "tag": "PLC02::ALM_LINK23", "equals": true},
+    {"always": true, "from": 3010, "tag": "PLC02::ALM_LINK23", "equals": false},
+    {"always": true, "from": 60, "until": 2399, "tag": "PLC03::ALM_LINK23", "equals": false},
+    {"eventually": true, "from": 2400, "until": 2407, "tag": "PLC03::ALM_LINK23", "equals": true},
+    {"always": true, "from": 3010, "tag": "PLC03::ALM_LINK23", "equals": false},
+    {"eventually": true, "from": 3600, "until": 3605, "tag": "PLC03::P501B_RUNNING", "equals": true},
+    {"always": true, "from": 3600, "tag": "PLC03::PT501", "min": 2.8},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

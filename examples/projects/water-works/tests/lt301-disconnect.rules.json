@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "TX_PROD_SP held at its last good value for 600 s", "kind": "withinAcross", "tag": "PLC03::TX_PROD_SP", "at": [599,900,1195], "relTolerance": 0.001}
+  ]
+}

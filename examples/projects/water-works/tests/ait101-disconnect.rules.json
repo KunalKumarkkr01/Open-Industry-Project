@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "P102_SPEED_SP flow-paced at the last good dose (10 mg/L: 10/32 x FT101 +-5 %)", "kind": "whileThen", "when": {"tag": "fault:sensorDisconnect:AIT101", "op": "==", "value": 1}, "then": [{"tag": "P102_SPEED_SP", "op": ">=", "value": {"tag": "FT101", "scale": 0.296875}},{"tag": "P102_SPEED_SP", "op": "<=", "value": {"tag": "FT101", "scale": 0.328125}}], "from": 610}
+  ]
+}

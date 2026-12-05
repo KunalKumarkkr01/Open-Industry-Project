@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"name": "LT301 falls from 1900 to 15000 s", "kind": "fallsBetween", "tag": "PLC03::LT301", "t1": 1900, "t2": 15000, "window": 60},
+    {"name": "both P-501 stopped while ALM_LT301_LL_SW stands", "kind": "whileThen", "when": [{"tag": "PLC03::ALM_LT301_LL_SW", "op": "==", "value": true},{"tag": "PLC03::ALM_LT301_LL_SW", "op": "==", "value": 0, "change": 2}], "then": [{"tag": "PLC03::P501A_RUN", "op": "==", "value": false},{"tag": "PLC03::P501B_RUN", "op": "==", "value": false}]}
+  ]
+}

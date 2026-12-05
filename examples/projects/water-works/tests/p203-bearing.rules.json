@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {"name": "P203_VIB_HF 300 s into each run rises run to run once w > 0.1", "kind": "risesAcrossStarts", "tag": "PLC02::P203_VIB_HF", "anchor": {"tag": "PLC02::P203_RUNNING", "op": "==", "value": true}, "offset": 300, "window": 60, "from": 21600, "minStarts": 3},
+    {"name": "TRUTH_P203_RUL_H falls only while P203 runs (one second of running hours)", "kind": "changeWhile", "tag": "TRUTH_P203_RUL_H", "when": {"tag": "PLC02::P203_RUNNING", "op": "==", "value": false}, "direction": "flat", "tolerance": 0.0002777777777777778, "from": 1},
+    {"name": "no P203 signature while it is stopped: VIB_HF at most its healthy 0.3 g", "kind": "whileThen", "when": [{"tag": "PLC02::P203_RUNNING", "op": "==", "value": false},{"tag": "PLC02::P203_RUNNING", "op": "==", "value": 0, "change": 5}], "then": {"tag": "PLC02::P203_VIB_HF", "op": "<=", "value": 0.3}, "from": 600},
+    {"name": "TRUTH_P203_HEALTH goes 0 -> 1 -> 2", "kind": "sequence", "tag": "TRUTH_P203_HEALTH", "values": [0,1,2], "from": 1},
+    {"name": "after a P-203 trip no wash runs until maintenance (R15)", "kind": "whileThen", "when": [{"tag": "PLC02::ALM_P203_TRIP", "op": "==", "value": true},{"tag": "PLC02::ALM_P203_TRIP", "op": "==", "value": 0, "change": 2}], "then": {"tag": "PLC02::P203_RUNNING", "op": "==", "value": false}, "minRows": 0},
+    {"name": "a P-203 vibration trip sends the filter to step 10", "kind": "atStarts", "anchor": {"tag": "PLC02::ALM_P203_TRIP", "op": "==", "value": true}, "offset": 2, "then": {"any": [{"tag": "PLC02::ALM_BW_ABORT_A", "op": "==", "value": true},{"tag": "PLC02::ALM_BW_ABORT_B", "op": "==", "value": true}]}, "minStarts": 0},
+    {"name": "TRUTH_P203_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P203_HEALTH", "wear": ["TRUTH_P203_BEARING"], "from": 1},
+    {"name": "TRUTH_P203_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P203_RUL_H", "runh": "TRUTH_P203_RUNH", "tolerance": 0.001, "from": 1}
+  ]
+}

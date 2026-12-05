@@ -1,0 +1,19 @@
+{
+  "name": "P-101B bearing wear with ROTATE_H 2: wear grows only while B runs; the signature only while B is duty; RUNH about half the time",
+  "duration": 172800,
+  "inputs": [
+    {"at": 0, "tag": "SIM_P101B_BEARING_LIFE_H", "value": 12},
+    {"at": 0, "tag": "ROTATE_H", "value": 2}
+  ],
+  "faults": [
+    {"at": 600, "kind": "equipmentFault", "tag": "SIM_P101B_BEARING", "from": 1, "to": 1, "rampSeconds": 0.001}
+  ],
+  "checks": [
+    {"at": 57000, "tag": "TRUTH_P101B_RUNH", "min": 7.12, "max": 8.71},
+    {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
+    {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0}
+  ]
+}

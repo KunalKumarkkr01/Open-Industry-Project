@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "P101B_VIB_VEL__true steady while B runs (sd at most 0.2 mm/s)", "kind": "stdev", "tag": "P101B_VIB_VEL__true", "when": [{"tag": "P101B_RUNNING", "op": "==", "value": true},{"tag": "P101B_RUNNING", "op": "==", "value": 0, "change": 60}], "max": 0.2, "from": 600, "to": 43200}
+  ]
+}
