@@ -111,6 +111,7 @@ simplified and recompressed) as ASSETS.md describes:
   <https://sketchfab.com/3d-models/none-1745c92e50b441c6bf6588e11cdba538>
 - "Wedge gate valve" by Kozlov Maksim, <https://sketchfab.com/3d-models/none-dd989566c71b43a6a7ba44d2ab54146c>
 - "Pressure Gauge Animated" by Insane Ninja, <https://sketchfab.com/3d-models/none-47c5a905482e45f4a9ee5b5ba32e8613>
+  (shown with the project's own dial faces and needle in place of the model's)
 - "Control Panel 2" by yuliya_yulya, <https://sketchfab.com/3d-models/none-f78add99c98f406e97f2f94699c57792>
 
 No licensor endorses this project or its use of their work.

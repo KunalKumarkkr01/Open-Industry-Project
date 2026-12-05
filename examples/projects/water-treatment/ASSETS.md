@@ -13,12 +13,14 @@ two textures are CC0 1.0 (public domain dedication); they ask for no credit and 
 | `c732937e…f249f.glb` | T-101, the raw water tank | "fuel_tank_minecraft" | lenpartya | <https://sketchfab.com/3d-models/none-edcbc21afd074839a288bc034c973e15> | CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>) | 8 KB |
 | `921c694e…6586.glb` | T-302, the 200 l HDPE hypochlorite tank | "Overhead Water tank" | Nodeaxis Interactive | <https://sketchfab.com/3d-models/none-1745c92e50b441c6bf6588e11cdba538> | CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>) | 125 KB |
 | `69cc1703…8c3b.glb` | The hand valves: HV-101 (P-101 suction), HV-102 and HV-202 (pump discharges), HV-203 (P-202 suction), HV-301 (demand outlet) | "Wedge gate valve" | Kozlov Maksim | <https://sketchfab.com/3d-models/none-dd989566c71b43a6a7ba44d2ab54146c> | CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>) | 180 KB |
-| `f3cfcfee…25d5.glb` | The local pressure gauges: on each pump's discharge and on F-201's inlet and outlet | "Pressure Gauge Animated" | Insane Ninja | <https://sketchfab.com/3d-models/none-47c5a905482e45f4a9ee5b5ba32e8613> | CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>) | 56 KB |
+| `f3cfcfee…25d5.glb` | The local pressure gauges: on each pump's discharge and on F-201's inlet and outlet (the case, glass and stem; the plant lays its own dial face over the model's and draws its own needle) | "Pressure Gauge Animated" | Insane Ninja | <https://sketchfab.com/3d-models/none-47c5a905482e45f4a9ee5b5ba32e8613> | CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>) | 56 KB |
 | `ce794205…b7fe.glb` | LCP-01, the local control panel | "Control Panel 2" | yuliya_yulya | <https://sketchfab.com/3d-models/none-f78add99c98f406e97f2f94699c57792> | CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>) | 676 KB |
 | `bc54b4db…4d4f.webp` | Brushed stainless steel: nozzles, flanges, window frames, galvanised and aluminium parts, and the grain under T-101's white paint (tinted) | "Metal 009": <https://ambientcg.com/view?id=Metal009> | ambientCG | ambientCG | CC0 1.0 (<https://ambientcg.com/license>) | 13 KB |
+| `a7210faf…33ae6.webp` | The 0-4 bar dial face of PI-101, PI-201 and PI-203, red from 2 bar | Drawn for the plant by `scripts/wtp/build-gauge-dials.mjs` | this project | this repository | the project's own licence | 13 KB |
+| `63a76dd0…a6f4b6.webp` | The 0-1.6 bar dial face of PI-202, red from 1 bar | Drawn for the plant by `scripts/wtp/build-gauge-dials.mjs` | this project | this repository | the project's own licence | 15 KB |
 | `831e3ac5…ab1b.webp` | Concrete: the floor slab, plinths and the T-301 clear-well's walls and roof | "Concrete 047 A": <https://ambientcg.com/view?id=Concrete047A> | ambientCG | ambientCG | CC0 1.0 (<https://ambientcg.com/license>) | 77 KB |
 
-Total: 2.33 MB.
+Total: 2.36 MB.
 
 ## What was changed
 
@@ -56,8 +58,11 @@ drawn by the rig. Triangle counts are before and after.
   flange; turned so the bore runs along +X, origin on the bore centre. The rig sizes it 1.12 times on the DN65
   backwash line. Textures 512 px.
 - **Pressure gauge** (3,626, unchanged). Scaled to a 100 mm dial facing +Z, origin at the foot of its stem. The dial
-  maker's name was painted out of the dial texture in the dial's own white. Its needle stands where the model left
-  it. Textures 512 px.
+  maker's name was painted out of the dial texture in the dial's own white. Textures 512 px. The model's printed face
+  reads 0-1.6 MPa, on which the plant's 0.5-2 bar would hardly move the needle, so the rig no longer shows it: each
+  gauge link maps the model's `Dial` material to one of the plant's own faces (an EN 837-1 bar scale over 270 degrees,
+  centred on the model's needle pivot, `Needle_3`), hides the model's needle (`Object_12`), and draws a needle of its
+  own on a revolute joint that the part turns to the pressure at that gauge.
 - **Control Panel 2** (19,270 → 14,836). The props were cut: the roll of insulating tape, the screwdriver, two loose
   screws and the plug on its trailing cable. Scaled to 0.6 m wide (0.6 × 0.7 × 0.2 m); origin at the middle of its
   back's bottom edge. The plant mounts it on a galvanised stand with a rain hood. The cabinet's colour map is 1k and
@@ -77,8 +82,12 @@ than the plant's 14.4 × 6.7 m slab, so the project's own building stays the set
 - T-301, the covered concrete clear-well sized from `WTP.T301_AREA_M2` and `WTP.T301_HEIGHT_M`, with its sight
   window, roof hatch, vents, cage ladder and overflow
 - F-201, the painted pressure filter with 2:1 heads, legs, manway, sight glasses and face piping
-- XV-101, XV-201, XV-202, the wafer butterfly valves with rack-and-pinion actuators, limit-switch domes and solenoids
-- the process transmitters (LT, FT, PT, TT, DPT) and the AIT analyser panels
+- XV-101, XV-201, XV-202, the wafer butterfly valves with rack-and-pinion actuators and solenoids
+- the instruments, at the makers' usual sizes (`parts/_shared/wtpInstruments.js`): PT-101 and DPT-201 on valve
+  manifolds with impulse tubing, the FT-101 electromagnetic flow tube and converter, the LT-101 and LT-301 flanged
+  radars, the LT-302 ultrasonic sensor, the TT-101 thermowell and head, the VT-101 accelerometer and its cable, the
+  LSHH-101 and LSHH-301 fork switches, the valve position switch boxes with their turning indicators, the AIT analyser
+  panels, the gauge needles, and the tag plates, tag bubbles and legend
 - the piping (DN50, DN65 backwash, the dosing tubes), flanges, supports and the drain tundish
 - round the downloaded models: the pump plinths, suction reducers, mating flanges and gauge tappings, the coupling
   and fan that turn, T-101's window frame, level scale, roof fittings and ladder, T-302's base and lance, P-302's
