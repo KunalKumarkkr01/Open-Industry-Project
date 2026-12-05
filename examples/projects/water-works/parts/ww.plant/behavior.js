@@ -178,7 +178,7 @@ const WW_NOZZLES = {
   F201A_BACKWASH: { at: [0.15, 3.85, -3.85], dir: [0, 0, 1], dn: 200 },
   F201A_WASTE: { at: [0.75, 3.85, -3.85], dir: [0, 0, 1], dn: 150 },
   F201A_OUTLET: { at: [1.35, 3.85, -3.85], dir: [0, 0, 1], dn: 150 },
-  F201A_DRAIN: { at: [-0.45, 5.2, -3.85], dir: [0, 0, 1], dn: 250 },
+  F201A_DRAIN: { at: [0.9, 5.0, -6.15], dir: [0, 0, -1], dn: 250 },
   F201A_INLET: { at: [0.0, 5.75, -3.85], dir: [0, 0, 1], dn: 150 },
   // the overflow (crest +7.5 in an internal box) out of the back wall, to the works drain
   F201A_OVERFLOW: { at: [1.4, 7.3, -6.15], dir: [0, 0, -1], dn: 150 },
@@ -189,7 +189,7 @@ const WW_NOZZLES = {
   F201B_BACKWASH: { at: [3.15, 3.85, -3.85], dir: [0, 0, 1], dn: 200 },
   F201B_WASTE: { at: [3.75, 3.85, -3.85], dir: [0, 0, 1], dn: 150 },
   F201B_OUTLET: { at: [4.35, 3.85, -3.85], dir: [0, 0, 1], dn: 150 },
-  F201B_DRAIN: { at: [2.55, 5.2, -3.85], dir: [0, 0, 1], dn: 250 },
+  F201B_DRAIN: { at: [3.9, 5.0, -6.15], dir: [0, 0, -1], dn: 250 },
   F201B_INLET: { at: [3.0, 5.75, -3.85], dir: [0, 0, 1], dn: 150 },
   F201B_OVERFLOW: { at: [4.4, 7.3, -6.15], dir: [0, 0, -1], dn: 150 },
   F201B_DP_HI: { at: [4.05, 5.4, -3.85], dir: [0, 0, 1], dn: 15 },
@@ -201,7 +201,7 @@ const WW_NOZZLES = {
   OUTLET_WEIR_BOX_OUT: { at: [-1.6, 3.25, -7.2], dir: [0, -1, 0], dn: 200 },
   // the hypochlorite dose point over the drop (§3.6)
   OUTLET_WEIR_BOX_DOSE: { at: [-1.35, 5.68, -7.0], dir: [0, 1, 0], dn: 15 },
-  FTW_WEIR_BOX_IN: { at: [-1.05, 4.2, -2.9], dir: [1, 0, 0], dn: 150 },
+  FTW_WEIR_BOX_IN: { at: [-1.05, 4.75, -2.9], dir: [1, 0, 0], dn: 150 },
   FTW_WEIR_BOX_OUT: { at: [-2.15, 3.85, -2.9], dir: [-1, 0, 0], dn: 150 },
 
   // ---- T-301 clear-well ----
