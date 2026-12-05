@@ -11,7 +11,9 @@
 
 import { START_SIGMA, WTP, createPlantState, seededRng, stepPlant, transmitterValues, wtpClamp } from '../_shared/wtpPhysics.js'
 // T302_H: the hypochlorite tank's height, which the step turns LT302's level into a water depth with
-import { PLANT_MATERIALS, T302_H, plantGeometry, plantRig } from '../_shared/wtpVisuals.js'
+import { INSTRUMENT_SITE, PLANT_MATERIALS, T302_H, plantGeometry, plantRig } from '../_shared/wtpVisuals.js'
+// the instruments' needles, indicators, LEDs and live tag bubbles (../_shared/wtpInstruments.js)
+import { INSTRUMENT_ASSETS, INSTRUMENT_JOINTS, INSTRUMENT_LAMPS, INSTRUMENT_MATERIALS, INSTRUMENT_PARAMS, createInstrumentDriver } from '../_shared/wtpInstruments.js'
 
 // The transmitters as the contract lists them: tag, unit, what it reports. Each also gets a `<TAG>_Q` quality tag.
 const TRANSMITTERS = [
@@ -97,13 +99,14 @@ function tagParams() {
 let plant = null
 let physicsRng = null
 let instrumentRng = null
+let instruments = null
 
 definePart({
   manifest: {
     id: 'wtp.plant',
     name: 'WTP-B Water Treatment Plant',
     category: 'Equipment',
-    materials: PLANT_MATERIALS,
+    materials: [...PLANT_MATERIALS, ...INSTRUMENT_MATERIALS],
     // the downloaded models and textures (examples/projects/water-treatment/ASSETS.md says where each came from)
     assets: [
       { id: 'pumpSet', mime: 'model/gltf-binary', file: 'assets/0c68faa89faf455da614c763f68dbe2d615ff47dfbe09315253cc876064f3424.glb' },
@@ -117,10 +120,11 @@ definePart({
       { id: 'texConcrete', mime: 'image/webp', file: 'assets/831e3ac59665567e144e9669f8922e3acb41198f83797d83d7a40c0ca22cab1b.webp' },
       // the pipework's worn-paint albedo, generated for this project (wtpPiping.js, ASSETS.md)
       { id: 'texPaintWear', mime: 'image/webp', file: 'assets/81d4cc199d3fc254bb55dec4845b9bc05b35572b42cf243354b6655fd2377aab.webp' },
+      ...INSTRUMENT_ASSETS,
     ],
   },
-  lamps: ['P101Run', 'P202Run', 'P302Run'],
-  joints: ['t101Level', 't301Level', 't302Level', 'P101Impeller', 'P202Impeller', 'P302Impeller'],
+  lamps: ['P101Run', 'P202Run', 'P302Run', ...INSTRUMENT_LAMPS],
+  joints: ['t101Level', 't301Level', 't302Level', 'P101Impeller', 'P202Impeller', 'P302Impeller', ...INSTRUMENT_JOINTS],
   params: {
     rawInflowLpm: { type: 'number', default: WTP.RAW_INFLOW_LPM, min: 0, max: 400, step: 1, unit: 'l/min', label: 'Raw inflow', group: 'Process', desc: 'Mean raw water flow into T-101 while XV-101 is open. It swings slowly over the day.' },
     demandLpm: { type: 'number', default: WTP.DEMAND_LPM, min: 0, max: 300, step: 1, unit: 'l/min', label: 'Demand', group: 'Process', desc: 'Mean treated water drawn from T-301. It swings slowly over the day.' },
@@ -142,6 +146,7 @@ definePart({
       desc: 'How the transmitters report the same physics. skab adds the SKAB rig\'s PT101 zero error and steps and its noisy current and voltage, for the SKAB comparison only.',
     },
     seed: { type: 'number', default: 1, min: 0, max: 1000000, step: 1, label: 'Noise seed', group: 'Process', desc: 'Picks the run: its healthy vibration baseline, its instruments\' calibration errors and its noise. The process is the same for every seed.' },
+    ...INSTRUMENT_PARAMS,
     ...tagParams(),
   },
   rig() {
@@ -217,5 +222,8 @@ definePart({
     ctx.lamps.P101Run = out.p101Running
     ctx.lamps.P202Run = plant.p202Speed > 0
     ctx.lamps.P302Run = cmd.p302Run && cmd.p302SpeedPct > 0
+    // the gauges, valve indicators and switch LEDs follow the plant; the tag bubbles show what the transmitters report
+    instruments ??= createInstrumentDriver(INSTRUMENT_SITE)
+    instruments.drive(ctx, tx, out, plant)
   },
 })

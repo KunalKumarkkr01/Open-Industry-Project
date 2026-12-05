@@ -1437,54 +1437,6 @@
         ]
       },
       {
-        "name": "pi101",
-        "shape": {
-          "kind": "mesh",
-          "asset": "gauge"
-        },
-        "offset": [
-          -3.108,
-          0.6823,
-          0
-        ]
-      },
-      {
-        "name": "pi202",
-        "shape": {
-          "kind": "mesh",
-          "asset": "gauge"
-        },
-        "offset": [
-          1.0088,
-          0.75053,
-          1.35
-        ]
-      },
-      {
-        "name": "pi201",
-        "shape": {
-          "kind": "mesh",
-          "asset": "gauge"
-        },
-        "offset": [
-          -1.6,
-          2.0302,
-          0
-        ]
-      },
-      {
-        "name": "pi203",
-        "shape": {
-          "kind": "mesh",
-          "asset": "gauge"
-        },
-        "offset": [
-          -0.42,
-          0.9002,
-          0
-        ]
-      },
-      {
         "name": "lcp",
         "shape": {
           "kind": "mesh",
@@ -1721,195 +1673,6 @@
           -0.05,
           1.14,
           0.42
-        ]
-      },
-      {
-        "name": "lblLT101",
-        "shape": {
-          "kind": "label",
-          "text": "LT-101",
-          "size": [
-            0.2,
-            0.06
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          -4.15,
-          2.63,
-          0.075
-        ]
-      },
-      {
-        "name": "lblLT301",
-        "shape": {
-          "kind": "label",
-          "text": "LT-301",
-          "size": [
-            0.2,
-            0.06
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          2.15591234,
-          4.81,
-          -1.31014598
-        ]
-      },
-      {
-        "name": "lblLT302",
-        "shape": {
-          "kind": "label",
-          "text": "LT-302",
-          "size": [
-            0.2,
-            0.06
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          6.60788516,
-          1.1616,
-          -2.30514598
-        ]
-      },
-      {
-        "name": "lblFT101",
-        "shape": {
-          "kind": "label",
-          "text": "FT-101",
-          "size": [
-            0.2,
-            0.06
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          -2.05,
-          1.5,
-          0.08
-        ]
-      },
-      {
-        "name": "lblPT101",
-        "shape": {
-          "kind": "label",
-          "text": "PT-101",
-          "size": [
-            0.2,
-            0.06
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          -2.938,
-          1.45,
-          0.16
-        ]
-      },
-      {
-        "name": "lblTT101",
-        "shape": {
-          "kind": "label",
-          "text": "TT-101",
-          "size": [
-            0.2,
-            0.06
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          -3.27481042,
-          0.66,
-          0.06
-        ]
-      },
-      {
-        "name": "lblDPT201",
-        "shape": {
-          "kind": "label",
-          "text": "DPT-201",
-          "size": [
-            0.22,
-            0.06
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          -0.7,
-          1.62,
-          0.61
-        ]
-      },
-      {
-        "name": "lblAIT201",
-        "shape": {
-          "kind": "label",
-          "text": "AIT-201",
-          "size": [
-            0.22,
-            0.06
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          0.45,
-          1.5,
-          -0.24
-        ]
-      },
-      {
-        "name": "lblAIT301",
-        "shape": {
-          "kind": "label",
-          "text": "AIT-301 / AIT-302",
-          "size": [
-            0.42,
-            0.07
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          6.28547836,
-          1.75,
-          0.82
         ]
       },
       {
@@ -2337,6 +2100,4096 @@
           0.70710678,
           0.70710678
         ]
+      },
+      {
+        "name": "pi101",
+        "shape": {
+          "kind": "mesh",
+          "asset": "gauge",
+          "materials": {
+            "Dial": "dial4bar"
+          },
+          "hideNodes": [
+            "Object_12"
+          ]
+        },
+        "offset": [
+          -3.108,
+          0.6823,
+          0
+        ]
+      },
+      {
+        "name": "pi101Needle",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -3.10876,
+          0.76334,
+          0.025
+        ]
+      },
+      {
+        "name": "pi202",
+        "shape": {
+          "kind": "mesh",
+          "asset": "gauge",
+          "materials": {
+            "Dial": "dial16bar"
+          },
+          "hideNodes": [
+            "Object_12"
+          ]
+        },
+        "offset": [
+          1.0088,
+          0.75053,
+          1.35
+        ],
+        "rotation": [
+          0,
+          0.78539816,
+          0
+        ]
+      },
+      {
+        "name": "pi202Needle",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          1.02594027,
+          0.83157,
+          1.36821507
+        ],
+        "rotation": [
+          0,
+          0.78539816,
+          0
+        ]
+      },
+      {
+        "name": "pi201",
+        "shape": {
+          "kind": "mesh",
+          "asset": "gauge",
+          "materials": {
+            "Dial": "dial4bar"
+          },
+          "hideNodes": [
+            "Object_12"
+          ]
+        },
+        "offset": [
+          -1.6,
+          2.0302,
+          0
+        ]
+      },
+      {
+        "name": "pi201Needle",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -1.60076,
+          2.11124,
+          0.025
+        ]
+      },
+      {
+        "name": "pi203",
+        "shape": {
+          "kind": "mesh",
+          "asset": "gauge",
+          "materials": {
+            "Dial": "dial4bar"
+          },
+          "hideNodes": [
+            "Object_12"
+          ]
+        },
+        "offset": [
+          -0.42,
+          0.9002,
+          0
+        ]
+      },
+      {
+        "name": "pi203Needle",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -0.42076,
+          0.98124,
+          0.025
+        ]
+      },
+      {
+        "name": "xv101Indicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -5.77518958,
+          0.777,
+          0
+        ]
+      },
+      {
+        "name": "xv101Dome",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.031,
+          "height": 0.042
+        },
+        "offset": [
+          -5.77518958,
+          0.78,
+          0
+        ],
+        "color": [
+          0.82,
+          0.88,
+          0.92
+        ],
+        "opacity": 0.28,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "xv201Indicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0.05,
+          1.197,
+          0
+        ]
+      },
+      {
+        "name": "xv201Dome",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.031,
+          "height": 0.042
+        },
+        "offset": [
+          0.05,
+          1.2,
+          0
+        ],
+        "color": [
+          0.82,
+          0.88,
+          0.92
+        ],
+        "opacity": 0.28,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "xv202Indicator",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -0.25,
+          1.197,
+          0.42
+        ]
+      },
+      {
+        "name": "xv202Dome",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.031,
+          "height": 0.042
+        },
+        "offset": [
+          -0.25,
+          1.2,
+          0.42
+        ],
+        "color": [
+          0.82,
+          0.88,
+          0.92
+        ],
+        "opacity": 0.28,
+        "metalness": 0.1,
+        "roughness": 0.05,
+        "collision": "none"
+      },
+      {
+        "name": "LSHH101LedLens",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.006,
+          "height": 0.004
+        },
+        "offset": [
+          -3.82725742,
+          2.227,
+          0.40103867
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.12,
+              0.05
+            ],
+            "name": "LSHH101Led"
+          }
+        ]
+      },
+      {
+        "name": "LSHH301LedLens",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.006,
+          "height": 0.004
+        },
+        "offset": [
+          2.15591234,
+          4.653,
+          -0.75814598
+        ],
+        "rotation": [
+          1.57079633,
+          0,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.12,
+              0.05
+            ],
+            "name": "LSHH301Led"
+          }
+        ]
+      },
+      {
+        "name": "lblLT101",
+        "shape": {
+          "kind": "label",
+          "text": "LT-101",
+          "size": [
+            0.09,
+            0.026
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -4.15,
+          2.45,
+          0.032
+        ]
+      },
+      {
+        "name": "lblLT301",
+        "shape": {
+          "kind": "label",
+          "text": "LT-301",
+          "size": [
+            0.09,
+            0.026
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.15591234,
+          4.6,
+          -1.35314598
+        ]
+      },
+      {
+        "name": "lblLT302",
+        "shape": {
+          "kind": "label",
+          "text": "LT-302",
+          "size": [
+            0.06,
+            0.02
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          6.40788516,
+          0.9116,
+          -2.34364598
+        ]
+      },
+      {
+        "name": "lblFT101",
+        "shape": {
+          "kind": "label",
+          "text": "FT-101",
+          "size": [
+            0.09,
+            0.026
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.05,
+          1.162,
+          0.07
+        ]
+      },
+      {
+        "name": "lblPT101",
+        "shape": {
+          "kind": "label",
+          "text": "PT-101",
+          "size": [
+            0.06,
+            0.02
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.838,
+          1.3802,
+          0.032
+        ]
+      },
+      {
+        "name": "lblTT101",
+        "shape": {
+          "kind": "label",
+          "text": "TT-101",
+          "size": [
+            0.07,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -3.27481042,
+          0.5193,
+          0.012
+        ]
+      },
+      {
+        "name": "lblDPT201",
+        "shape": {
+          "kind": "label",
+          "text": "DPT-201",
+          "size": [
+            0.06,
+            0.02
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.7,
+          1.33,
+          0.612
+        ]
+      },
+      {
+        "name": "lblAIT201",
+        "shape": {
+          "kind": "label",
+          "text": "AIT-201",
+          "size": [
+            0.12,
+            0.035
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.45,
+          1.6,
+          -0.338
+        ]
+      },
+      {
+        "name": "lblAIT301",
+        "shape": {
+          "kind": "label",
+          "text": "AIT-301",
+          "size": [
+            0.12,
+            0.035
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          6.12547836,
+          1.6,
+          0.742
+        ]
+      },
+      {
+        "name": "lblAIT302",
+        "shape": {
+          "kind": "label",
+          "text": "AIT-302",
+          "size": [
+            0.12,
+            0.035
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          6.44547836,
+          1.6,
+          0.742
+        ]
+      },
+      {
+        "name": "lblVT101",
+        "shape": {
+          "kind": "label",
+          "text": "VT-101",
+          "size": [
+            0.07,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -1.98,
+          0.6,
+          0.336
+        ]
+      },
+      {
+        "name": "lblPI101",
+        "shape": {
+          "kind": "label",
+          "text": "PI-101",
+          "size": [
+            0.05,
+            0.016
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -3.108,
+          0.6943,
+          0.014
+        ]
+      },
+      {
+        "name": "lblPI202",
+        "shape": {
+          "kind": "label",
+          "text": "PI-202",
+          "size": [
+            0.05,
+            0.016
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.01869949,
+          0.76253,
+          1.35989949
+        ],
+        "rotation": [
+          0,
+          0.78539816,
+          0
+        ]
+      },
+      {
+        "name": "lblPI201",
+        "shape": {
+          "kind": "label",
+          "text": "PI-201",
+          "size": [
+            0.05,
+            0.016
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -1.6,
+          2.0422,
+          0.014
+        ]
+      },
+      {
+        "name": "lblPI203",
+        "shape": {
+          "kind": "label",
+          "text": "PI-203",
+          "size": [
+            0.05,
+            0.016
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.42,
+          0.9122,
+          0.014
+        ]
+      },
+      {
+        "name": "lblZSO101",
+        "shape": {
+          "kind": "label",
+          "text": "ZSO-101",
+          "size": [
+            0.07,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -5.77518958,
+          0.7175,
+          0.0415
+        ]
+      },
+      {
+        "name": "lblZSC201",
+        "shape": {
+          "kind": "label",
+          "text": "ZSC-201",
+          "size": [
+            0.07,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.05,
+          1.1375,
+          0.0415
+        ]
+      },
+      {
+        "name": "lblLSHH101",
+        "shape": {
+          "kind": "label",
+          "text": "LSHH-101",
+          "size": [
+            0.08,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -3.92637482,
+          2.11,
+          0.33163593
+        ],
+        "rotation": [
+          0,
+          0.95993109,
+          0
+        ]
+      },
+      {
+        "name": "lblLSHH301",
+        "shape": {
+          "kind": "label",
+          "text": "LSHH-301",
+          "size": [
+            0.07,
+            0.02
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.15591234,
+          4.528,
+          -0.75964598
+        ]
+      },
+      {
+        "name": "lblTT102",
+        "shape": {
+          "kind": "label",
+          "text": "TT-102",
+          "size": [
+            0.07,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.28,
+          0.4,
+          0.1
+        ]
+      },
+      {
+        "name": "lblZSC202",
+        "shape": {
+          "kind": "label",
+          "text": "ZSC-202",
+          "size": [
+            0.07,
+            0.022
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.25,
+          1.1375,
+          0.4615
+        ]
+      },
+      {
+        "name": "tagLT101Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -4.15,
+          2.92,
+          0
+        ],
+        "color": [
+          0.08,
+          0.6,
+          0.1
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT101Value",
+        "shape": {
+          "kind": "label",
+          "text": "LT-101",
+          "textFrom": "tagLT101",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -4.15,
+          2.947,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT101Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · AI-4.0",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -4.15,
+          2.8755,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT101Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1285
+        },
+        "offset": [
+          -4.15,
+          2.69425,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.08,
+          0.6,
+          0.1
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT101Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -4.15,
+          2.7985,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.08,
+          0.6,
+          0.1
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH101Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -3.47965143,
+          2.5,
+          0.42934162
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH101Value",
+        "shape": {
+          "kind": "label",
+          "text": "LSHH-101",
+          "textFrom": "tagLSHH101",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -3.47965143,
+          2.527,
+          0.43384162
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH101Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · DI-2.0",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -3.47965143,
+          2.4555,
+          0.43384162
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH101Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1085
+        },
+        "offset": [
+          -3.92965143,
+          2.28425,
+          0.32934162
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH101Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.45
+        },
+        "offset": [
+          -3.70465143,
+          2.3385,
+          0.32934162
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH101Lead3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1
+        },
+        "offset": [
+          -3.47965143,
+          2.3385,
+          0.37934162
+        ],
+        "rotation": [
+          1.57079633,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH101Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -3.47965143,
+          2.3785,
+          0.42934162
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT101Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -3.47481042,
+          0.98,
+          0.3
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT101Value",
+        "shape": {
+          "kind": "label",
+          "text": "TT-101",
+          "textFrom": "tagTT101",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -3.47481042,
+          1.007,
+          0.3045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT101Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · AI-4.1",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -3.47481042,
+          0.9355,
+          0.3045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT101Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1742
+        },
+        "offset": [
+          -3.27481042,
+          0.7314,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT101Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.2
+        },
+        "offset": [
+          -3.37481042,
+          0.8185,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT101Lead3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.3
+        },
+        "offset": [
+          -3.47481042,
+          0.8185,
+          0.15
+        ],
+        "rotation": [
+          1.57079633,
+          0,
+          0
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT101Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -3.47481042,
+          0.8585,
+          0.3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI101Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -3.258,
+          1.26,
+          0.3
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI101Value",
+        "shape": {
+          "kind": "label",
+          "text": "PI-101",
+          "textFrom": "tagPI101",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -3.258,
+          1.287,
+          0.3045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI101Io",
+        "shape": {
+          "kind": "label",
+          "text": "local gauge · not wired",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -3.258,
+          1.2155,
+          0.3045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI101Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.2862
+        },
+        "offset": [
+          -3.108,
+          0.9554,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI101Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.15
+        },
+        "offset": [
+          -3.183,
+          1.0985,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI101Lead3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.3
+        },
+        "offset": [
+          -3.258,
+          1.0985,
+          0.15
+        ],
+        "rotation": [
+          1.57079633,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI101Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -3.258,
+          1.1385,
+          0.3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPT101Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -2.838,
+          1.79,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPT101Value",
+        "shape": {
+          "kind": "label",
+          "text": "PT-101",
+          "textFrom": "tagPT101",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.838,
+          1.817,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPT101Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-01 · AI-1.1",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -2.838,
+          1.7455,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPT101Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.0985
+        },
+        "offset": [
+          -2.838,
+          1.57925,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPT101Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -2.838,
+          1.6685,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagFT101Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -2.05,
+          1.77,
+          0
+        ],
+        "color": [
+          0.02,
+          0.3,
+          0.95
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagFT101Value",
+        "shape": {
+          "kind": "label",
+          "text": "FT-101",
+          "textFrom": "tagFT101",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.05,
+          1.797,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagFT101Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-01 · AI-1.0",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -2.05,
+          1.7255,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagFT101Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.2185
+        },
+        "offset": [
+          -2.05,
+          1.49925,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.02,
+          0.3,
+          0.95
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagFT101Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -2.05,
+          1.6485,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.02,
+          0.3,
+          0.95
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagVT101Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -2.75,
+          0.98,
+          0.42
+        ],
+        "color": [
+          0.42,
+          0.08,
+          0.72
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagVT101Value",
+        "shape": {
+          "kind": "label",
+          "text": "VT-101",
+          "textFrom": "tagVT101",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.75,
+          1.007,
+          0.4245
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagVT101Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-01 · AI-1.2/1.3",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -2.75,
+          0.9355,
+          0.4245
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagVT101Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.2835
+        },
+        "offset": [
+          -2.72,
+          0.67675,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.08,
+          0.72
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagVT101Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.03
+        },
+        "offset": [
+          -2.735,
+          0.8185,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.42,
+          0.08,
+          0.72
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagVT101Lead3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.42
+        },
+        "offset": [
+          -2.75,
+          0.8185,
+          0.21
+        ],
+        "rotation": [
+          1.57079633,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.08,
+          0.72
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagVT101Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -2.75,
+          0.8585,
+          0.42
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.08,
+          0.72
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT102Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -2.1,
+          0.8,
+          0.5
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT102Value",
+        "shape": {
+          "kind": "label",
+          "text": "TT-102",
+          "textFrom": "tagTT102",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.1,
+          0.827,
+          0.5045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT102Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-01 · AI-1.4",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -2.1,
+          0.7555,
+          0.5045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT102Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1085
+        },
+        "offset": [
+          -2.38,
+          0.58425,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT102Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.28
+        },
+        "offset": [
+          -2.24,
+          0.6385,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT102Lead3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.5
+        },
+        "offset": [
+          -2.1,
+          0.6385,
+          0.25
+        ],
+        "rotation": [
+          1.57079633,
+          0,
+          0
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagTT102Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -2.1,
+          0.6785,
+          0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSO101Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -5.77518958,
+          1.12,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSO101Value",
+        "shape": {
+          "kind": "label",
+          "text": "ZSO-101",
+          "textFrom": "tagZSO101",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -5.77518958,
+          1.147,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSO101Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · DI-2.1",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -5.77518958,
+          1.0755,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSO101Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1515
+        },
+        "offset": [
+          -5.77518958,
+          0.88275,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSO101Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -5.77518958,
+          0.9985,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI201Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -1.6,
+          2.4302,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI201Value",
+        "shape": {
+          "kind": "label",
+          "text": "PI-201",
+          "textFrom": "tagPI201",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -1.6,
+          2.4572,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI201Io",
+        "shape": {
+          "kind": "label",
+          "text": "local gauge · not wired",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -1.6,
+          2.3857,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI201Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1085
+        },
+        "offset": [
+          -1.6,
+          2.21445,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI201Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -1.6,
+          2.3087,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagDPT201Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -0.7,
+          2.12,
+          0.58
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagDPT201Value",
+        "shape": {
+          "kind": "label",
+          "text": "DPT-201",
+          "textFrom": "tagDPT201",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.7,
+          2.147,
+          0.5845
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagDPT201Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-01 · AI-1.5",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -0.7,
+          2.0755,
+          0.5845
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagDPT201Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.4485
+        },
+        "offset": [
+          -0.7,
+          1.73425,
+          0.58
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagDPT201Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -0.7,
+          1.9985,
+          0.58
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI203Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -0.62,
+          1.56,
+          0.3
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI203Value",
+        "shape": {
+          "kind": "label",
+          "text": "PI-203",
+          "textFrom": "tagPI203",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.62,
+          1.587,
+          0.3045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI203Io",
+        "shape": {
+          "kind": "label",
+          "text": "local gauge · not wired",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -0.62,
+          1.5155,
+          0.3045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI203Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.3683
+        },
+        "offset": [
+          -0.42,
+          1.21435,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI203Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.2
+        },
+        "offset": [
+          -0.52,
+          1.3985,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI203Lead3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.3
+        },
+        "offset": [
+          -0.62,
+          1.3985,
+          0.15
+        ],
+        "rotation": [
+          1.57079633,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI203Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -0.62,
+          1.4385,
+          0.3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC201Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          0.05,
+          1.57,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC201Value",
+        "shape": {
+          "kind": "label",
+          "text": "ZSC-201",
+          "textFrom": "tagZSC201",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.05,
+          1.597,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC201Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-01 · DI-2.0",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          0.05,
+          1.5255,
+          0.0045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC201Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1815
+        },
+        "offset": [
+          0.05,
+          1.31775,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC201Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          0.05,
+          1.4485,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC202Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          -0.57,
+          1.86,
+          0.42
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC202Value",
+        "shape": {
+          "kind": "label",
+          "text": "ZSC-202",
+          "textFrom": "tagZSC202",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.57,
+          1.887,
+          0.4245
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC202Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-01 · DI-2.1",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          -0.57,
+          1.8155,
+          0.4245
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC202Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.4715
+        },
+        "offset": [
+          -0.25,
+          1.46275,
+          0.42
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC202Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.32
+        },
+        "offset": [
+          -0.41,
+          1.6985,
+          0.42
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagZSC202Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          -0.57,
+          1.7385,
+          0.42
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT201Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          0.45,
+          2.08,
+          -0.24
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT201Value",
+        "shape": {
+          "kind": "label",
+          "text": "AIT-201",
+          "textFrom": "tagAIT201",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.45,
+          2.107,
+          -0.2355
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT201Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-01 · AI-1.6",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          0.45,
+          2.0355,
+          -0.2355
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT201Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.0465
+        },
+        "offset": [
+          0.45,
+          1.89525,
+          -0.24
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT201Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          0.45,
+          1.9585,
+          -0.24
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI202Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          1.1088,
+          1.42,
+          1.6
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI202Value",
+        "shape": {
+          "kind": "label",
+          "text": "PI-202",
+          "textFrom": "tagPI202",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.1088,
+          1.447,
+          1.6045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI202Io",
+        "shape": {
+          "kind": "label",
+          "text": "local gauge · not wired",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          1.1088,
+          1.3755,
+          1.6045
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI202Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.37797
+        },
+        "offset": [
+          1.0088,
+          1.069515,
+          1.35
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI202Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1
+        },
+        "offset": [
+          1.0588,
+          1.2585,
+          1.35
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI202Lead3",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.25
+        },
+        "offset": [
+          1.1088,
+          1.2585,
+          1.475
+        ],
+        "rotation": [
+          1.57079633,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagPI202Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          1.1088,
+          1.2985,
+          1.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT301Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          2.15591234,
+          5.1,
+          -1.38514598
+        ],
+        "color": [
+          0.08,
+          0.6,
+          0.1
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT301Value",
+        "shape": {
+          "kind": "label",
+          "text": "LT-301",
+          "textFrom": "tagLT301",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.15591234,
+          5.127,
+          -1.38064598
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT301Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-02 · AI-1.0",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          2.15591234,
+          5.0555,
+          -1.38064598
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT301Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1285
+        },
+        "offset": [
+          2.15591234,
+          4.87425,
+          -1.38514598
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.08,
+          0.6,
+          0.1
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT301Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          2.15591234,
+          4.9785,
+          -1.38514598
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.08,
+          0.6,
+          0.1
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH301Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          2.75591234,
+          4.9,
+          -0.78514598
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH301Value",
+        "shape": {
+          "kind": "label",
+          "text": "LSHH-301",
+          "textFrom": "tagLSHH301",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.75591234,
+          4.927,
+          -0.78064598
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH301Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-02 · DI-2.0",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          2.75591234,
+          4.8555,
+          -0.78064598
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH301Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.0285
+        },
+        "offset": [
+          2.15591234,
+          4.72425,
+          -0.78514598
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH301Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.6
+        },
+        "offset": [
+          2.45591234,
+          4.7385,
+          -0.78514598
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLSHH301Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          2.75591234,
+          4.7785,
+          -0.78514598
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT301Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          6.08547836,
+          2.08,
+          0.84
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT301Value",
+        "shape": {
+          "kind": "label",
+          "text": "AIT-301",
+          "textFrom": "tagAIT301",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          6.08547836,
+          2.107,
+          0.8445
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT301Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-02 · AI-1.1",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          6.08547836,
+          2.0355,
+          0.8445
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT301Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.0465
+        },
+        "offset": [
+          6.12547836,
+          1.89525,
+          0.84
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT301Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.04
+        },
+        "offset": [
+          6.10547836,
+          1.9185,
+          0.84
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT301Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          6.08547836,
+          1.9585,
+          0.84
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT302Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          6.48547836,
+          2.28,
+          0.84
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT302Value",
+        "shape": {
+          "kind": "label",
+          "text": "AIT-302",
+          "textFrom": "tagAIT302",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          6.48547836,
+          2.307,
+          0.8445
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT302Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-02 · AI-1.2",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          6.48547836,
+          2.2355,
+          0.8445
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT302Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.2465
+        },
+        "offset": [
+          6.44547836,
+          1.99525,
+          0.84
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT302Lead2",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.04
+        },
+        "offset": [
+          6.46547836,
+          2.1185,
+          0.84
+        ],
+        "rotation": [
+          0,
+          0,
+          1.57079633
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagAIT302Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          6.48547836,
+          2.1585,
+          0.84
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT302Rim",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.524,
+            0.163,
+            0.008
+          ]
+        },
+        "offset": [
+          6.40788516,
+          1.3616,
+          -2.38514598
+        ],
+        "color": [
+          0.08,
+          0.6,
+          0.1
+        ],
+        "metalness": 0.1,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT302Value",
+        "shape": {
+          "kind": "label",
+          "text": "LT-302",
+          "textFrom": "tagLT302",
+          "size": [
+            0.5,
+            0.085
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          6.40788516,
+          1.3886,
+          -2.38064598
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT302Io",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · RIO-02 · AI-1.3",
+          "size": [
+            0.5,
+            0.05
+          ],
+          "color": [
+            0.18,
+            0.2,
+            0.24
+          ]
+        },
+        "offset": [
+          6.40788516,
+          1.3171,
+          -2.38064598
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT302Lead1",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.1685
+        },
+        "offset": [
+          6.40788516,
+          1.11585,
+          -2.38514598
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.08,
+          0.6,
+          0.1
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "tagLT302Lead4",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.004,
+          "height": 0.08
+        },
+        "offset": [
+          6.40788516,
+          1.2401,
+          -2.38514598
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": [
+          0.08,
+          0.6,
+          0.1
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendBoard",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.5,
+            0.516,
+            0.012
+          ]
+        },
+        "offset": [
+          7.23547836,
+          1.4,
+          0.7
+        ],
+        "color": [
+          0.9,
+          0.9,
+          0.88
+        ],
+        "roughness": 0.6,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendPost",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.05,
+            1.142,
+            0.05
+          ]
+        },
+        "offset": [
+          7.23547836,
+          0.571,
+          0.665
+        ],
+        "color": [
+          0.6,
+          0.62,
+          0.62
+        ],
+        "metalness": 0.6,
+        "roughness": 0.5,
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendTitle",
+        "shape": {
+          "kind": "label",
+          "text": "INSTRUMENT TAGS  ISA-5.1",
+          "size": [
+            0.46,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          7.23547836,
+          1.613,
+          0.7065
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendSwatch0",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.05,
+            0.04,
+            0.006
+          ]
+        },
+        "offset": [
+          7.03547836,
+          1.529,
+          0.709
+        ],
+        "color": [
+          0.95,
+          0.32,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendRow0",
+        "shape": {
+          "kind": "label",
+          "text": "PT · DPT · PI   pressure",
+          "size": [
+            0.36,
+            0.042
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          7.27547836,
+          1.529,
+          0.7065
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendSwatch1",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.05,
+            0.04,
+            0.006
+          ]
+        },
+        "offset": [
+          7.03547836,
+          1.471,
+          0.709
+        ],
+        "color": [
+          0.02,
+          0.3,
+          0.95
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendRow1",
+        "shape": {
+          "kind": "label",
+          "text": "FT   flow",
+          "size": [
+            0.36,
+            0.042
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          7.27547836,
+          1.471,
+          0.7065
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendSwatch2",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.05,
+            0.04,
+            0.006
+          ]
+        },
+        "offset": [
+          7.03547836,
+          1.413,
+          0.709
+        ],
+        "color": [
+          0.08,
+          0.6,
+          0.1
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendRow2",
+        "shape": {
+          "kind": "label",
+          "text": "LT   level",
+          "size": [
+            0.36,
+            0.042
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          7.27547836,
+          1.413,
+          0.7065
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendSwatch3",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.05,
+            0.04,
+            0.006
+          ]
+        },
+        "offset": [
+          7.03547836,
+          1.355,
+          0.709
+        ],
+        "color": [
+          0.8,
+          0.03,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendRow3",
+        "shape": {
+          "kind": "label",
+          "text": "TT   temperature",
+          "size": [
+            0.36,
+            0.042
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          7.27547836,
+          1.355,
+          0.7065
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendSwatch4",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.05,
+            0.04,
+            0.006
+          ]
+        },
+        "offset": [
+          7.03547836,
+          1.297,
+          0.709
+        ],
+        "color": [
+          0.42,
+          0.08,
+          0.72
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendRow4",
+        "shape": {
+          "kind": "label",
+          "text": "VT   vibration",
+          "size": [
+            0.36,
+            0.042
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          7.27547836,
+          1.297,
+          0.7065
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendSwatch5",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.05,
+            0.04,
+            0.006
+          ]
+        },
+        "offset": [
+          7.03547836,
+          1.239,
+          0.709
+        ],
+        "color": [
+          0.92,
+          0.7,
+          0.02
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendRow5",
+        "shape": {
+          "kind": "label",
+          "text": "AIT   analysis",
+          "size": [
+            0.36,
+            0.042
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          7.27547836,
+          1.239,
+          0.7065
+        ],
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendSwatch6",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.05,
+            0.04,
+            0.006
+          ]
+        },
+        "offset": [
+          7.03547836,
+          1.181,
+          0.709
+        ],
+        "color": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "collision": "none",
+        "showParam": "showInstrumentTags"
+      },
+      {
+        "name": "legendRow6",
+        "shape": {
+          "kind": "label",
+          "text": "LSHH · ZSO · ZSC   switches",
+          "size": [
+            0.36,
+            0.042
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          7.27547836,
+          1.181,
+          0.7065
+        ],
+        "showParam": "showInstrumentTags"
       }
     ],
     "joints": [
@@ -2801,6 +6654,97 @@
         "min": -3.141592653589793,
         "max": 3.141592653589793,
         "cosmetic": true
+      },
+      {
+        "name": "PI101Needle",
+        "link": "pi101Needle",
+        "type": "revolute",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "min": -2.35619449,
+        "max": 2.35619449,
+        "cosmetic": true
+      },
+      {
+        "name": "PI202Needle",
+        "link": "pi202Needle",
+        "type": "revolute",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "min": -2.35619449,
+        "max": 2.35619449,
+        "cosmetic": true
+      },
+      {
+        "name": "PI201Needle",
+        "link": "pi201Needle",
+        "type": "revolute",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "min": -2.35619449,
+        "max": 2.35619449,
+        "cosmetic": true
+      },
+      {
+        "name": "PI203Needle",
+        "link": "pi203Needle",
+        "type": "revolute",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "min": -2.35619449,
+        "max": 2.35619449,
+        "cosmetic": true
+      },
+      {
+        "name": "XV101Indicator",
+        "link": "xv101Indicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.57079633,
+        "cosmetic": true
+      },
+      {
+        "name": "XV201Indicator",
+        "link": "xv201Indicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.57079633,
+        "cosmetic": true
+      },
+      {
+        "name": "XV202Indicator",
+        "link": "xv202Indicator",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "max": 1.57079633,
+        "cosmetic": true
       }
     ],
     "bounds": {
@@ -3138,6 +7082,118 @@
       ],
       "metalness": 0,
       "roughness": 0.85
+    },
+    {
+      "id": "dial4bar",
+      "albedo": "texDial4bar",
+      "metalness": 0,
+      "roughness": 0.35
+    },
+    {
+      "id": "dial16bar",
+      "albedo": "texDial16bar",
+      "metalness": 0,
+      "roughness": 0.35
+    },
+    {
+      "id": "instrBlue",
+      "albedo": "texStainless",
+      "triplanar": {
+        "space": "object",
+        "scale": 6
+      },
+      "color": [
+        0.2,
+        0.32,
+        0.5
+      ],
+      "metalness": 0.35,
+      "roughness": 0.42
+    },
+    {
+      "id": "instrAlu",
+      "albedo": "texStainless",
+      "triplanar": {
+        "space": "object",
+        "scale": 6
+      },
+      "color": [
+        0.72,
+        0.74,
+        0.76
+      ],
+      "metalness": 0.55,
+      "roughness": 0.38
+    },
+    {
+      "id": "instrCover",
+      "color": [
+        0.14,
+        0.15,
+        0.17
+      ],
+      "metalness": 0.3,
+      "roughness": 0.5
+    },
+    {
+      "id": "instrGlass",
+      "color": [
+        0.06,
+        0.1,
+        0.12
+      ],
+      "metalness": 0.2,
+      "roughness": 0.06
+    },
+    {
+      "id": "lcd",
+      "color": [
+        0.42,
+        0.5,
+        0.42
+      ],
+      "metalness": 0,
+      "roughness": 0.25
+    },
+    {
+      "id": "cable",
+      "color": [
+        0.02,
+        0.02,
+        0.022
+      ],
+      "metalness": 0,
+      "roughness": 0.75
+    },
+    {
+      "id": "acrylic",
+      "color": [
+        0.72,
+        0.82,
+        0.86
+      ],
+      "metalness": 0,
+      "roughness": 0.06
+    },
+    {
+      "id": "sampleTube",
+      "color": [
+        0.75,
+        0.85,
+        0.95
+      ],
+      "metalness": 0,
+      "roughness": 0.3
+    },
+    {
+      "id": "drainGrey",
+      "color": [
+        0.36,
+        0.37,
+        0.38
+      ],
+      "metalness": 0.1,
+      "roughness": 0.55
     }
   ],
   "assets": [
@@ -3190,6 +7246,16 @@
       "id": "texPaintWear",
       "mime": "image/webp",
       "file": "assets/81d4cc199d3fc254bb55dec4845b9bc05b35572b42cf243354b6655fd2377aab.webp"
+    },
+    {
+      "id": "texDial4bar",
+      "mime": "image/webp",
+      "file": "assets/a7210faf180dc523df26c11eb7eb1fc2d845e6399ceccb970d0dd311f8f33ae6.webp"
+    },
+    {
+      "id": "texDial16bar",
+      "mime": "image/webp",
+      "file": "assets/63a76dd0ee436db1299e034d4802e4a64b78c54143c14c22ac7c093b99a6f4b6.webp"
     }
   ]
 }

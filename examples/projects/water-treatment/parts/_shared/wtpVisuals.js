@@ -10,10 +10,12 @@
 //
 // The pipework is drawn by wtpPiping.js (docs/wtp/piping.md is its line list). The pump sets, the metering pump, T-101,
 // T-302, the hand valves, the pressure gauges and LCP-01 are downloaded models (../../ASSETS.md), baked to plant
-// metres with their origin where the rig places them; the rest is drawn here.
+// metres with their origin where the rig places them; the rest is drawn here. The instruments, the gauges' needles,
+// the tag plates and the tag bubbles are in ./wtpInstruments.js, which this file hands the layout (INSTRUMENT_SITE).
 
 import { WTP } from './wtpPhysics.js'
 import { NOZZLE_FACE, PIPING_MATERIALS, eccentricRise, pipingGeometry, pipingLinks } from './wtpPiping.js'
+import { instrumentGeometry, instrumentRig } from './wtpInstruments.js'
 
 const PI = Math.PI
 const r8 = (n) => (Math.abs(n) < 1e-9 ? 0 : +n.toFixed(8))
@@ -166,14 +168,6 @@ function handValve(name, at, dir, size = 1) {
   const rot = { '+x': [0, 0, 0], '-x': [0, 0, 0], '+z': [0, PI / 2, 0], '-z': [0, PI / 2, 0], '+y': [0, PI / 2, PI / 2] }[dir]
   const centre = at.map((c, k) => c + (step[k] * len) / 2)
   return { name, shape: { kind: 'mesh', asset: 'gateValve', ...(size !== 1 ? { scale: size } : {}) }, offset: v8(centre), rotation: v8(rot) }
-}
-
-/**
- * A local pressure gauge (the downloaded "Pressure Gauge Animated", 100 mm dial facing +Z), standing on its stem.
- * In: link name, the stem's foot. Out: a mesh link. Example: gauge('pi101', [x, 0.7, 0]) on a tapping's elbow.
- */
-function gauge(name, at) {
-  return { name, shape: { kind: 'mesh', asset: 'gauge' }, offset: v8(at) }
 }
 
 // ---- the rig -------------------------------------------------------------------------------------------------------
@@ -392,6 +386,37 @@ export const PIPE_LAYOUT = (() => {
   }
 })()
 
+// What ./wtpInstruments.js needs of the layout: the pipe sizes, the vessels, the nozzles, where each gauge's stem and
+// each actuated valve stands, P-101's place and its station, and the pipe-drawing helpers.
+export const INSTRUMENT_SITE = {
+  PIPE_R,
+  FLANGE_R,
+  PLINTH_H,
+  PUMP_SHAFT,
+  N,
+  T101: { x: T101_X, r: T101_R, h: T101_H },
+  T301: { x: T301_X, z: T301_Z, r: T301_R, h: T301_H, roof: r8(PLINTH_H + T301_H + 0.18) },
+  T302: { x: T302_X, z: SKID_Z, base: T302_BASE, top: T302_TOP },
+  F201: { x: F201_X, r: F201_R },
+  P101_AT,
+  p101Station: PUMPS.P101.station,
+  dischargeY: FT101_AT[1],
+  FT101_AT,
+  xv101At: XV101_AT,
+  xv201At: XV201_AT,
+  xv202At: XV202_AT,
+  gauges: {
+    pi101: placeLocal(RISER_GAUGE, 1, 0, P101_AT),
+    pi202: placeLocal(RISER_GAUGE, P202_K, PI, P202_AT),
+    pi201: v8([F201_GAUGES[0][0], F201_GAUGES[0][1] + GAUGE_NECK, 0]),
+    pi203: v8([F201_GAUGES[1][0], F201_GAUGES[1][1] + GAUGE_NECK, 0]),
+  },
+  f201GaugeTaps: F201_GAUGES,
+  gaugeNeck: GAUGE_NECK,
+  bendPath,
+  circle,
+}
+
 /**
  * The plant's rig: every link the step code moves or lights, the water columns, the glass the windows show, the
  * downloaded models (tanks, pump sets, hand valves, gauges, the local control panel), the tag plates and the
@@ -417,11 +442,6 @@ export function plantRig() {
   ]
   const valves = [
     ...Object.entries(HAND_VALVES).map(([name, v]) => handValve(name, v.at, v.dir, v.size)),
-    // the local gauges: each pump's discharge, the filter's inlet and outlet
-    gauge('pi101', placeLocal(RISER_GAUGE, 1, 0, P101_AT)),
-    gauge('pi202', placeLocal(RISER_GAUGE, P202_K, PI, P202_AT)),
-    gauge('pi201', [F201_GAUGES[0][0], F201_GAUGES[0][1] + GAUGE_NECK, 0]),
-    gauge('pi203', [F201_GAUGES[1][0], F201_GAUGES[1][1] + GAUGE_NECK, 0]),
     { name: 'lcp', shape: { kind: 'mesh', asset: 'lcp' }, offset: v8([LCP[0], LCP_BOTTOM, LCP_BACK]) },
     { name: 'lcpBody', shape: { kind: 'box', size: [0.64, r8(LCP_BOTTOM + 0.7), 0.3] }, offset: v8([LCP[0], (LCP_BOTTOM + 0.7) / 2, LCP[2]]), hidden: true },
   ]
@@ -439,22 +459,14 @@ export function plantRig() {
     plate('lblXV101', 'XV-101', [XV101_AT[0], 0.72, 0.1], [0.2, 0.06]),
     plate('lblXV201', 'XV-201', [XV201_AT[0], 1.14, 0.1], [0.2, 0.06]),
     plate('lblXV202', 'XV-202', [XV202_AT[0] + 0.2, 1.14, XV202_AT[2]], [0.2, 0.06]),
-    plate('lblLT101', 'LT-101', [T101_X + 0.25, PLINTH_H + T101_H + 0.33, 0.075], [0.2, 0.06]),
-    plate('lblLT301', 'LT-301', [T301_X - T301_R * 0.5, PLINTH_H + T301_H + 0.51, T301_Z + 0.075], [0.2, 0.06]),
-    plate('lblLT302', 'LT-302', [T302_X + 0.12, T302_BASE + T302_TOP + 0.3, SKID_Z + 0.08], [0.2, 0.06]),
-    plate('lblFT101', 'FT-101', [FT101_AT[0], 1.5, 0.08], [0.2, 0.06]),
-    plate('lblPT101', 'PT-101', [N.p101Discharge[0] + 0.02, 1.45, 0.16], [0.2, 0.06]),
-    plate('lblTT101', 'TT-101', [N.t101Out[0] + 0.55, 0.66, 0.06], [0.2, 0.06]),
-    plate('lblDPT201', 'DPT-201', [F201_X + 0.3, 1.62, F201_R + 0.16], [0.22, 0.06]),
-    plate('lblAIT201', 'AIT-201', [0.45, 1.5, -0.24], [0.22, 0.06]),
-    plate('lblAIT301', 'AIT-301 / AIT-302', [N.t301Demand[0] + 0.75, 1.75, 0.82], [0.42, 0.07]),
     // on the stand's crossbar, under the panel
     plate('lblLCP', 'LCP-01', [LCP[0], LCP_BOTTOM - 0.12, r8(LCP_BACK + 0.003)], [0.3, 0.08]),
   ]
   const top = PLINTH_H + Math.max(T101_H + 0.55, T301_H + 1.25)
+  const instruments = instrumentRig(INSTRUMENT_SITE)
   return {
-    links: [...t101.links, ...t301.links, ...t302.links, ...p101.links, ...p202.links, ...p302.links, ...f201, ...valves, ...labels, ...pipingLinks(PIPE_LAYOUT)],
-    joints: [...t101.joints, ...t301.joints, ...t302.joints, p101.joint, p202.joint, p302.joint],
+    links: [...t101.links, ...t301.links, ...t302.links, ...p101.links, ...p202.links, ...p302.links, ...f201, ...valves, ...labels, ...pipingLinks(PIPE_LAYOUT), ...instruments.links],
+    joints: [...t101.joints, ...t301.joints, ...t302.joints, p101.joint, p202.joint, p302.joint, ...instruments.joints],
     bounds: { length: r8(SLAB.x1 - SLAB.x0), width: r8(SLAB.z1 - SLAB.z0), top: r8(top), centerX: r8((SLAB.x0 + SLAB.x1) / 2), centerZ: r8((SLAB.z0 + SLAB.z1) / 2) },
   }
 }
@@ -512,6 +524,7 @@ export function plantGeometry(g) {
   }
   const pipework = pipingGeometry(g, put, PIPE_LAYOUT)
   valvesAndInstruments(g, put, cyl, box, bbox, flange)
+  hub.push(...instrumentGeometry(g, put, INSTRUMENT_SITE))
   lcpStand(box)
 
   const parts = Object.entries(B).map(([material, list]) => ({ desc: g.merge(...list), material }))
@@ -749,8 +762,8 @@ function dosingSkid(g, put, cyl, box) {
 
 /**
  * What the plant adds round a downloaded end-suction pump set: its concrete plinth, the suction reducer and the
- * flange mated to each pump flange, the discharge riser's gauge tapping, P-101's bearing accelerometer, and the
- * local control station on a post. In: the builder, the bucket helpers, its name and PUMPS spec.
+ * flange mated to each pump flange, the discharge riser's gauge tapping, and the local control station on a post.
+ * In: the builder, the bucket helpers, its name and PUMPS spec.
  * Out: the hub MeshParts (the coupling and its marker), drawn in the hub link's own frame.
  * Example: centrifugalPump(g, put, cyl, box, bbox, 'P202', PUMPS.P202) for the backwash pump, 1.1 times P-101.
  */
@@ -766,11 +779,6 @@ function centrifugalPump(g, put, cyl, box, bbox, name, spec) {
   const tap = RISER_TAP
   lc('stainless', 0.008, TAP_OUT, [tap[0] - TAP_OUT / 2, tap[1], 0], 'x', 10)
   lc('stainless', 0.012, 0.02, [RISER_GAUGE[0], tap[1], 0], 'y', 10)
-  // the bearing housing's vibration sensor (P-101's accelerometer)
-  if (name === 'P101') {
-    lc('stainless', 0.012, 0.04, [-0.12, S + 0.075, 0], 'y', 12)
-    lc('black', 0.004, 0.08, [-0.12, S + 0.12, 0.03], 'z', 6)
-  }
   // map the set into the plant (scale, turn, move)
   const q = [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]
   for (const [mat, list] of Object.entries(L)) put(mat, g.transform(g.merge(...list), { scale: k, rotate: q, translate: at }))
@@ -807,9 +815,8 @@ function dosingPump(g, put, cyl, box, bbox, name, spec) {
 }
 
 /**
- * The actuated valves (XV-101, XV-201, XV-202: wafer butterfly bodies with pneumatic rack-and-pinion actuators,
- * position indicators and solenoids), the flow, pressure and temperature transmitters, the level radars, the filter's
- * DP cell and the analysers. In: the builder and the bucket helpers.
+ * The actuated valves (XV-101, XV-201, XV-202: wafer butterfly bodies with pneumatic rack-and-pinion actuators and
+ * solenoids). Their position switch boxes are instruments (./wtpInstruments.js). In: the builder and the bucket helpers.
  */
 function valvesAndInstruments(g, put, cyl, box, bbox, flange) {
   // butterfly valves, the run along `axis`
@@ -828,89 +835,12 @@ function valvesAndInstruments(g, put, cyl, box, bbox, flange) {
     bbox('alu', along, [p[0], p[1] + 0.21, p[2]], 0.01)
     const ends = axis === 'x' ? [[0.012, 0.085, 0.095], 0.1, 'x'] : [[0.095, 0.085, 0.012], 0.1, 'z']
     for (const s of [-1, 1]) box('black', ends[0], ends[2] === 'x' ? [p[0] + s * ends[1], p[1] + 0.21, p[2]] : [p[0], p[1] + 0.21, p[2] + s * ends[1]])
-    // limit switch box and its yellow dome
-    bbox('black', [0.08, 0.05, 0.07], [p[0], p[1] + 0.275, p[2]], 0.006)
-    cyl('yellow', 0.026, 0.03, [p[0], p[1] + 0.315, p[2]], 'y', 20)
     // solenoid valve on the actuator's front
     bbox('black', [0.04, 0.05, 0.03], [p[0] + (axis === 'x' ? 0.04 : 0.06), p[1] + 0.21, p[2] + (axis === 'x' ? 0.06 : 0.0)], 0.004)
   }
   xv(XV101_AT, 'x')
   xv(XV201_AT, 'x')
   xv(XV202_AT, 'z')
-
-  // a transmitter head: a two-compartment housing on a neck, its display facing +Z
-  const head = (p) => {
-    cyl('white', 0.045, 0.1, p, 'z', 24)
-    cyl('white', 0.048, 0.015, [p[0], p[1], p[2] + 0.05], 'z', 24)
-    cyl('black', 0.034, 0.004, [p[0], p[1], p[2] + 0.06], 'z', 24)
-    cyl('white', 0.048, 0.015, [p[0], p[1], p[2] - 0.05], 'z', 24)
-    cyl('stainless', 0.01, 0.03, [p[0] + 0.05, p[1], p[2]], 'x', 10)
-  }
-  const neck = (from, to) => cyl('stainless', 0.012, Math.abs(to - from[1]), [from[0], (from[1] + to) / 2, from[2]])
-
-  // FT-101: a magnetic flowmeter spool on the discharge run, converter on top
-  cyl('pumpBlue', 0.075, 0.2, FT101_AT, 'x', 28)
-  flange([FT101_AT[0] - 0.11, FT101_AT[1], 0], 'x')
-  flange([FT101_AT[0] + 0.11, FT101_AT[1], 0], 'x')
-  neck([FT101_AT[0], FT101_AT[1] + 0.07, 0], FT101_AT[1] + 0.2)
-  head([FT101_AT[0], FT101_AT[1] + 0.24, 0.0])
-  // PT-101 on the discharge just after the bend, with its isolating valve
-  const pt = [N.p101Discharge[0] + 0.12, 1.15, 0]
-  neck([pt[0], pt[1] + PIPE_R, 0], pt[1] + 0.18)
-  cyl('red', 0.014, 0.05, [pt[0], pt[1] + 0.09, 0.02], 'z', 10)
-  head([pt[0], pt[1] + 0.22, 0])
-  // TT-101 in a thermowell on the suction line
-  const tt = [N.t101Out[0] + 0.55, PUMP_SHAFT, 0]
-  neck([tt[0], tt[1] + PIPE_R, 0], tt[1] + 0.12)
-  cyl('white', 0.035, 0.07, [tt[0], tt[1] + 0.16, 0], 'y', 20)
-  // LT-101 and LT-301: radar transmitters on roof nozzles
-  const radar = (p) => {
-    cyl('galv', 0.075, 0.02, [p[0], p[1] + 0.01, p[2]])
-    cyl('stainless', 0.04, 0.1, [p[0], p[1] + 0.07, p[2]])
-    head([p[0], p[1] + 0.17, p[2]])
-  }
-  radar([T101_X + 0.25, PLINTH_H + T101_H, 0])
-  radar([T301_X - T301_R * 0.5, PLINTH_H + T301_H + 0.18, T301_Z])
-  // LT-302: an ultrasonic sensor on the hypochlorite tank's lid
-  const l302 = [T302_X + 0.12, T302_BASE + T302_TOP, SKID_Z]
-  cyl('black', 0.035, 0.08, [l302[0], l302[1] + 0.04, l302[2]], 'y', 18)
-  cyl('white', 0.045, 0.07, [l302[0], l302[1] + 0.12, l302[2]], 'y', 18)
-  // DPT-201: a DP cell on a bracket on the filter's front, impulse lines up to the inlet and down to the outlet
-  const dp = [F201_X + 0.3, 1.32, F201_R + 0.12]
-  box('galv', [0.08, 0.2, 0.012], [dp[0], dp[1], dp[2] - 0.08])
-  bbox('stainless', [0.09, 0.07, 0.07], [dp[0], dp[1] - 0.07, dp[2] - 0.03], 0.006)
-  head([dp[0], dp[1] + 0.03, dp[2]])
-  for (const [y, s] of [[1.9, 1], [0.86, -1]]) {
-    const path = bendPath([[dp[0] + s * 0.03, dp[1] - 0.07, dp[2] - 0.03], [dp[0] + s * 0.03, y, dp[2] - 0.03], [dp[0] + s * 0.03, y, F201_R * 0.4]], 0.04)
-    put('stainless', g.sweep(circle(0.005, 8), path, { caps: true, frame: 'transport' }))
-  }
-  // the necks the filter's inlet and outlet gauges (rig links) stand on
-  for (const p of F201_GAUGES) neck(p, p[1] + GAUGE_NECK)
-  // AIT-201: a turbidimeter on a stand behind the filtered-water line, fed by a sample tube
-  analyserStand(g, put, box, bbox, [0.45, 0, -0.35], 1, [[0.45, 0.82, 0], 0.82])
-  // AIT-301 / AIT-302: chlorine and pH analysers on a panel by the demand line
-  analyserStand(g, put, box, bbox, [N.t301Demand[0] + 0.75, 0, 0.7], 2, [[N.t301Demand[0] + 0.75, PUMP_SHAFT, 0], PUMP_SHAFT])
-}
-
-/**
- * An analyser panel: a stainless backboard on two posts, `count` analyser housings with dark screens, and the sample
- * tube from the process line. In: the builder, buckets, the panel's foot, the analyser count, [tap point, tap y].
- */
-function analyserStand(g, put, box, bbox, at, count, tap) {
-  const [x, , z] = at
-  const w = 0.3 + 0.3 * count
-  for (const s of [-1, 1]) box('galv', [0.05, 1.6, 0.05], [x + (s * w) / 2, 0.8, z])
-  box('stainless', [w + 0.1, 0.9, 0.012], [x, 1.1, z + 0.03])
-  for (let i = 0; i < count; i++) {
-    const cx = x - w / 2 + 0.3 * (i + 0.5) + 0.15
-    bbox('white', [0.22, 0.28, 0.1], [cx, 1.2, z + 0.09], 0.01)
-    box('black', [0.15, 0.09, 0.004], [cx, 1.26, z + 0.142])
-    box('pumpBlue', [0.06, 0.15, 0.06], [cx, 0.86, z + 0.07])
-  }
-  // sample tube: up from the tap, across to the panel, into the first flow cell
-  const [p, y] = tap
-  const path = bendPath([[p[0], y + PIPE_R, p[2]], [p[0], y + 0.15, p[2]], [p[0], y + 0.15, z + 0.12], [x - w / 2 + 0.3, y + 0.15, z + 0.12], [x - w / 2 + 0.3, 0.8, z + 0.12]].filter((q, i, a) => i === 0 || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1], q[2] - a[i - 1][2]) > 1e-6), 0.05)
-  put('white', g.sweep(circle(0.006, 8), path, { caps: true, frame: 'transport' }))
 }
 
 /**

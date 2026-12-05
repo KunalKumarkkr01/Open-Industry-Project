@@ -10,6 +10,7 @@
 // joint at its true speed.
 
 // T302_H: the hypochlorite tank's height, which the step turns LT302's level into a water depth with
+// the instruments' needles, indicators, LEDs and live tag bubbles (../_shared/wtpInstruments.js)
 
 // The transmitters as the contract lists them: tag, unit, what it reports. Each also gets a `<TAG>_Q` quality tag.
 
@@ -2019,6 +2020,734 @@ const pipingPlan = WTP_PIPING.pipingPlan
 const pipingGeometry = WTP_PIPING.pipingGeometry
 const pipingLinks = WTP_PIPING.pipingLinks
 
+// ---- from ../_shared/wtpInstruments.js ----
+// (the part's modules are joined into one scope, so these helpers take names wtpVisuals.js does not use)
+const HALF_TURN = Math.PI
+const fix8 = (n) => (Math.abs(n) < 1e-9 ? 0 : +n.toFixed(8))
+const fix8v = (p) => p.map(fix8)
+
+// ---- the gauges --------------------------------------------------------------------------------------------------
+
+// The downloaded gauge (ASSETS.md): its needle pivot, from its `Needle_3` node, and the plane the needle sweeps, just
+// in front of the dial (z 0.024) and behind the glass (z 0.0275). Its own needle node is hidden.
+const NEEDLE_PIVOT = [-0.00076, 0.08104, 0.025]
+// The faces scripts/wtp/build-gauge-dials.mjs draws: span (bar) and where the red band starts. 270 degrees of sweep,
+// mid-scale straight up. Keep in step with FACES in that script.
+const GAUGE_FACES = {
+  dial4bar: { max: 4, red: 2.0 },
+  dial16bar: { max: 1.6, red: 1.0 },
+}
+const SWEEP = 1.5 * HALF_TURN
+// Pipework loss shares (bar per (l/min)^2) for the derived gauge pressures (header): about half of the DN40 discharge
+// run's loss lies between P-101 and F-201 (HV-102, FT-101, four elbows); the DN65 waste line falls freely, 0.02 bar at
+// 424 l/min; the DN65 backwash supply (HV-202, four elbows, 6 m) about 0.08 bar at 424 l/min.
+const K_UP = 0.5 * WTP.K_DOWN
+const K_WASTE = 1.1e-7
+const K_BW_SUPPLY = 4.5e-7
+
+/**
+ * The needle's joint angle for a reading on a dial face.
+ * In: the pressure (bar), the face's span (bar). Out: radians about the dial's +Z, 0 at mid-scale, clockwise
+ * negative; a reading below 0 or past full scale stops at the end of the scale, as the needle's stop pins do.
+ * Example: needleAngle(2, 4) is 0 (straight up); needleAngle(0, 4) is +3 pi / 4; needleAngle(9, 4) is -3 pi / 4.
+ */
+function needleAngle(bar, span) {
+  const f = Math.min(1, Math.max(0, (Number.isFinite(bar) ? bar : 0) / span))
+  return fix8(-(f - 0.5) * SWEEP)
+}
+
+/**
+ * The elevations the gauge pressures are worked out at, from the layout.
+ * In: the site (INSTRUMENT_SITE). Out: { eye101, f201In, f201Out, f201Top, f201BwIn, t301Floor, pi101, pi202, pi201,
+ * pi203 } in m: P-101's eye, F-201's nozzles, T-301's floor (P-202's casing is flooded from it) and each needle pivot.
+ * Example: gaugeElevations(site).pi201 is the height of PI-201's needle pivot, about 2.11 m.
+ */
+function gaugeElevations(site) {
+  const s = site
+  const dial = NEEDLE_PIVOT[1]
+  return {
+    eye101: s.PUMP_SHAFT,
+    f201In: s.N.f201In[1],
+    f201Out: s.N.f201Out[1],
+    f201Top: s.N.f201BwOut[1],
+    f201BwIn: s.N.f201BwIn[1],
+    t301Floor: s.PLINTH_H,
+    pi101: s.gauges.pi101[1] + dial,
+    pi202: s.gauges.pi202[1] + dial,
+    pi201: s.gauges.pi201[1] + dial,
+    pi203: s.gauges.pi203[1] + dial,
+  }
+}
+
+/**
+ * What each local gauge reads (bar g), derived from the step's own results (module header).
+ * In: the step's `out`, P-202's speed (0..1), the elevations from gaugeElevations. Out: { PI101, PI202, PI201, PI203 }.
+ * Example: at the 125 l/min duty point PI101 is about 0.6 bar and PI203 reads PI201's pressure less DPT-201's dP
+ * plus the 1.1 m of water between the two dials.
+ */
+function gaugePressures(out, p202Speed, z) {
+  const B = WTP.BAR_PER_M
+  const q = out.flow
+  const qbw = out.backwashFlow
+  const pi101 = out.discharge - (z.pi101 - z.eye101) * B
+  let inlet
+  let outlet
+  if (out.backwashing) {
+    const top = K_WASTE * qbw * qbw
+    inlet = top - (z.f201In - z.f201Top) * B
+    outlet = top + (z.f201Top - z.f201Out) * B - out.filterDp
+  } else {
+    inlet = out.discharge - (z.f201In - z.eye101) * B - K_UP * q * q
+    outlet = inlet + (z.f201In - z.f201Out) * B - out.filterDp
+  }
+  let pi202
+  if (p202Speed > 0) {
+    const bottom = outlet + (z.f201Out - z.f201BwIn) * B
+    pi202 = bottom + (z.f201BwIn - z.pi202) * B + K_BW_SUPPLY * qbw * qbw
+  } else pi202 = (out.level301M + z.t301Floor - z.pi202) * B
+  const zero = (p) => Math.max(0, p)
+  return {
+    PI101: zero(pi101),
+    PI202: zero(pi202),
+    PI201: zero(inlet - (z.pi201 - z.f201In) * B),
+    PI203: zero(outlet - (z.pi203 - z.f201Out) * B),
+  }
+}
+
+// ---- the instrument list -----------------------------------------------------------------------------------------
+
+/**
+ * The second line of a tag bubble: the PLC and the I/O points the instrument's tags are wired to.
+ * In: the tag names (one or more, on one cabinet). Out: text, or the local-gauge note for none.
+ * Example: ioCaption(['FT101']) is 'PLC-01 · RIO-01 · AI-1.0'; ioCaption(['LT101']) is 'PLC-01 · AI-4.0';
+ * ioCaption(['P101_VIB', 'P101_VIB_VEL']) ends 'AI-1.2/1.3'.
+ */
+
+/** A number with fixed decimals, or the dash a display shows for a bad reading. */
+function fmt(v, d) {
+  return Number.isFinite(v) ? v.toFixed(d) : '----'
+}
+
+// Every instrument with a bubble: id (the display and link stem), the ISA tag, the kind, the PLC tags it is wired to,
+// and what its bubble shows. `value` reads only the part's own outputs: `tx` (the transmitter values it writes to
+// the PLC), `fb` (the switch states it writes) or `pi` (the local gauges).
+const INSTRUMENTS = [
+  { id: 'LT101', tag: 'LT-101', kind: 'level', io: ['LT101'], value: (tx) => `${fmt(tx.LT101, 1)} %` },
+  { id: 'LSHH101', tag: 'LSHH-101', kind: 'switch', io: ['LSHH101'], value: (tx, fb) => (fb.lshh101 ? 'TRIP' : 'normal') },
+  { id: 'TT101', tag: 'TT-101', kind: 'temperature', io: ['TT101'], value: (tx) => `${fmt(tx.TT101, 1)} °C` },
+  { id: 'PI101', tag: 'PI-101', kind: 'pressure', io: [], value: (tx, fb, pi) => `${fmt(pi.PI101, 2)} bar` },
+  { id: 'PT101', tag: 'PT-101', kind: 'pressure', io: ['PT101'], value: (tx) => `${fmt(tx.PT101, 2)} bar` },
+  { id: 'FT101', tag: 'FT-101', kind: 'flow', io: ['FT101'], value: (tx) => `${fmt(tx.FT101, 1)} l/min` },
+  { id: 'VT101', tag: 'VT-101', kind: 'vibration', io: ['P101_VIB', 'P101_VIB_VEL'], value: (tx) => `${fmt(tx.P101_VIB, 2)} g  ${fmt(tx.P101_VIB_VEL, 1)} mm/s` },
+  { id: 'TT102', tag: 'TT-102', kind: 'temperature', io: ['P101_TMOT'], value: (tx) => `motor ${fmt(tx.P101_TMOT, 1)} °C` },
+  { id: 'ZSO101', tag: 'ZSO-101', kind: 'switch', io: ['ZSO101'], value: (tx, fb) => (fb.xv101Open ? 'OPEN' : 'not open') },
+  { id: 'PI201', tag: 'PI-201', kind: 'pressure', io: [], value: (tx, fb, pi) => `${fmt(pi.PI201, 2)} bar` },
+  { id: 'DPT201', tag: 'DPT-201', kind: 'pressure', io: ['DPT201'], value: (tx) => `${fmt(tx.DPT201, 3)} bar` },
+  { id: 'PI203', tag: 'PI-203', kind: 'pressure', io: [], value: (tx, fb, pi) => `${fmt(pi.PI203, 2)} bar` },
+  { id: 'ZSC201', tag: 'ZSC-201', kind: 'switch', io: ['ZSC201'], value: (tx, fb) => (fb.xv201Closed ? 'CLOSED' : 'not closed') },
+  { id: 'ZSC202', tag: 'ZSC-202', kind: 'switch', io: ['ZSC202'], value: (tx, fb) => (fb.xv202Closed ? 'CLOSED' : 'not closed') },
+  { id: 'AIT201', tag: 'AIT-201', kind: 'analysis', io: ['AIT201'], value: (tx) => `${fmt(tx.AIT201, 2)} NTU` },
+  { id: 'PI202', tag: 'PI-202', kind: 'pressure', io: [], value: (tx, fb, pi) => `${fmt(pi.PI202, 2)} bar` },
+  { id: 'LT301', tag: 'LT-301', kind: 'level', io: ['LT301'], value: (tx) => `${fmt(tx.LT301, 1)} %` },
+  { id: 'LSHH301', tag: 'LSHH-301', kind: 'switch', io: ['LSHH301'], value: (tx, fb) => (fb.lshh301 ? 'TRIP' : 'normal') },
+  { id: 'AIT301', tag: 'AIT-301', kind: 'analysis', io: ['AIT301'], value: (tx) => `Cl2 ${fmt(tx.AIT301, 2)} mg/L` },
+  { id: 'AIT302', tag: 'AIT-302', kind: 'analysis', io: ['AIT302'], value: (tx) => `pH ${fmt(tx.AIT302, 2)}` },
+  { id: 'LT302', tag: 'LT-302', kind: 'level', io: ['LT302'], value: (tx) => `${fmt(tx.LT302, 1)} %` },
+]
+
+/**
+ * The live captions of every tag bubble, from the part's own outputs only (never a TRUTH_ value).
+ * In: tx (the transmitter values the part writes to the PLC), fb (the switch states it writes: { lshh101, lshh301,
+ * xv101Open, xv201Closed, xv202Closed }), pi (the gauge readings from gaugePressures).
+ * Out: { 'tag<ID>': 'TAG  value unit' } for ctx.display.
+ * Example: instrumentDisplays({ FT101: 125.31, ... }, fb, pi).tagFT101 is 'FT-101  125.3 l/min'.
+ */
+function instrumentDisplays(tx, fb, pi) {
+  const out = {}
+  for (const it of INSTRUMENTS) out[`tag${it.id}`] = `${it.tag}  ${it.value(tx, fb, pi)}`
+  return out
+}
+
+// ---- the package's additions -------------------------------------------------------------------------------------
+
+const INSTRUMENT_PARAMS = {
+  showInstrumentTags: {
+    type: 'boolean',
+    default: true,
+    label: 'Show instrument tags',
+    group: 'View',
+    desc: 'Floating tag bubbles over every instrument with its live value and I/O point, and their legend. Off for clean promotional shots; the engraved tag plates stay.',
+  },
+}
+const SHOW = 'showInstrumentTags'
+
+// the needles' and the valve indicators' joints, and the level switches' LEDs
+const INSTRUMENT_JOINTS = ['PI101Needle', 'PI202Needle', 'PI201Needle', 'PI203Needle', 'XV101Indicator', 'XV201Indicator', 'XV202Indicator']
+const INSTRUMENT_LAMPS = ['LSHH101Led', 'LSHH301Led']
+// each gauge: its link, its needle's joint, its face, and how far it is turned on its stem about +Y (PI-202 faces
+// front-right, out from behind HV-202's handwheel)
+const GAUGES = [
+  ['pi101', 'PI101Needle', 'dial4bar', 0],
+  ['pi202', 'PI202Needle', 'dial16bar', HALF_TURN / 4],
+  ['pi201', 'PI201Needle', 'dial4bar', 0],
+  ['pi203', 'PI203Needle', 'dial4bar', 0],
+]
+
+/** A gauge-local point turned by the gauge's yaw about +Y. In: [x, y, z], radians. Out: [x, y, z]. */
+function yawed(p, yaw) {
+  return [p[0] * Math.cos(yaw) + p[2] * Math.sin(yaw), p[1], -p[0] * Math.sin(yaw) + p[2] * Math.cos(yaw)]
+}
+const VALVES = [
+  ['xv101', 'XV101Indicator', 'xv101At'],
+  ['xv201', 'XV201Indicator', 'xv201At'],
+  ['xv202', 'XV202Indicator', 'xv202At'],
+]
+
+// ---- where things are ---------------------------------------------------------------------------------------------
+
+// heights above a butterfly valve's bore: the top of its actuator, the switch box's middle and the indicator drum
+const SWITCH_BOX_Y = 0.3175
+const INDICATOR_Y = 0.377
+// a level switch's local frame: +Z out of the mounting, the LED on its head
+const LSHH_HEAD_Z = 0.125
+// on a roof the switch stands on a flanged stub 78 mm tall, so its parts start this much higher
+const LSHH_ROOF_Z0 = 0.048
+// T-101's level switch, round the shell from the front towards +X (clear of the sight window and the ladder)
+const LSHH101_DEG = 55
+// FT-101's flange faces (gasket planes) either side of its centre, and its flanges' thickness (docs/wtp/piping.md)
+const FT_FACE = 0.12
+const FT_FLANGE_T = 0.02
+// the radars' nozzle stubs: on T-101's steel roof, and the sleeve standing out of T-301's slab
+const LT101_STUB = 0.1
+const LT301_STUB = 0.07
+// how far in front of P-101's shaft its motor's side is, where TT-102's plate sits
+const TT102_PLATE_Z = 0.1
+// VT-101's junction box on P-101's station post: its height, and how far its middle stands in front of the post
+const VT_JB_Y = 0.6
+const VT_JB_DZ = 0.055
+
+/**
+ * Where each instrument's parts go, from the layout: the anchor its bubble's leader starts at, the bubble, and the
+ * engraved tag plate. In: the site.
+ * Out: { places: { id: { anchor, bubble } }, plates: [[link, text, at, size, yaw?]], at }.
+ * Example: instrumentPlaces(site).places.FT101.bubble is above FT-101's converter.
+ */
+function instrumentPlaces(s) {
+  const at = {
+    pt101: [fix8(s.N.p101Discharge[0] + 0.12), s.dischargeY, 0],
+    ft101: s.FT101_AT,
+    tt101: [fix8(s.N.t101Out[0] + 0.55), s.N.t101Out[1], 0],
+    vt101: fix8v([s.P101_AT[0] - 0.12, s.PUMP_SHAFT + 0.055, 0]),
+    lt101: [fix8(s.T101.x + 0.25), fix8(s.PLINTH_H + s.T101.h), 0],
+    lt301: [fix8(s.T301.x - s.T301.r * 0.5), s.T301.roof, s.T301.z],
+    lshh301: [fix8(s.T301.x - s.T301.r * 0.5), s.T301.roof, fix8(s.T301.z + 0.6)],
+    // on the lid, the side away from the suction lance
+    lt302: fix8v([s.T302.x - 0.08, s.T302.base + s.T302.top, s.T302.z]),
+    dpt201: [fix8(s.F201.x + 0.3), 1.24, fix8(s.F201.r + 0.13)],
+    ait201: [0.45, 0, -0.38],
+    ait301: [fix8(s.N.t301Demand[0] + 0.75), 0, 0.7],
+  }
+  const lshhA = (LSHH101_DEG * HALF_TURN) / 180
+  const t101R = s.T101.r + 0.01
+  at.lshh101 = fix8v([s.T101.x + t101R * Math.sin(lshhA), s.PLINTH_H + 0.95 * s.T101.h, t101R * Math.cos(lshhA)])
+  const panel301 = at.ait301[0]
+  const g = s.gauges
+  const top = (p, dy) => fix8v([p[0], p[1] + dy, p[2]])
+  const places = {
+    LT101: { anchor: top(at.lt101, 0.33), bubble: top(at.lt101, 0.62) },
+    LSHH101: { anchor: top(at.lshh101, 0.03), bubble: fix8v([at.lshh101[0] + 0.45, at.lshh101[1] + 0.3, at.lshh101[2] + 0.1]) },
+    TT101: { anchor: top(at.tt101, 0.23), bubble: fix8v([at.tt101[0] - 0.2, 0.98, 0.3]) },
+    PI101: { anchor: top(g.pi101, 0.13), bubble: fix8v([g.pi101[0] - 0.15, 1.26, 0.3]) },
+    PT101: { anchor: top(at.pt101, 0.38), bubble: top(at.pt101, 0.64) },
+    FT101: { anchor: top(at.ft101, 0.24), bubble: top(at.ft101, 0.62) },
+    VT101: { anchor: top(at.vt101, 0.08), bubble: fix8v([at.vt101[0] - 0.03, 0.98, 0.42]) },
+    // from the top of the motor's terminal box, where the winding sensor's leads come out
+    TT102: { anchor: fix8v([s.P101_AT[0] + 0.22, 0.53, 0]), bubble: fix8v([s.P101_AT[0] + 0.5, 0.8, 0.5]) },
+    ZSO101: { anchor: top(s.xv101At, INDICATOR_Y + 0.03), bubble: top(s.xv101At, 0.72) },
+    PI201: { anchor: top(g.pi201, 0.13), bubble: top(g.pi201, 0.4) },
+    DPT201: { anchor: top(at.dpt201, 0.27), bubble: top(at.dpt201, 0.88) },
+    // PI-203's and ZSC-202's bubbles stand left of the waste line's drop, which would hide them from the front
+    PI203: { anchor: top(g.pi203, 0.13), bubble: fix8v([g.pi203[0] - 0.2, 1.56, g.pi203[2] + 0.3]) },
+    ZSC201: { anchor: top(s.xv201At, INDICATOR_Y + 0.03), bubble: top(s.xv201At, 0.75) },
+    ZSC202: { anchor: top(s.xv202At, INDICATOR_Y + 0.03), bubble: fix8v([s.xv202At[0] - 0.32, s.xv202At[1] + 1.04, s.xv202At[2]]) },
+    AIT201: { anchor: fix8v([at.ait201[0], 1.872, at.ait201[2] + 0.14]), bubble: fix8v([at.ait201[0], 2.08, at.ait201[2] + 0.14]) },
+    PI202: { anchor: top(g.pi202, 0.13), bubble: fix8v([g.pi202[0] + 0.1, 1.42, g.pi202[2] + 0.25]) },
+    LT301: { anchor: top(at.lt301, 0.33), bubble: top(at.lt301, 0.62) },
+    LSHH301: { anchor: top(at.lshh301, 0.23), bubble: fix8v([at.lshh301[0] + 0.6, at.lshh301[1] + 0.42, at.lshh301[2]]) },
+    AIT301: { anchor: fix8v([panel301 - 0.16, 1.872, at.ait301[2] + 0.14]), bubble: fix8v([panel301 - 0.2, 2.08, at.ait301[2] + 0.14]) },
+    AIT302: { anchor: fix8v([panel301 + 0.16, 1.872, at.ait301[2] + 0.14]), bubble: fix8v([panel301 + 0.2, 2.28, at.ait301[2] + 0.14]) },
+    LT302: { anchor: top(at.lt302, 0.17), bubble: top(at.lt302, 0.5) },
+  }
+  // the engraved plates: the existing plate links keep their names (wtpVisuals had them as large signs)
+  const small = [0.09, 0.026]
+  const plates = [
+    ['lblLT101', 'LT-101', fix8v([at.lt101[0], at.lt101[1] + LT101_STUB + 0.05, at.lt101[2] + 0.032]), small],
+    ['lblLT301', 'LT-301', fix8v([at.lt301[0], at.lt301[1] + LT301_STUB + 0.05, at.lt301[2] + 0.032]), small],
+    ['lblLT302', 'LT-302', fix8v([at.lt302[0], at.lt302[1] + 0.05, at.lt302[2] + 0.0415]), [0.06, 0.02]],
+    ['lblFT101', 'FT-101', fix8v([at.ft101[0], at.ft101[1] + 0.012, 0.07]), small],
+    ['lblPT101', 'PT-101', fix8v([at.pt101[0], at.pt101[1] + s.PIPE_R + 0.2, 0.032]), [0.06, 0.02]],
+    ['lblTT101', 'TT-101', fix8v([at.tt101[0], at.tt101[1] + 0.105, 0.012]), [0.07, 0.022]],
+    ['lblDPT201', 'DPT-201', fix8v([at.dpt201[0], at.dpt201[1] + 0.09, at.dpt201[2] + 0.032]), [0.06, 0.02]],
+    ['lblAIT201', 'AIT-201', fix8v([at.ait201[0], 1.6, at.ait201[2] + 0.042]), [0.12, 0.035]],
+    ['lblAIT301', 'AIT-301', fix8v([panel301 - 0.16, 1.6, 0.742]), [0.12, 0.035]],
+    ['lblAIT302', 'AIT-302', fix8v([panel301 + 0.16, 1.6, 0.742]), [0.12, 0.035]],
+    ['lblVT101', 'VT-101', fix8v([s.p101Station[0], VT_JB_Y, s.p101Station[1] - 0.05 + VT_JB_DZ + 0.031]), [0.07, 0.022]],
+    ['lblPI101', 'PI-101', fix8v([g.pi101[0], g.pi101[1] + 0.012, 0.014]), [0.05, 0.016]],
+    ['lblPI202', 'PI-202', fix8v(g.pi202.map((c, k) => c + yawed([0, 0.012, 0.014], HALF_TURN / 4)[k])), [0.05, 0.016], HALF_TURN / 4],
+    ['lblPI201', 'PI-201', fix8v([g.pi201[0], g.pi201[1] + 0.012, 0.014]), [0.05, 0.016]],
+    ['lblPI203', 'PI-203', fix8v([g.pi203[0], g.pi203[1] + 0.012, 0.014]), [0.05, 0.016]],
+    ['lblZSO101', 'ZSO-101', fix8v([s.xv101At[0], s.xv101At[1] + SWITCH_BOX_Y, s.xv101At[2] + 0.0415]), [0.07, 0.022]],
+    ['lblZSC201', 'ZSC-201', fix8v([s.xv201At[0], s.xv201At[1] + SWITCH_BOX_Y, s.xv201At[2] + 0.0415]), [0.07, 0.022]],
+    // LSHH-101's on the shell under the switch, turned with it; LSHH-301's on its roof stub; TT-102's on the motor's
+    // side, where its winding sensor's leads come out
+    ['lblLSHH101', 'LSHH-101', fix8v([at.lshh101[0] + Math.sin(lshhA) * 0.004, at.lshh101[1] - 0.09, at.lshh101[2] + Math.cos(lshhA) * 0.004]), [0.08, 0.024], lshhA],
+    ['lblLSHH301', 'LSHH-301', fix8v([at.lshh301[0], at.lshh301[1] + 0.048, at.lshh301[2] + 0.0255]), [0.07, 0.02]],
+    ['lblTT102', 'TT-102', fix8v([s.P101_AT[0] + 0.32, s.PUMP_SHAFT, TT102_PLATE_Z]), [0.07, 0.022]],
+    ['lblZSC202', 'ZSC-202', fix8v([s.xv202At[0], s.xv202At[1] + SWITCH_BOX_Y, s.xv202At[2] + 0.0415]), [0.07, 0.022]],
+  ]
+  return { places, plates, at }
+}
+
+// ---- the rig ------------------------------------------------------------------------------------------------------
+
+/**
+ * One instrument's floating tag bubble: a coloured rim, the live value line (textFrom the step's display), the I/O
+ * line, and a leader down to the instrument, all hidden by showInstrumentTags.
+ * In: the instrument, its { anchor, bubble }. Out: rig links.
+ * Example: bubbleLinks(FT-101's entry, place) gives tagFT101Rim, tagFT101Value, tagFT101Io and its leader links.
+ */
+
+/**
+ * The legend board on its own post beside the AIT-301/302 panel: a heading and one swatch and line per kind.
+ * In: the board's centre. Out: rig links, all hidden by showInstrumentTags.
+ */
+
+/**
+ * The instruments' rig: the gauges (the downloaded model with the plant's face, its own needle hidden) and their
+ * needle hubs, the valve indicators' hubs and domes, the level switches' LEDs, the engraved tag plates, the tag
+ * bubbles and the legend. In: the site. Out: { links, joints }.
+ * Example: plantRig() in wtpVisuals.js adds instrumentRig(INSTRUMENT_SITE) to its own links and joints.
+ */
+
+// ---- the drawing --------------------------------------------------------------------------------------------------
+
+/**
+ * The drawn instruments, into the plant's material buckets, plus the parts that turn on the instruments' joints
+ * (the gauge needles and the valve indicator drums).
+ * In: the geometry builder, the plant's bucket function put(material, desc), the site. Out: MeshPart[] on hub links.
+ * Example: plantGeometry in wtpVisuals.js adds instrumentGeometry(g, put, INSTRUMENT_SITE) to its own parts.
+ */
+function instrumentGeometry(g, put, site) {
+  const s = site
+  const k = kit(g, put, s)
+  const { at } = instrumentPlaces(s)
+  pressureTransmitter(k, at.pt101, s.PIPE_R)
+  magFlowmeter(k, at.ft101, s.FLANGE_R)
+  thermowell(k, at.tt101, s.PIPE_R)
+  accelerometer(k, at.vt101, s)
+  radar(k, at.lt101, LT101_STUB)
+  radar(k, at.lt301, LT301_STUB)
+  ultrasonic(k, at.lt302)
+  dpTransmitter(k, at.dpt201, s)
+  gaugeCocks(k, s)
+  levelSwitch(g, put, at.lshh101, [0, Math.sin((LSHH101_DEG * HALF_TURN) / 360), 0, Math.cos((LSHH101_DEG * HALF_TURN) / 360)], false)
+  // LSHH-301 stands on the roof slab, its extension tube down to the trip level
+  levelSwitch(g, put, at.lshh301, [-Math.SQRT1_2, 0, 0, Math.SQRT1_2], true)
+  for (const [, , key] of VALVES) switchBox(k, s[key])
+  analyserPanel(k, at.ait201, [{ kind: 'turbidity' }], [0.45, s.N.f201Out[1], 0], s.PIPE_R)
+  analyserPanel(k, at.ait301, [{ kind: 'chlorine' }, { kind: 'ph' }], [at.ait301[0], s.PUMP_SHAFT, 0], s.PIPE_R)
+  return [...GAUGES.map(([name]) => ({ desc: needle(g), material: 'black', link: `${name}Needle` })), ...indicatorDrums(g)]
+}
+
+/**
+ * The drawing helpers every instrument uses, bound to the builder and the buckets.
+ * In: the builder, put, the site (its bendPath and circle). Out: { g, put, cyl, box, bbox, tube }.
+ */
+function kit(g, put, s) {
+  const cyl = (mat, r, h, c, axis, seg) => put(mat, g.cylinder(r, h, fix8v(c), { axis: axis ?? 'y', segments: seg ?? 20 }))
+  const box = (mat, size, c) => put(mat, g.box(fix8v(size), fix8v(c)))
+  const bbox = (mat, size, c, b) => put(mat, g.bevelBox(fix8v(size), fix8v(c), b ?? 0.004))
+  const tube = (mat, pts, r, bend) => put(mat, g.sweep(s.circle(r, 10), pts.length > 2 ? s.bendPath(pts.map(v8), bend ?? 0.03, 4) : pts.map(v8), { caps: true, frame: 'transport' }))
+  return { g, put, cyl, box, bbox, tube }
+}
+
+/**
+ * A gauge's needle in its hub's frame: a tapered black pointer straight up (mid-scale) with a short tail, and the
+ * hub cap. In: the builder. Out: the merged desc. Its tip reaches the scale's minor ticks (31 mm).
+ */
+function needle(g) {
+  return g.merge(g.box([0.0024, 0.028, 0.0007], [0, 0.007, 0]), g.box([0.0012, 0.012, 0.0007], [0, 0.025, 0]), g.cylinder(0.0028, 0.0016, [0, 0, 0.0008], { axis: 'z', segments: 14 }))
+}
+
+/**
+ * The position indicator drums of the valve switch boxes, on their hubs: a red vane across the front (the valve
+ * shut, at rest) and a green one across the side, which the joint turns to the front as the valve opens.
+ * In: the builder. Out: MeshParts on xv101Indicator, xv201Indicator, xv202Indicator.
+ */
+function indicatorDrums(g) {
+  const out = []
+  for (const [name] of VALVES) {
+    out.push({ desc: g.box([0.046, 0.026, 0.01], [0, 0.004, 0]), material: 'red', link: `${name}Indicator` })
+    out.push({ desc: g.box([0.01, 0.026, 0.046], [0, 0.004, 0]), material: 'green', link: `${name}Indicator` })
+  }
+  return out
+}
+
+/**
+ * A transmitter's dual-compartment housing, the display cover facing +Z: a die-cast body, two screw covers, the
+ * display glass, two cable glands, on a neck over a stainless sensor module and its coplanar flange.
+ * In: the kit, the housing's centre, the flange's underside y. Out: nothing (buckets).
+ * Example: PT-101's housing stands 0.19 m over its manifold.
+ */
+function housing(k, c, flangeY) {
+  const { cyl, box } = k
+  const [x, y, z] = c
+  cyl('instrBlue', 0.046, 0.1, c, 'z', 28)
+  cyl('instrCover', 0.05, 0.02, [x, y, z + 0.055], 'z', 28)
+  cyl('instrCover', 0.05, 0.02, [x, y, z - 0.055], 'z', 28)
+  cyl('lcd', 0.032, 0.004, [x, y, z + 0.066], 'z', 24)
+  for (const s of [-1, 1]) {
+    cyl('instrBlue', 0.013, 0.02, [x + s * 0.052, y - 0.008, z], 'x', 12)
+    cyl('black', 0.011, 0.018, [x + s * 0.07, y - 0.008, z], 'x', 6)
+  }
+  // the neck, the sensor module, and the coplanar flange it is bolted to
+  const moduleTop = y - 0.044
+  cyl('instrBlue', 0.018, 0.024, [x, moduleTop + 0.01, z], 'y', 16)
+  cyl('stainless', 0.03, moduleTop - flangeY - 0.026, [x, (moduleTop + flangeY + 0.026) / 2, z], 'y', 24)
+  box('stainless', [0.085, 0.026, 0.055], [x, flangeY + 0.013, z])
+}
+
+/**
+ * A valve manifold block with its handles out of the front: two valves (block and bleed) or three (two isolating,
+ * the equaliser in red). In: the kit, the block's centre, the valve count. Out: nothing.
+ */
+function manifold(k, c, count) {
+  const { cyl, box, bbox } = k
+  const [x, y, z] = c
+  bbox('stainless', [count === 3 ? 0.1 : 0.06, 0.05, 0.06], c, 0.004)
+  const xs = count === 3 ? [-0.03, 0, 0.03] : [-0.012, 0.012]
+  xs.forEach((dx, i) => {
+    const vy = count === 3 ? y : y + (i === 0 ? 0.008 : -0.008)
+    cyl('stainless', 0.005, 0.03, [x + dx, vy, z + 0.045], 'z', 8)
+    box(count === 3 && i === 1 ? 'red' : 'black', [0.006, 0.04, 0.006], [x + dx, vy, z + 0.062])
+  })
+}
+
+/** A small ball valve on a tapping: a body block, its stem and a red lever along the run. In: kit, centre, the run's axis. */
+function rootValve(k, c, axis) {
+  const { cyl, box } = k
+  box('stainless', axis === 'y' ? [0.032, 0.034, 0.032] : [0.034, 0.032, 0.032], c)
+  cyl('stainless', 0.004, 0.025, [c[0], c[1], c[2] + 0.025], 'z', 8)
+  box('red', axis === 'y' ? [0.006, 0.06, 0.006] : [0.06, 0.006, 0.006], [c[0], c[1] + (axis === 'y' ? 0.02 : 0), c[2] + 0.04])
+}
+
+/**
+ * PT-101 on top of P-101's discharge run: a boss, a root valve, a nipple, a two-valve manifold and the transmitter.
+ * In: the kit, the tapping on the pipe's centreline, the pipe's radius.
+ */
+function pressureTransmitter(k, p, pipeR) {
+  const { cyl } = k
+  const [x, y, z] = p
+  const top = y + pipeR
+  cyl('stainless', 0.014, 0.02, [x, top + 0.008, z], 'y', 12)
+  rootValve(k, [x, top + 0.035, z], 'y')
+  cyl('stainless', 0.008, 0.03, [x, top + 0.065, z], 'y', 10)
+  manifold(k, [x, top + 0.105, z], 2)
+  housing(k, [x, top + 0.28, z], top + 0.13)
+}
+
+/**
+ * FT-101: a DN50 electromagnetic flow tube in the discharge run, its own PN16 flanges with their faces 240 mm apart
+ * (docs/wtp/piping.md: the pipe code draws the mating flanges, the gaskets and the studs), the lined tube's housing
+ * with a flow arrow and earth straps, and its converter on a neck with the display to the front.
+ * In: the kit, the tube's centre, the PN16 flange radius.
+ */
+function magFlowmeter(k, c, flangeR) {
+  const { cyl, box, bbox } = k
+  const [x, y, z] = c
+  for (const s of [-1, 1]) {
+    cyl('instrBlue', flangeR, FT_FLANGE_T, [x + s * (FT_FACE - FT_FLANGE_T / 2), y, z], 'x', 28)
+    // the earth strap from the meter's flange over the joint to the pipe's
+    box('stainless', [0.04, 0.012, 0.002], [x + s * FT_FACE, y - 0.02, z + flangeR + 0.002])
+  }
+  // the flow tube's housing between its flanges, with a flat saddle for the neck
+  cyl('instrBlue', 0.068, 2 * (FT_FACE - FT_FLANGE_T), c, 'x', 32)
+  box('instrBlue', [0.09, 0.02, 0.07], [x, y + 0.062, z])
+  box('yellow', [0.07, 0.008, 0.003], [x, y - 0.035, z + 0.06])
+  box('yellow', [0.012, 0.018, 0.003], [x + 0.038, y - 0.035, z + 0.06])
+  // the neck and the converter
+  cyl('instrBlue', 0.022, 0.05, [x, y + 0.097, z], 'y', 16)
+  const cy = y + 0.122 + 0.06
+  bbox('instrAlu', [0.15, 0.12, 0.1], [x, cy, z], 0.012)
+  bbox('instrCover', [0.13, 0.1, 0.012], [x, cy, z + 0.054], 0.006)
+  box('lcd', [0.07, 0.045, 0.004], [x, cy + 0.01, z + 0.061])
+  for (const s of [-1, 1]) cyl('black', 0.011, 0.025, [x + s * 0.04, cy - 0.072, z], 'y', 6)
+  box('alu', [0.002, 0.05, 0.07], [x + 0.076, cy, z])
+}
+
+/**
+ * TT-101 on top of the suction line: a weldolet boss, the thermowell's hex, an extension nipple with a union, and
+ * the aluminium DIN form B head with its domed lid and cable gland. In: the kit, the tapping, the pipe radius.
+ */
+function thermowell(k, p, pipeR) {
+  const { g, put, cyl } = k
+  const [x, y, z] = p
+  const top = y + pipeR
+  cyl('stainless', 0.016, 0.025, [x, top + 0.008, z], 'y', 14)
+  cyl('stainless', 0.016, 0.012, [x, top + 0.026, z], 'y', 6)
+  cyl('stainless', 0.0095, 0.1, [x, top + 0.08, z], 'y', 12)
+  cyl('stainless', 0.014, 0.014, [x, top + 0.075, z], 'y', 6)
+  // the head: body, lid and its dome, the chain lug and the gland
+  const hy = top + 0.13
+  cyl('instrAlu', 0.038, 0.045, [x, hy + 0.0225, z], 'y', 28)
+  put('instrAlu', g.lathe([[0, hy + 0.045], [0.04, hy + 0.045], [0.04, hy + 0.055], [0.03, hy + 0.068], [0, hy + 0.072]], { segments: 28, center: [x, 0, z] }))
+  cyl('black', 0.009, 0.022, [x + 0.045, hy + 0.02, z], 'x', 6)
+}
+
+/**
+ * VT-101 on P-101's bearing housing: a hex mounting base, the stainless accelerometer, its M12 connector, and the
+ * black cable down to the floor and along to a junction box on the local station's post.
+ * In: the kit, the top of the bearing housing under the sensor, the site (P-101's station).
+ */
+function accelerometer(k, p, s) {
+  const { cyl, bbox, tube } = k
+  const [x, y, z] = p
+  cyl('stainless', 0.014, 0.01, [x, y + 0.005, z], 'y', 6)
+  cyl('stainless', 0.0125, 0.045, [x, y + 0.0325, z], 'y', 20)
+  cyl('stainless', 0.0075, 0.014, [x, y + 0.062, z], 'y', 12)
+  cyl('black', 0.0095, 0.022, [x, y + 0.078, z], 'y', 12)
+  // the station's post stands 0.05 behind the station; the box hangs on its front, the cable rises beside the post
+  const [sx, sz] = s.p101Station
+  const jbz = sz - 0.05 + VT_JB_DZ
+  const cx = sx + 0.03
+  tube('cable', [[x, y + 0.089, z], [x, y + 0.12, z], [x, y + 0.12, 0.24], [x, 0.04, 0.24], [cx, 0.04, 0.24], [cx, 0.04, jbz], [cx, VT_JB_Y - 0.055, jbz]], 0.0035, 0.04)
+  bbox('instrCover', [0.1, 0.11, 0.06], [sx, VT_JB_Y, jbz], 0.006)
+}
+
+/**
+ * A flanged DN80 radar level transmitter on a roof nozzle: the stub and its flange (a short stub on a steel roof, a
+ * sleeve through a slab), the sensor's flange with eight bolts, the antenna's adapter, and the aluminium housing
+ * with its lid and cable glands. In: the kit, the roof point, the stub's height.
+ */
+function radar(k, p, stub) {
+  const { cyl, box } = k
+  const [x, y, z] = p
+  cyl('stainless', 0.0445, stub, [x, y + stub / 2, z], 'y', 24)
+  const fy = y + stub
+  cyl('galv', 0.1, 0.018, [x, fy - 0.009, z], 'y', 32)
+  cyl('stainless', 0.1, 0.016, [x, fy + 0.008, z], 'y', 32)
+  for (let i = 0; i < 8; i++) {
+    const a = HALF_TURN / 8 + (i * HALF_TURN) / 4
+    cyl('galv', 0.008, 0.05, [x + 0.08 * Math.cos(a), fy + 0.004, z + 0.08 * Math.sin(a)], 'y', 6)
+  }
+  cyl('stainless', 0.028, 0.06, [x, fy + 0.046, z], 'y', 20)
+  const hy = fy + 0.076
+  cyl('instrAlu', 0.05, 0.09, [x, hy + 0.045, z], 'y', 28)
+  cyl('instrAlu', 0.052, 0.025, [x, hy + 0.1, z], 'y', 28)
+  cyl('instrGlass', 0.036, 0.004, [x, hy + 0.113, z], 'y', 24)
+  for (const s of [-1, 1]) cyl('black', 0.011, 0.024, [x + s * 0.058, hy + 0.035, z], 'x', 6)
+  box('alu', [0.05, 0.03, 0.002], [x, hy + 0.045, z + 0.05])
+}
+
+/**
+ * LT-302: an ultrasonic level sensor screwed into T-302's lid: its G 1½ thread boss, the PBT body, the head with the
+ * display window to the front, and the cable gland. In: the kit, the lid point.
+ */
+function ultrasonic(k, p) {
+  const { cyl, box } = k
+  const [x, y, z] = p
+  cyl('black', 0.03, 0.03, [x, y + 0.015, z], 'y', 24)
+  cyl('white', 0.04, 0.07, [x, y + 0.065, z], 'y', 28)
+  cyl('white', 0.046, 0.04, [x, y + 0.12, z], 'y', 28)
+  cyl('instrCover', 0.047, 0.01, [x, y + 0.145, z], 'y', 28)
+  box('lcd', [0.04, 0.022, 0.003], [x, y + 0.12, z + 0.046])
+  cyl('black', 0.008, 0.02, [x + 0.05, y + 0.11, z], 'x', 6)
+}
+
+/**
+ * DPT-201 on a 2" pipe stand in front of F-201: the stand with its base plate and U-bolt bracket, a three-valve
+ * manifold, the transmitter, and 12 mm impulse tubing from root valves on the filter's shell, the high side from
+ * under the inlet (1.9 m) and the low side from over the underdrain (0.86 m).
+ * In: the kit, the manifold's centre, the site (F-201's centre and radius).
+ */
+function dpTransmitter(k, p, s) {
+  const { cyl, box, tube } = k
+  const [x, y, z] = p
+  // the stand between the transmitter and the vessel, its bracket plate in front of it held by two U-bolts
+  const pz = z - 0.085
+  cyl('galv', 0.0302, 1.45, [x, 0.725, pz], 'y', 16)
+  box('galv', [0.18, 0.012, 0.18], [x, 0.006, pz])
+  cyl('galv', 0.034, 0.012, [x, 1.456, pz], 'y', 16)
+  box('galv', [0.1, 0.16, 0.006], [x, y + 0.06, pz + 0.034])
+  for (const dy of [0.0, 0.12]) box('galv', [0.075, 0.008, 0.07], [x, y + dy, pz])
+  box('galv', [0.05, 0.05, 0.02], [x, y, z - 0.04])
+  manifold(k, [x, y, z], 3)
+  housing(k, [x, y + 0.175, z], y + 0.025)
+  // impulse tubing out of the manifold's two ports, round to root valves on the shell
+  const port = y - 0.025
+  const shellZ = (dx) => Math.sqrt(Math.max(0, s.F201.r * s.F201.r - (x + dx - s.F201.x) ** 2))
+  const hi = -0.03
+  const lo = 0.03
+  // each line steps out sideways past the stand's post before it turns back to the shell
+  const hx = x + hi - 0.06
+  const lx = x + lo + 0.04
+  const zh = shellZ(hx - x)
+  const zl = shellZ(lx - x)
+  tube('stainless', [[x + hi, port, z], [x + hi, port - 0.05, z], [hx, port - 0.05, z], [hx, 1.9, z], [hx, 1.9, zh + 0.05]], 0.006, 0.03)
+  tube('stainless', [[x + lo, port, z], [x + lo, port - 0.05, z], [lx, port - 0.05, z], [lx, 0.86, z], [lx, 0.86, zl + 0.05]], 0.006, 0.03)
+  for (const [vx, vy, vz] of [[hx, 1.9, zh], [lx, 0.86, zl]]) {
+    cyl('stainless', 0.012, 0.04, [vx, vy, vz + 0.005], 'z', 12)
+    rootValve(k, [vx, vy, vz + 0.035], 'z')
+  }
+}
+
+/**
+ * The filter gauges' half-inch necks off the inlet and outlet pipe tops, each with a gauge cock (a small block and
+ * lever) under the gauge. In: the kit, the site (the gauge feet).
+ */
+function gaugeCocks(k, s) {
+  const { cyl, box } = k
+  for (const p of s.f201GaugeTaps) {
+    const h = s.gaugeNeck
+    cyl('stainless', 0.0085, h, [p[0], p[1] + h / 2, p[2]], 'y', 12)
+    box('stainless', [0.022, 0.02, 0.022], [p[0], p[1] + h * 0.45, p[2]])
+    box('black', [0.04, 0.005, 0.005], [p[0] + 0.015, p[1] + h * 0.45, p[2] + 0.014])
+  }
+}
+
+/**
+ * A vibrating-fork level switch: a socket welded to the shell, the hex, the stainless body, the head with its cover
+ * (the LED is a rig lamp on top), and the M12 plug; on a roof, the extension tube that carries the fork down to the
+ * trip level is inside the tank. Drawn in a local frame with +Z out of the mounting, then turned by `rot`.
+ * In: the builder, put, the mounting point, the turn (a quaternion), whether it stands on a slab (a flange instead of a
+ * welded socket). Out: nothing.
+ */
+function levelSwitch(g, put, p, rot, onRoof) {
+  const L = {}
+  const lput = (mat, d) => (L[mat] ??= []).push(d)
+  const lc = (mat, r, h, zc, seg) => lput(mat, g.cylinder(r, h, [0, 0, zc], { axis: 'z', segments: seg ?? 20 }))
+  if (onRoof) {
+    lc('galv', 0.075, 0.018, 0.009, 28)
+    lc('stainless', 0.024, 0.06, 0.048)
+  } else lc('stainless', 0.024, 0.03, 0.015)
+  const z0 = onRoof ? LSHH_ROOF_Z0 : 0
+  lc('stainless', 0.02, 0.012, z0 + 0.036, 6)
+  lc('stainless', 0.017, 0.06, z0 + 0.072)
+  lput('instrBlue', g.cylinder(0.026, 0.045, [0, 0, z0 + LSHH_HEAD_Z - 0.003], { axis: 'z', segments: 24 }))
+  lput('instrCover', g.cylinder(0.027, 0.01, [0, 0, z0 + LSHH_HEAD_Z + 0.022], { axis: 'z', segments: 24 }))
+  lput('black', g.cylinder(0.008, 0.024, [0, 0, z0 + LSHH_HEAD_Z + 0.039], { axis: 'z', segments: 12 }))
+  for (const [mat, list] of Object.entries(L)) put(mat, g.transform(g.merge(...list), { rotate: rot, translate: p }))
+}
+
+/**
+ * A valve's position switch box on its actuator: a NAMUR mounting bracket, the aluminium box with its cover and cable
+ * gland, and the indicator's base (the drum turns on a rig hub under a clear dome).
+ * In: the kit, the valve's bore centre.
+ */
+function switchBox(k, p) {
+  const { cyl, box, bbox } = k
+  const [x, y, z] = p
+  box('galv', [0.07, 0.03, 0.05], [x, y + 0.265, z])
+  bbox('instrAlu', [0.11, 0.075, 0.08], [x, y + SWITCH_BOX_Y, z], 0.008)
+  box('instrCover', [0.1, 0.012, 0.07], [x, y + SWITCH_BOX_Y + 0.04, z])
+  cyl('black', 0.01, 0.022, [x + 0.064, y + SWITCH_BOX_Y - 0.01, z], 'x', 6)
+  cyl('instrCover', 0.033, 0.008, [x, y + INDICATOR_Y - 0.021, z], 'y', 24)
+}
+
+/**
+ * An analyser panel: a stainless backboard on two galvanised posts under a sun roof, one controller per analyser
+ * (its screen and keys), the sensors below (a turbidimeter body, or a clear flow cell with its probe), the sample
+ * line in from the process tap through a needle valve, the drains to a gutter, and the junction box.
+ * In: the kit, the panel's foot (on the floor, centre), the analysers [{ kind }], the tap on the process pipe's
+ * centreline, the pipe's radius.
+ */
+function analyserPanel(k, at, units, tap, pipeR) {
+  const { cyl, box, bbox, tube } = k
+  const [x, , z] = at
+  const w = 0.3 + 0.32 * units.length
+  for (const s of [-1, 1]) {
+    box('galv', [0.05, 1.86, 0.05], [x + (s * w) / 2, 0.93, z])
+    box('galv', [0.12, 0.01, 0.12], [x + (s * w) / 2, 0.005, z])
+  }
+  box('stainless', [w + 0.06, 1.0, 0.012], [x, 1.15, z + 0.031])
+  // the sun roof, on two brackets
+  box('galv', [w + 0.2, 0.01, 0.4], [x, 1.865, z + 0.14])
+  for (const s of [-1, 1]) box('galv', [0.03, 0.03, 0.34], [x + (s * w) / 2, 1.845, z + 0.14])
+  const xs = units.map((u, i) => x - w / 2 + 0.15 + 0.32 * (i + 0.5))
+  units.forEach((u, i) => {
+    const cx = xs[i]
+    const zf = z + 0.037
+    // the controller: a 144 mm housing, its screen and keys
+    bbox('white', [0.144, 0.144, 0.06], [cx, 1.42, zf + 0.03], 0.008)
+    box('lcd', [0.1, 0.07, 0.003], [cx, 1.44, zf + 0.061])
+    for (let b = 0; b < 4; b++) box('black', [0.016, 0.01, 0.004], [cx - 0.036 + b * 0.024, 1.375, zf + 0.061])
+    if (u.kind === 'turbidity') {
+      // a process turbidimeter: the body, its measuring chamber's black cap, the flow-in and drain fittings
+      bbox('white', [0.17, 0.26, 0.13], [cx, 0.98, zf + 0.065], 0.012)
+      cyl('black', 0.05, 0.05, [cx, 1.135, zf + 0.065], 'y', 24)
+      tube('cable', [[cx, 1.16, zf + 0.065], [cx, 1.348, zf + 0.065]], 0.004)
+    } else {
+      // a clear flow cell and its probe from the top
+      box('acrylic', [0.09, 0.2, 0.07], [cx, 0.98, zf + 0.035])
+      cyl('black', 0.012, 0.17, [cx, 1.12, zf + 0.035], 'y', 14)
+      cyl('instrCover', 0.016, 0.03, [cx, 1.22, zf + 0.035], 'y', 14)
+      tube('cable', [[cx, 1.235, zf + 0.035], [cx, 1.348, zf + 0.035]], 0.004)
+    }
+    // the drain to the gutter
+    tube('drainGrey', [[cx, 0.85, zf + 0.06], [cx, 0.12, zf + 0.06]], 0.006)
+  })
+  box('drainGrey', [w, 0.06, 0.08], [x, 0.09, z + 0.1])
+  // the sample line: up off the process pipe through a needle valve, across to the panel, into the first sensor
+  const [tx, ty, tz] = tap
+  const sy = ty + pipeR + 0.14
+  cyl('stainless', 0.01, 0.03, [tx, ty + pipeR + 0.015, tz], 'y', 10)
+  box('stainless', [0.03, 0.03, 0.03], [tx, ty + pipeR + 0.045, tz])
+  box('black', [0.006, 0.006, 0.04], [tx, ty + pipeR + 0.065, tz + 0.02])
+  // into the first sensor's side at mid-depth, and on from it to the next
+  const sz = z + 0.08
+  const xin = xs[0] - 0.12
+  tube('sampleTube', [[tx, ty + pipeR + 0.06, tz], [tx, sy, tz], [tx, sy, sz], [xin, sy, sz], [xin, 0.92, sz], [xs[0] - 0.03, 0.92, sz]], 0.005, 0.04)
+  for (let i = 1; i < xs.length; i++) tube('sampleTube', [[xs[i - 1] + 0.03, 0.88, sz], [xs[i] - 0.03, 0.88, sz]], 0.005)
+  // the junction box on the right-hand post, its conduit down to the floor
+  bbox('instrCover', [0.16, 0.16, 0.08], [x + w / 2, 1.62, z - 0.07], 0.006)
+  cyl('galv', 0.012, 1.5, [x + w / 2 + 0.05, 0.79, z - 0.07], 'y', 10)
+}
+
+// ---- the step -----------------------------------------------------------------------------------------------------
+
+// how often the bubbles' captions are rebuilt (s of sim time): each caption repaints only when its text changes
+const DISPLAY_PERIOD_S = 0.25
+
+/**
+ * The step's half of the instruments: turns the gauge needles and the valve indicators, lights the level switches'
+ * LEDs, and publishes every bubble's caption each tick (rebuilt every DISPLAY_PERIOD_S).
+ * In: the site. Out: { drive(ctx, tx, out, plant) }, one per placed part.
+ * Example: in the part's step, `instruments ??= createInstrumentDriver(INSTRUMENT_SITE)` then
+ * `instruments.drive(ctx, tx, out, plant)` after the transmitters are written.
+ */
+function createInstrumentDriver(site) {
+  const z = gaugeElevations(site)
+  let shown = null
+  let nextAt = -Infinity
+  return {
+    drive(ctx, tx, out, plant) {
+      const pi = gaugePressures(out, plant.p202Speed, z)
+      for (const [name, joint, face] of GAUGES) ctx.joints[joint] = needleAngle(pi[`PI${name.slice(2)}`], GAUGE_FACES[face].max)
+      ctx.joints.XV101Indicator = fix8(plant.xv101 * (HALF_TURN / 2))
+      ctx.joints.XV201Indicator = fix8(plant.xv201 * (HALF_TURN / 2))
+      ctx.joints.XV202Indicator = fix8(plant.xv202 * (HALF_TURN / 2))
+      ctx.lamps.LSHH101Led = out.lshh101
+      ctx.lamps.LSHH301Led = out.lshh301
+      if (!ctx.params[SHOW]) return
+      if (!shown || out.t >= nextAt) {
+        shown = instrumentDisplays(tx, out, pi)
+        nextAt = out.t + DISPLAY_PERIOD_S
+      }
+      for (const name in shown) ctx.display(name, shown[name])
+    },
+  }
+}
+
 // ---- from ../_shared/wtpVisuals.js ----
 const PI = Math.PI
 const r8 = (n) => (Math.abs(n) < 1e-9 ? 0 : +n.toFixed(8))
@@ -2163,11 +2892,6 @@ function handValve(name, at, dir, size = 1) {
   const centre = at.map((c, k) => c + (step[k] * len) / 2)
   return { name, shape: { kind: 'mesh', asset: 'gateValve', ...(size !== 1 ? { scale: size } : {}) }, offset: v8(centre), rotation: v8(rot) }
 }
-
-/**
- * A local pressure gauge (the downloaded "Pressure Gauge Animated", 100 mm dial facing +Z), standing on its stem.
- * In: link name, the stem's foot. Out: a mesh link. Example: gauge('pi101', [x, 0.7, 0]) on a tapping's elbow.
- */
 
 // ---- the rig -------------------------------------------------------------------------------------------------------
 
@@ -2346,6 +3070,37 @@ const PIPE_LAYOUT = (() => {
   }
 })()
 
+// What ./wtpInstruments.js needs of the layout: the pipe sizes, the vessels, the nozzles, where each gauge's stem and
+// each actuated valve stands, P-101's place and its station, and the pipe-drawing helpers.
+const INSTRUMENT_SITE = {
+  PIPE_R,
+  FLANGE_R,
+  PLINTH_H,
+  PUMP_SHAFT,
+  N,
+  T101: { x: T101_X, r: T101_R, h: T101_H },
+  T301: { x: T301_X, z: T301_Z, r: T301_R, h: T301_H, roof: r8(PLINTH_H + T301_H + 0.18) },
+  T302: { x: T302_X, z: SKID_Z, base: T302_BASE, top: T302_TOP },
+  F201: { x: F201_X, r: F201_R },
+  P101_AT,
+  p101Station: PUMPS.P101.station,
+  dischargeY: FT101_AT[1],
+  FT101_AT,
+  xv101At: XV101_AT,
+  xv201At: XV201_AT,
+  xv202At: XV202_AT,
+  gauges: {
+    pi101: placeLocal(RISER_GAUGE, 1, 0, P101_AT),
+    pi202: placeLocal(RISER_GAUGE, P202_K, PI, P202_AT),
+    pi201: v8([F201_GAUGES[0][0], F201_GAUGES[0][1] + GAUGE_NECK, 0]),
+    pi203: v8([F201_GAUGES[1][0], F201_GAUGES[1][1] + GAUGE_NECK, 0]),
+  },
+  f201GaugeTaps: F201_GAUGES,
+  gaugeNeck: GAUGE_NECK,
+  bendPath,
+  circle,
+}
+
 /**
  * The plant's rig: every link the step code moves or lights, the water columns, the glass the windows show, the
  * downloaded models (tanks, pump sets, hand valves, gauges, the local control panel), the tag plates and the
@@ -2406,6 +3161,7 @@ function plantGeometry(g) {
   }
   const pipework = pipingGeometry(g, put, PIPE_LAYOUT)
   valvesAndInstruments(g, put, cyl, box, bbox, flange)
+  hub.push(...instrumentGeometry(g, put, INSTRUMENT_SITE))
   lcpStand(box)
 
   const parts = Object.entries(B).map(([material, list]) => ({ desc: g.merge(...list), material }))
@@ -2643,8 +3399,8 @@ function dosingSkid(g, put, cyl, box) {
 
 /**
  * What the plant adds round a downloaded end-suction pump set: its concrete plinth, the suction reducer and the
- * flange mated to each pump flange, the discharge riser's gauge tapping, P-101's bearing accelerometer, and the
- * local control station on a post. In: the builder, the bucket helpers, its name and PUMPS spec.
+ * flange mated to each pump flange, the discharge riser's gauge tapping, and the local control station on a post.
+ * In: the builder, the bucket helpers, its name and PUMPS spec.
  * Out: the hub MeshParts (the coupling and its marker), drawn in the hub link's own frame.
  * Example: centrifugalPump(g, put, cyl, box, bbox, 'P202', PUMPS.P202) for the backwash pump, 1.1 times P-101.
  */
@@ -2660,11 +3416,6 @@ function centrifugalPump(g, put, cyl, box, bbox, name, spec) {
   const tap = RISER_TAP
   lc('stainless', 0.008, TAP_OUT, [tap[0] - TAP_OUT / 2, tap[1], 0], 'x', 10)
   lc('stainless', 0.012, 0.02, [RISER_GAUGE[0], tap[1], 0], 'y', 10)
-  // the bearing housing's vibration sensor (P-101's accelerometer)
-  if (name === 'P101') {
-    lc('stainless', 0.012, 0.04, [-0.12, S + 0.075, 0], 'y', 12)
-    lc('black', 0.004, 0.08, [-0.12, S + 0.12, 0.03], 'z', 6)
-  }
   // map the set into the plant (scale, turn, move)
   const q = [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]
   for (const [mat, list] of Object.entries(L)) put(mat, g.transform(g.merge(...list), { scale: k, rotate: q, translate: at }))
@@ -2701,9 +3452,8 @@ function dosingPump(g, put, cyl, box, bbox, name, spec) {
 }
 
 /**
- * The actuated valves (XV-101, XV-201, XV-202: wafer butterfly bodies with pneumatic rack-and-pinion actuators,
- * position indicators and solenoids), the flow, pressure and temperature transmitters, the level radars, the filter's
- * DP cell and the analysers. In: the builder and the bucket helpers.
+ * The actuated valves (XV-101, XV-201, XV-202: wafer butterfly bodies with pneumatic rack-and-pinion actuators and
+ * solenoids). Their position switch boxes are instruments (./wtpInstruments.js). In: the builder and the bucket helpers.
  */
 function valvesAndInstruments(g, put, cyl, box, bbox, flange) {
   // butterfly valves, the run along `axis`
@@ -2722,89 +3472,12 @@ function valvesAndInstruments(g, put, cyl, box, bbox, flange) {
     bbox('alu', along, [p[0], p[1] + 0.21, p[2]], 0.01)
     const ends = axis === 'x' ? [[0.012, 0.085, 0.095], 0.1, 'x'] : [[0.095, 0.085, 0.012], 0.1, 'z']
     for (const s of [-1, 1]) box('black', ends[0], ends[2] === 'x' ? [p[0] + s * ends[1], p[1] + 0.21, p[2]] : [p[0], p[1] + 0.21, p[2] + s * ends[1]])
-    // limit switch box and its yellow dome
-    bbox('black', [0.08, 0.05, 0.07], [p[0], p[1] + 0.275, p[2]], 0.006)
-    cyl('yellow', 0.026, 0.03, [p[0], p[1] + 0.315, p[2]], 'y', 20)
     // solenoid valve on the actuator's front
     bbox('black', [0.04, 0.05, 0.03], [p[0] + (axis === 'x' ? 0.04 : 0.06), p[1] + 0.21, p[2] + (axis === 'x' ? 0.06 : 0.0)], 0.004)
   }
   xv(XV101_AT, 'x')
   xv(XV201_AT, 'x')
   xv(XV202_AT, 'z')
-
-  // a transmitter head: a two-compartment housing on a neck, its display facing +Z
-  const head = (p) => {
-    cyl('white', 0.045, 0.1, p, 'z', 24)
-    cyl('white', 0.048, 0.015, [p[0], p[1], p[2] + 0.05], 'z', 24)
-    cyl('black', 0.034, 0.004, [p[0], p[1], p[2] + 0.06], 'z', 24)
-    cyl('white', 0.048, 0.015, [p[0], p[1], p[2] - 0.05], 'z', 24)
-    cyl('stainless', 0.01, 0.03, [p[0] + 0.05, p[1], p[2]], 'x', 10)
-  }
-  const neck = (from, to) => cyl('stainless', 0.012, Math.abs(to - from[1]), [from[0], (from[1] + to) / 2, from[2]])
-
-  // FT-101: a magnetic flowmeter spool on the discharge run, converter on top
-  cyl('pumpBlue', 0.075, 0.2, FT101_AT, 'x', 28)
-  flange([FT101_AT[0] - 0.11, FT101_AT[1], 0], 'x')
-  flange([FT101_AT[0] + 0.11, FT101_AT[1], 0], 'x')
-  neck([FT101_AT[0], FT101_AT[1] + 0.07, 0], FT101_AT[1] + 0.2)
-  head([FT101_AT[0], FT101_AT[1] + 0.24, 0.0])
-  // PT-101 on the discharge just after the bend, with its isolating valve
-  const pt = [N.p101Discharge[0] + 0.12, 1.15, 0]
-  neck([pt[0], pt[1] + PIPE_R, 0], pt[1] + 0.18)
-  cyl('red', 0.014, 0.05, [pt[0], pt[1] + 0.09, 0.02], 'z', 10)
-  head([pt[0], pt[1] + 0.22, 0])
-  // TT-101 in a thermowell on the suction line
-  const tt = [N.t101Out[0] + 0.55, PUMP_SHAFT, 0]
-  neck([tt[0], tt[1] + PIPE_R, 0], tt[1] + 0.12)
-  cyl('white', 0.035, 0.07, [tt[0], tt[1] + 0.16, 0], 'y', 20)
-  // LT-101 and LT-301: radar transmitters on roof nozzles
-  const radar = (p) => {
-    cyl('galv', 0.075, 0.02, [p[0], p[1] + 0.01, p[2]])
-    cyl('stainless', 0.04, 0.1, [p[0], p[1] + 0.07, p[2]])
-    head([p[0], p[1] + 0.17, p[2]])
-  }
-  radar([T101_X + 0.25, PLINTH_H + T101_H, 0])
-  radar([T301_X - T301_R * 0.5, PLINTH_H + T301_H + 0.18, T301_Z])
-  // LT-302: an ultrasonic sensor on the hypochlorite tank's lid
-  const l302 = [T302_X + 0.12, T302_BASE + T302_TOP, SKID_Z]
-  cyl('black', 0.035, 0.08, [l302[0], l302[1] + 0.04, l302[2]], 'y', 18)
-  cyl('white', 0.045, 0.07, [l302[0], l302[1] + 0.12, l302[2]], 'y', 18)
-  // DPT-201: a DP cell on a bracket on the filter's front, impulse lines up to the inlet and down to the outlet
-  const dp = [F201_X + 0.3, 1.32, F201_R + 0.12]
-  box('galv', [0.08, 0.2, 0.012], [dp[0], dp[1], dp[2] - 0.08])
-  bbox('stainless', [0.09, 0.07, 0.07], [dp[0], dp[1] - 0.07, dp[2] - 0.03], 0.006)
-  head([dp[0], dp[1] + 0.03, dp[2]])
-  for (const [y, s] of [[1.9, 1], [0.86, -1]]) {
-    const path = bendPath([[dp[0] + s * 0.03, dp[1] - 0.07, dp[2] - 0.03], [dp[0] + s * 0.03, y, dp[2] - 0.03], [dp[0] + s * 0.03, y, F201_R * 0.4]], 0.04)
-    put('stainless', g.sweep(circle(0.005, 8), path, { caps: true, frame: 'transport' }))
-  }
-  // the necks the filter's inlet and outlet gauges (rig links) stand on
-  for (const p of F201_GAUGES) neck(p, p[1] + GAUGE_NECK)
-  // AIT-201: a turbidimeter on a stand behind the filtered-water line, fed by a sample tube
-  analyserStand(g, put, box, bbox, [0.45, 0, -0.35], 1, [[0.45, 0.82, 0], 0.82])
-  // AIT-301 / AIT-302: chlorine and pH analysers on a panel by the demand line
-  analyserStand(g, put, box, bbox, [N.t301Demand[0] + 0.75, 0, 0.7], 2, [[N.t301Demand[0] + 0.75, PUMP_SHAFT, 0], PUMP_SHAFT])
-}
-
-/**
- * An analyser panel: a stainless backboard on two posts, `count` analyser housings with dark screens, and the sample
- * tube from the process line. In: the builder, buckets, the panel's foot, the analyser count, [tap point, tap y].
- */
-function analyserStand(g, put, box, bbox, at, count, tap) {
-  const [x, , z] = at
-  const w = 0.3 + 0.3 * count
-  for (const s of [-1, 1]) box('galv', [0.05, 1.6, 0.05], [x + (s * w) / 2, 0.8, z])
-  box('stainless', [w + 0.1, 0.9, 0.012], [x, 1.1, z + 0.03])
-  for (let i = 0; i < count; i++) {
-    const cx = x - w / 2 + 0.3 * (i + 0.5) + 0.15
-    bbox('white', [0.22, 0.28, 0.1], [cx, 1.2, z + 0.09], 0.01)
-    box('black', [0.15, 0.09, 0.004], [cx, 1.26, z + 0.142])
-    box('pumpBlue', [0.06, 0.15, 0.06], [cx, 0.86, z + 0.07])
-  }
-  // sample tube: up from the tap, across to the panel, into the first flow cell
-  const [p, y] = tap
-  const path = bendPath([[p[0], y + PIPE_R, p[2]], [p[0], y + 0.15, p[2]], [p[0], y + 0.15, z + 0.12], [x - w / 2 + 0.3, y + 0.15, z + 0.12], [x - w / 2 + 0.3, 0.8, z + 0.12]].filter((q, i, a) => i === 0 || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1], q[2] - a[i - 1][2]) > 1e-6), 0.05)
-  put('white', g.sweep(circle(0.006, 8), path, { caps: true, frame: 'transport' }))
 }
 
 /**
@@ -2907,10 +3580,11 @@ function tagParams() {
 let plant = null
 let physicsRng = null
 let instrumentRng = null
+let instruments = null
 
 definePart({
-  lamps: ['P101Run', 'P202Run', 'P302Run'],
-  joints: ['t101Level', 't301Level', 't302Level', 'P101Impeller', 'P202Impeller', 'P302Impeller'],
+  lamps: ['P101Run', 'P202Run', 'P302Run', ...INSTRUMENT_LAMPS],
+  joints: ['t101Level', 't301Level', 't302Level', 'P101Impeller', 'P202Impeller', 'P302Impeller', ...INSTRUMENT_JOINTS],
   params: {
     rawInflowLpm: { type: 'number', default: WTP.RAW_INFLOW_LPM, min: 0, max: 400, step: 1, unit: 'l/min', label: 'Raw inflow', group: 'Process', desc: 'Mean raw water flow into T-101 while XV-101 is open. It swings slowly over the day.' },
     demandLpm: { type: 'number', default: WTP.DEMAND_LPM, min: 0, max: 300, step: 1, unit: 'l/min', label: 'Demand', group: 'Process', desc: 'Mean treated water drawn from T-301. It swings slowly over the day.' },
@@ -2932,6 +3606,7 @@ definePart({
       desc: 'How the transmitters report the same physics. skab adds the SKAB rig\'s PT101 zero error and steps and its noisy current and voltage, for the SKAB comparison only.',
     },
     seed: { type: 'number', default: 1, min: 0, max: 1000000, step: 1, label: 'Noise seed', group: 'Process', desc: 'Picks the run: its healthy vibration baseline, its instruments\' calibration errors and its noise. The process is the same for every seed.' },
+    ...INSTRUMENT_PARAMS,
     ...tagParams(),
   },
   geometry(g) {
@@ -3004,5 +3679,8 @@ definePart({
     ctx.lamps.P101Run = out.p101Running
     ctx.lamps.P202Run = plant.p202Speed > 0
     ctx.lamps.P302Run = cmd.p302Run && cmd.p302SpeedPct > 0
+    // the gauges, valve indicators and switch LEDs follow the plant; the tag bubbles show what the transmitters report
+    instruments ??= createInstrumentDriver(INSTRUMENT_SITE)
+    instruments.drive(ctx, tx, out, plant)
   },
 })
