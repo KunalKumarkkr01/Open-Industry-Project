@@ -1356,8 +1356,8 @@
           "asset": "gateValve"
         },
         "offset": [
-          -3.60931042,
-          0.4,
+          -3.64731042,
+          0.4143,
           0
         ],
         "rotation": [
@@ -1388,11 +1388,11 @@
         "shape": {
           "kind": "mesh",
           "asset": "gateValve",
-          "scale": 1.12
+          "scale": 1.21
         },
         "offset": [
           0.8438,
-          0.97089,
+          0.984885,
           1.35
         ],
         "rotation": [
@@ -1406,11 +1406,11 @@
         "shape": {
           "kind": "mesh",
           "asset": "gateValve",
-          "scale": 1.12
+          "scale": 1.21
         },
         "offset": [
-          1.36029,
-          0.44,
+          1.374285,
+          0.4527,
           1.35
         ],
         "rotation": [
@@ -1931,6 +1931,411 @@
           -2.4,
           0.73,
           -1.495
+        ]
+      },
+      {
+        "name": "lblLine1",
+        "shape": {
+          "kind": "label",
+          "text": "RAW WATER  50-RW-101  →",
+          "size": [
+            0.36,
+            0.036
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -5.32518958,
+          0.86,
+          0.03365
+        ],
+        "quat": [
+          0,
+          0,
+          0.70710678,
+          0.70710678
+        ]
+      },
+      {
+        "name": "lblLine2",
+        "shape": {
+          "kind": "label",
+          "text": "RAW WATER  50-RW-103  →",
+          "size": [
+            0.36,
+            0.036
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.56,
+          1.15,
+          0.03365
+        ],
+        "quat": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "lblLine3",
+        "shape": {
+          "kind": "label",
+          "text": "RAW WATER  50-RW-103  →",
+          "size": [
+            0.36,
+            0.036
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -1.75,
+          1.55,
+          0.03365
+        ],
+        "quat": [
+          0,
+          0,
+          0.70710678,
+          0.70710678
+        ]
+      },
+      {
+        "name": "lblLine4",
+        "shape": {
+          "kind": "label",
+          "text": "FILTERED WATER  50-FW-201  →",
+          "size": [
+            0.26,
+            0.036
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.27,
+          0.82,
+          0.03365
+        ],
+        "quat": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "lblLine5",
+        "shape": {
+          "kind": "label",
+          "text": "FILTERED WATER  50-FW-201  →",
+          "size": [
+            0.36,
+            0.036
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.85,
+          2.85,
+          0.03365
+        ],
+        "quat": [
+          0,
+          0,
+          0.70710678,
+          0.70710678
+        ]
+      },
+      {
+        "name": "lblLine6",
+        "shape": {
+          "kind": "label",
+          "text": "←  TO WASTE  50-WW-202",
+          "size": [
+            0.2,
+            0.036
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.21635,
+          0.82,
+          0.6
+        ],
+        "quat": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ]
+      },
+      {
+        "name": "lblLine7",
+        "shape": {
+          "kind": "label",
+          "text": "←  BACKWASH WATER  80-BW-301",
+          "size": [
+            0.42,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.7,
+          0.4527,
+          1.39795
+        ],
+        "quat": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "lblLine8",
+        "shape": {
+          "kind": "label",
+          "text": "←  BACKWASH WATER  80-BW-302",
+          "size": [
+            0.42,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.3,
+          1.4,
+          1.39795
+        ],
+        "quat": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "lblLine9",
+        "shape": {
+          "kind": "label",
+          "text": "BACKWASH WASTE  80-BWW-303  →",
+          "size": [
+            0.42,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -0.62,
+          1.98,
+          1.02795
+        ],
+        "quat": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "lblLine10",
+        "shape": {
+          "kind": "label",
+          "text": "DRINKING WATER  50-DW-401  →",
+          "size": [
+            0.36,
+            0.036
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          6.95,
+          0.4,
+          0.03365
+        ],
+        "quat": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "lblLine11",
+        "shape": {
+          "kind": "label",
+          "text": "←  OVERFLOW  80-OF-102",
+          "size": [
+            0.42,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -4.4,
+          1.65,
+          -0.96213958
+        ],
+        "quat": [
+          0.70710678,
+          0.70710678,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "lblLine12",
+        "shape": {
+          "kind": "label",
+          "text": "←  OVERFLOW  80-OF-302",
+          "size": [
+            0.42,
+            0.05
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          4.78893139,
+          1.9,
+          -3.85121276
+        ],
+        "quat": [
+          0.70710678,
+          0.70710678,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "lblLine13",
+        "shape": {
+          "kind": "label",
+          "text": "SODIUM HYPOCHLORITE  15-HY-501  →",
+          "size": [
+            0.2,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          6.74788516,
+          1.0116,
+          -2.37164598
+        ],
+        "quat": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "lblLine14",
+        "shape": {
+          "kind": "label",
+          "text": "←  SODIUM HYPOCHLORITE  15-HY-502",
+          "size": [
+            0.24,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          6.49365151,
+          2.2,
+          -2.08664598
+        ],
+        "quat": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "lblLine15",
+        "shape": {
+          "kind": "label",
+          "text": "SODIUM HYPOCHLORITE  15-HY-502  →",
+          "size": [
+            0.24,
+            0.024
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          5.99941785,
+          3.1,
+          -2.08664598
+        ],
+        "quat": [
+          0,
+          0,
+          0.70710678,
+          0.70710678
         ]
       }
     ],
@@ -2624,6 +3029,115 @@
       ],
       "metalness": 0.5,
       "roughness": 0.6
+    },
+    {
+      "id": "paintRaw",
+      "albedo": "texPaintWear",
+      "triplanar": {
+        "space": "world",
+        "scale": 1.2,
+        "boost": 1.1
+      },
+      "color": [
+        0.13,
+        0.38,
+        0.1
+      ],
+      "metalness": 0.05,
+      "roughness": 0.52
+    },
+    {
+      "id": "paintDrink",
+      "albedo": "texPaintWear",
+      "triplanar": {
+        "space": "world",
+        "scale": 1.2,
+        "boost": 1.1
+      },
+      "color": [
+        0.02,
+        0.2,
+        0.46
+      ],
+      "metalness": 0.05,
+      "roughness": 0.52
+    },
+    {
+      "id": "paintWaste",
+      "albedo": "texPaintWear",
+      "triplanar": {
+        "space": "world",
+        "scale": 1.2,
+        "boost": 1.1
+      },
+      "color": [
+        0.26,
+        0.1,
+        0.03
+      ],
+      "metalness": 0.05,
+      "roughness": 0.52
+    },
+    {
+      "id": "paintDrain",
+      "albedo": "texPaintWear",
+      "triplanar": {
+        "space": "world",
+        "scale": 1.2,
+        "boost": 1.1
+      },
+      "color": [
+        0.45,
+        0.46,
+        0.43
+      ],
+      "metalness": 0.05,
+      "roughness": 0.52
+    },
+    {
+      "id": "pvcHypo",
+      "color": [
+        0.9,
+        0.42,
+        0.03
+      ],
+      "metalness": 0,
+      "roughness": 0.36
+    },
+    {
+      "id": "pvcGrey",
+      "color": [
+        0.32,
+        0.34,
+        0.36
+      ],
+      "metalness": 0,
+      "roughness": 0.4
+    },
+    {
+      "id": "boltZinc",
+      "albedo": "texStainless",
+      "triplanar": {
+        "space": "object",
+        "scale": 20
+      },
+      "color": [
+        0.72,
+        0.72,
+        0.68
+      ],
+      "metalness": 0.85,
+      "roughness": 0.38
+    },
+    {
+      "id": "gasket",
+      "color": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "metalness": 0,
+      "roughness": 0.85
     }
   ],
   "assets": [
@@ -2671,6 +3185,11 @@
       "id": "texConcrete",
       "mime": "image/webp",
       "file": "assets/831e3ac59665567e144e9669f8922e3acb41198f83797d83d7a40c0ca22cab1b.webp"
+    },
+    {
+      "id": "texPaintWear",
+      "mime": "image/webp",
+      "file": "assets/81d4cc199d3fc254bb55dec4845b9bc05b35572b42cf243354b6655fd2377aab.webp"
     }
   ]
 }

@@ -17,6 +17,7 @@ two textures are CC0 1.0 (public domain dedication); they ask for no credit and 
 | `ce794205…b7fe.glb` | LCP-01, the local control panel | "Control Panel 2" | yuliya_yulya | <https://sketchfab.com/3d-models/none-f78add99c98f406e97f2f94699c57792> | CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>) | 676 KB |
 | `bc54b4db…4d4f.webp` | Brushed stainless steel: nozzles, flanges, window frames, galvanised and aluminium parts, and the grain under T-101's white paint (tinted) | "Metal 009": <https://ambientcg.com/view?id=Metal009> | ambientCG | ambientCG | CC0 1.0 (<https://ambientcg.com/license>) | 13 KB |
 | `831e3ac5…ab1b.webp` | Concrete: the floor slab, plinths and the T-301 clear-well's walls and roof | "Concrete 047 A": <https://ambientcg.com/view?id=Concrete047A> | ambientCG | ambientCG | CC0 1.0 (<https://ambientcg.com/license>) | 77 KB |
+| `81d4cc19…7aab.webp` | Worn paint: the albedo under every painted pipe (tinted per line, wtpPiping.js) | – | generated for this project (`scripts/wtp/make-paint-wear.mjs`, seeded noise: a near-white mottle with chips and scuffs) | – | project's own work, no third-party rights | 8 KB |
 
 Total: 2.33 MB.
 
@@ -79,8 +80,11 @@ than the plant's 14.4 × 6.7 m slab, so the project's own building stays the set
 - F-201, the painted pressure filter with 2:1 heads, legs, manway, sight glasses and face piping
 - XV-101, XV-201, XV-202, the wafer butterfly valves with rack-and-pinion actuators, limit-switch domes and solenoids
 - the process transmitters (LT, FT, PT, TT, DPT) and the AIT analyser panels
-- the piping (DN50, DN65 backwash, the dosing tubes), flanges, supports and the drain tundish
-- round the downloaded models: the pump plinths, suction reducers, mating flanges and gauge tappings, the coupling
+- the pipework (`parts/_shared/wtpPiping.js`, line list in `docs/wtp/piping.md`): DN50 and DN80 painted steel lines
+  and the d20 PVC-U hypochlorite lines, EN 1092-1 PN16 flanges with gaskets and bolting, long-radius elbows,
+  the pumps' eccentric suction reducers and discharge increasers, floor stands, dummy legs, brackets and U-bolts,
+  vent and drain valves, line markers and the drain tundish
+- round the downloaded models: the pump plinths and gauge tappings, the coupling
   and fan that turn, T-101's window frame, level scale, roof fittings and ladder, T-302's base and lance, P-302's
   stand, and LCP-01's stand
 
