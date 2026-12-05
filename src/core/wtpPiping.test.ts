@@ -20,12 +20,14 @@ interface Spec { od: number; flange: number; pcd: number; bolts: number; elbowR:
 interface Link { name: string; shape: { kind: string; text?: string }; offset: V3 }
 interface Layout { N: Record<string, V3>; hv: Record<string, { at: V3; dir: string; size: number }>; gateLen: number }
 
+// @ts-expect-error - a plain .js part module, untyped
 const P = (await import('../../examples/projects/water-treatment/parts/_shared/wtpPiping.js')) as {
   PIPE_DN: Record<number, Spec>
   pipingPlan: (l: Layout) => Plan
   pipingLinks: (l: Layout) => Link[]
   eccentricRise: (a: number, b: number) => number
 }
+// @ts-expect-error - a plain .js part module, untyped
 const V = (await import('../../examples/projects/water-treatment/parts/_shared/wtpVisuals.js')) as { PIPE_LAYOUT: Layout; plantRig: () => { links: Link[] } }
 const L = V.PIPE_LAYOUT
 const plan = P.pipingPlan(L)
