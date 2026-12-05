@@ -6,6 +6,9 @@
 // (which program's `Extend` would it be?), and the program still loads, validates and runs while a part wired to
 // `Extend` never sees it - which is what the warning below is for.
 
+import type { Controller } from '../core/controller'
+import { controllerOf } from '../core/io/controllerTag'
+import { controllerRuns } from './controller'
 import { parseStructure } from './structure'
 
 /** The PROGRAM types a scene program consists entirely of (no code or variables outside them, no CONFIGURATION),
@@ -22,11 +25,28 @@ export function wrappedPrograms(source: string): { type: string; vars: string[] 
  * The warning both CLIs print, or null. `sceneTagRefs` are the tag names the scene's parts are wired to; a scene
  * that already refers to `Main.<variable>` meant the qualified names, so it is left alone. One wrapped PROGRAM needs
  * no warning: its variables answer to their bare names too.
+ *
+ * `table` is the controller table of a program that runs on several controllers (controller.ts controllerRuns). Bare
+ * names are the default controller's, and each controller answers to bare names when it runs one instance, so only the
+ * instances the default controller runs are counted, and only the tags with no controller name in front. Without it,
+ * every PROGRAM the program declares is counted, as on one controller.
+ * Example: wrappedProgramWarning('Line', src, ['P101_RUN'], { controller, defaultName: 'PLC01' }) is null when PLC01
+ * runs one PROGRAM and PLC02 and PLC03 run the others.
  */
-export function wrappedProgramWarning(scene: string, source: string, sceneTagRefs: readonly string[]): string | null {
-  const wrapped = wrappedPrograms(source)
+export function wrappedProgramWarning(scene: string, source: string, sceneTagRefs: readonly string[], table?: { controller: Controller; defaultName?: string }): string | null {
+  let wrapped = wrappedPrograms(source)
+  let tagRefs = sceneTagRefs
+  if (table) {
+    const ownTable = controllerRuns(source, table.controller, 0, { ...(table.defaultName !== undefined ? { defaultName: table.defaultName } : {}), simulated: [] })[0]?.table
+    const instances = ownTable?.programs ?? []
+    // one instance answers to bare names, and the code outside every PROGRAM keeps them
+    if (instances.length < 2 || instances.some((p) => p.type === undefined)) return null
+    const types = new Set(instances.map((p) => p.type!.toUpperCase()))
+    wrapped = wrapped.filter((w) => types.has(w.type.toUpperCase()))
+    tagRefs = sceneTagRefs.filter((t) => controllerOf(t) === null)
+  }
   if (wrapped.length < 2) return null
-  const refs = sceneTagRefs.map((t) => t.toUpperCase())
+  const refs = tagRefs.map((t) => t.toUpperCase())
   const qualifiedInUse = wrapped.some((w) => refs.some((r) => r.startsWith(`${w.type.toUpperCase()}.`)))
   if (qualifiedInUse) return null
   const first = wrapped[0]!

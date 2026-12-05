@@ -154,9 +154,27 @@ Never hand-edit scene.json; these go through the same checks the editor does.
   `--write` removes from a project folder's scene file the param keys loading drops (one a part's newer version no
   longer declares) and changes nothing else.
 - **`npm run check-st -- <path...>`** - ST compiles. A project's program files are checked together, as the program
-  they make, and each error is reported at its own file and line.
+  they make, and each error is reported at its own file and line. A program with a controller table
+  (`project.json` `controller`) is checked as it runs from that table. When the table puts instances on other
+  controllers, each controller's share is compiled on its own, as the simulator runs it. An error inside a PROGRAM
+  names the controllers that run it (`plc/plc03.st:12:1: PLC03: expected ';'`). A table problem is reported against
+  `project.json`. One line per controller says whether its share compiles.
 - **`npm run check-wiring -- <path>`** - tags connect. The project's tests count, so a tag a test checks is read and
-  one a test input drives is written; `--strict` fails on warnings.
+  one a test input drives is written; `--strict` fails on warnings. On several controllers (see below), the default
+  controller's bare tags are checked against its own share of the program, and each other controller's `PLC02::`
+  tags against its own.
+- **Several controllers.** A project whose scene lists more than one controller (`scene.json` `plcs`), or whose table
+  runs instances on another one, gets these checks from `check-wiring` and `validate-project`
+  ([src/plc/controllerChecks.ts](../src/plc/controllerChecks.ts)). A project on one controller is checked as before.
+  - **Errors.** A controller's share that does not compile is an error, reported once with every controller it
+    stops and its place in the program files. So is a tag that names a controller the scene does not have, or spells
+    one another way. So is a `PLC02::` tag that a test (checks, inputs, faults) or a dataset rules file
+    (`tests/*.rules.json`) names, when PLC02's program does not have it and no part wires it.
+  - **Warnings.** A part's `PLC02::` tag that PLC02's program does not drive or read is a warning, as on the default
+    controller, and one the program does not declare says it is probably a typo. So is a tag that names the default
+    controller, one switched off, or an instance on a controller that does not run here.
+  - `validate-project` fails on the errors, and with `--strict` on the warnings too. The Problems panel shares the
+    tag-against-program part.
 - **`npm run check-layout -- <path>`** - parts that declare they seat on something actually do. It reports
   disconnection, not collision: a naive overlap test flags 303 pairs on the correct demo scene (src/core/checkLayout.ts
   explains). Its one collision check is a part standing in an interior building column (src/core/building/buildingColumns.ts).

@@ -22,6 +22,13 @@
 // is what makes a project self-contained. So the project's shared authored library plus each scene's
 // snapshots is the whole universe - and a packageId that still doesn't resolve is reported rather
 // than skipped, since a part whose signals are unknown is a hole in the check, not a clean result.
+//
+// A program on several controllers (scene.json `plcs`, the controller table's `plc`; src/plc/DEVICE-IO.md "Several
+// controllers") is checked per controller, as Play runs it (src/plc/controllerChecks.ts): the default controller's
+// bare tags against its own share of the program, and each other controller's `PLC02::` tags against its own. A share
+// that does not compile is an error, as is a tag naming a controller the scene does not have, and a `PLC02::` tag a
+// test or a dataset rules file (tests/*.rules.json) names that PLC02's program does not have. A project on one
+// controller is checked exactly as before.
 
 import { readFileSync, statSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -30,6 +37,7 @@ import { createServer } from 'vite'
 import { declareBuiltIns } from './lib/builtIns.mjs'
 import { collectTests, listedTestPaths, readTestSpecs, testLabel } from './lib/projectTests.mjs'
 import { readProjectFolder } from './lib/projectFolderFiles.mjs'
+import { problemLine, readRuleTags } from './lib/namedControllers.mjs'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const argv = process.argv.slice(2)
@@ -72,6 +80,9 @@ try {
   const { dialectRefusal, isKnownDialect } = await vite.ssrLoadModule('/src/core/dialect.ts')
   const { validateTestSpec } = await vite.ssrLoadModule('/src/core/project/projectTest.ts')
   const { coverByTests } = await vite.ssrLoadModule('/src/core/project/projectTestTags.ts')
+  const { checkNamedControllers, ruleColumnTags } = await vite.ssrLoadModule('/src/plc/controllerChecks.ts')
+  const programFiles = await vite.ssrLoadModule('/src/core/project/projectFolder.ts')
+  const folder = stats.isDirectory() ? target : null
 
   const bakePart = (manifestJson, behaviorJs) => {
     let manifest
@@ -141,14 +152,26 @@ try {
       continue
     }
     for (const p of entry.scene.packages ?? []) registerPackage(p)
+    const entryTests = tests.filter((t) => t.project === entry)
+    // null for a project on one controller; else the default controller's share, and every other controller's problems
+    const named = checkNamedControllers({
+      source: entry.stProgram ?? '',
+      controller: entry.controller,
+      scanMs: entry.stScanMs ?? 100,
+      plcs: entry.scene.plcs,
+      parts: entry.scene.parts ?? [],
+      tests: entryTests.map((t) => ({ label: t.label, spec: t.spec })),
+      rules: folder && entry === project ? readRuleTags(folder, ruleColumnTags) : [],
+    })
     let link
     let programNote = null
     if (entry.stProgram) {
       try {
         // with the table the scene runs from: a PROGRAM instance's tags are `Instance.Name`, while the code outside
-        // every PROGRAM keeps its bare names
+        // every PROGRAM keeps its bare names. On several controllers, the default one's own share of it.
         // (a program in a dialect this build does not have was refused above)
-        link = new LocalPlcLink(runnableSource(entry.stProgram, controllerFor(entry.stProgram, entry.controller, entry.stScanMs ?? 100)))
+        if (named && !named.mainLink) throw new Error(named.mainError ?? 'it does not compile')
+        link = named ? named.mainLink : new LocalPlcLink(runnableSource(entry.stProgram, controllerFor(entry.stProgram, entry.controller, entry.stScanMs ?? 100)))
         // and with the scene's bindings by wiring, as Play attaches it: a program tag a part is wired to is connected
         link = link.withBindings(wiredBindings(entry.scene.parts ?? [], link))
       } catch (e) {
@@ -161,10 +184,18 @@ try {
     // a program wholly inside two or more PROGRAMs has only `Main.X` tags (one PROGRAM answers to bare names too,
     // plc/link/plcLink.ts soleInstanceAliases), so every bare tag above reads as undriven-by-nothing-in-particular: say why
     const partTagRefs = (entry.scene.parts ?? []).flatMap((p) => Object.values(p.params ?? {}).filter((v) => typeof v === 'string'))
-    const wrapped = entry.stProgram ? wrappedProgramWarning(entry.name, entry.stProgram, [...report.tags.map((t) => t.name), ...partTagRefs]) : null
+    // on several controllers, only the default one's instances decide whether its bare names exist
+    const table = named && entry.controller ? { controller: entry.controller, ...(named.defaultName !== undefined ? { defaultName: named.defaultName } : {}) } : undefined
+    const wrapped = entry.stProgram ? wrappedProgramWarning(entry.name, entry.stProgram, [...report.tags.map((t) => t.name), ...partTagRefs], table) : null
     if (wrapped) report.problems.push({ severity: 'warning', kind: 'wrapped-program', tag: '', message: wrapped, parts: [] })
+    for (const p of named?.problems ?? []) {
+      // a compile error names every controller it stops in its message, with its place in the program files
+      report.problems.push(p.kind === 'compile' ? { ...p, tag: '', message: problemLine(p, folder, programFiles) } : p)
+    }
+    // errors first, as checkWiring lists them (a stable sort keeps each group's own order)
+    if (named) report.problems.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1))
     // what the project's tests read and drive answers an `unread` / `undriven` warning
-    const { problems, covered } = coverByTests(report.problems, tests.filter((t) => t.project === entry))
+    const { problems, covered } = coverByTests(report.problems, entryTests)
     const byTests = covered.map(({ problem, by }) => ({ tag: problem.tag, kind: problem.kind, by, message: problem.message }))
     scenes.push({ project: entry.name, programNote, ...report, problems, byTests })
   }

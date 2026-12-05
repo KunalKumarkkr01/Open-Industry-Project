@@ -89,6 +89,12 @@ describe('a project test of a line on two simulated controllers', () => {
     ])
   })
 
+  it("takes a comms loss's status bit on another simulated controller, and refuses one that controller does not read", () => {
+    const loss = (statusTag: string) => ({ duration: 0.5, faults: [{ at: 0.1, kind: 'commsLoss', part: 'buttonA', statusTag }], checks: [{ tag: 'Cell2::LineB.Press', at: 0.4, equals: true }] })
+    expect(runProjectTest(Jolt, project('app'), loss('Cell2::LineB.Press') as never).checks.map((c) => c.ok)).toEqual([true])
+    expect(() => runProjectTest(Jolt, project('app'), loss('Cell2::LineB.Nope') as never)).toThrow('statusTag "Cell2::LineB.Nope" is not an input of the program')
+  })
+
   it('leaves a controller on a PLC outside the app to that PLC, so its line stays dark in a test', () => {
     const out = runProjectTest(Jolt, project('plc'), spec as never)
     expect(out.checks.map((c) => [(c.check as { tag: string }).tag, c.ok])).toEqual([

@@ -782,7 +782,14 @@ spelled two ways. What the rule changes is who reads and drives each tag:
   names the controller. Project tests run the same split
   ([`editor/project/projectTestRunner.ts`](../editor/project/projectTestRunner.ts)), so a line of several PLCs is
   built and proved here before one of them is real, and later handed to its PLC by changing what runs it, with no
-  tag touched.
+  tag touched. A test's comms-loss `statusTag` may be any simulated controller's input (`PLC02::LINK_FAULT`).
+- **The static checks run the same split** ([`plc/controllerChecks.ts`](controllerChecks.ts)). `check-st` compiles
+  each controller's share and names the controllers an error stops. `check-wiring`, `validate-project` and the Problems
+  dock hold each controller's `PLC02::` tags against that controller's own program: undriven, unread, a type mismatch,
+  a name its program does not declare. They report a tag that names a controller the scene does not have, and the
+  CLIs also check the `PLC02::` tags the tests and dataset rules name. The bare-name warning counts the instances
+  the default controller runs, not every PROGRAM, so a default controller that runs one PROGRAM keeps its bare names
+  without a warning.
 - **What the parts read** has two layers in the worker (`sim/behaviorBus.ts`): the simulated controllers' outputs,
   one table replaced every scan, and the links' outputs, sent from the main thread whenever a PLC writes something new, every link's together
   (`exchangeLinks`). Neither replaces the other, so the program's belts and a named PLC's belts both run.

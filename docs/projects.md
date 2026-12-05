@@ -261,7 +261,8 @@ source the block split cannot read (a POU half typed), and a program in a dialec
 The splitter is injected (`FolderOptions.splitProgram`, the editor's `FOLDER_OPTIONS`) because core cannot import
 the PLC engine. A writer without it writes the program as `plc/program.st`, which every reader also takes.
 `check-st` checks a project's files as the program they make and reports each error at its file and line
-(`programFileOffset`).
+(`programFileOffset`). It reads the manifest's controller table, as the app runs it, and compiles each controller's
+share of a program across several on its own (docs/cli.md, "Several controllers").
 
 A folder from formats 4-6 keeps the program in one `program.st` (the manifest's `stProgram`). It reads, and the
 folder sync lays it out on its first round. A folder can name program files other than the ones the app writes:

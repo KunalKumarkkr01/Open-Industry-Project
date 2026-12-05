@@ -1,0 +1,61 @@
+{
+  "version": 4,
+  "parts": [
+    {
+      "id": "plant",
+      "type": "part",
+      "packageId": "mplc.plant",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "LT101": "LT101",
+        "DPT201": "PLC02::DPT201",
+        "LT301": "PLC03::LT301",
+        "P101_RUN": "P101_RUN",
+        "P202_RUN": "PLC02::P202_RUN",
+        "P301_RUN": "PLC03::P301_RUN"
+      }
+    },
+    {
+      "id": "link",
+      "type": "part",
+      "packageId": "mplc.link",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "permitIn": "PLC03::BW_PERMIT",
+        "permitOut": "PLC02::CW_ROOM",
+        "requestIn": "PLC02::BW_REQ",
+        "requestOut": "PLC03::BW_REQ_IN"
+      }
+    }
+  ],
+  "plcs": [
+    {
+      "name": "PLC01",
+      "runsOn": "app",
+      "protocol": "serve",
+      "connect": true
+    },
+    {
+      "name": "PLC02",
+      "runsOn": "app",
+      "protocol": "serve",
+      "connect": true
+    },
+    {
+      "name": "PLC03",
+      "runsOn": "app",
+      "protocol": "serve",
+      "connect": true
+    }
+  ]
+}

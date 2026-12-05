@@ -84,8 +84,9 @@ const offValue = (type: string | null): TestValue => (type === 'BOOL' ? false : 
  * its tags come from what the device's package declares - its `'tag'` params with a direction - read the way the
  * sim reads them (the param's default when the scene leaves it unset).
  * Anything that would make the fault touch nothing is an error, not a quiet no-op: a fault that silently does
- * nothing makes every check after it pass for the wrong reason. `programInputs` (the attached program's inputs)
- * lets a comms loss's status bit be checked the same way: a bit the program never reads is a typo.
+ * nothing makes every check after it pass for the wrong reason. `programInputs` (the attached program's inputs, and each
+ * other controller's as `PLC02::NAME`) lets a comms loss's status bit be checked the same way: a bit the program never
+ * reads is a typo.
  * A fault that names a tag (a REAL transmitter's, or a `SIM_` tag) resolves to that tag as it is spelled, since the
  * tag bus matches names exactly; whether the run ever had it is checked as it runs (FaultInjector.untouched).
  */
@@ -280,7 +281,9 @@ export function runProjectTest(
   // another controller's tags are spelled with its name in front (controllerTag)
   const otherReads = others.map((o) => (wanted ? o.link.tagReader(wanted.map((k) => (k.startsWith(o.name + CONTROLLER_SEP) ? k.slice(o.name.length + CONTROLLER_SEP.length) : ''))) : null))
   const narrow = wanted !== null && (!plc || plcRead !== null) && otherReads.every((r) => r !== null)
-  const faults = resolveFaults(scene.parts, spec.faults ?? [], plc?.inputs)
+  // a comms loss's status bit may be an input of any controller the test runs: another one's is spelled with its name in front
+  const programInputs = plc || others.length > 0 ? [...(plc?.inputs ?? []), ...others.flatMap((o) => o.link.inputs.map((t) => controllerTag(o.name, t)))] : undefined
+  const faults = resolveFaults(scene.parts, spec.faults ?? [], programInputs)
   const injector = new FaultInjector(faults)
   // the SIM_ tags equipment faults write toward the parts: also in the sample, reading 0 when not in effect (what a
   // part reads for a missing tag), so a check or a dataset can see the degradation

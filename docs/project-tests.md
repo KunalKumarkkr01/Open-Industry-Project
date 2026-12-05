@@ -318,7 +318,8 @@ The sample the checks read carries the tag too, 0 outside the window, so a check
 configured to) or `hold` (the last command, which keeps a motor running through a Stop nobody can hear).
 `inputs` is what the program reads: `off` (the default; one controller family zeroes a lost node's inputs) or
 `hold` (the last values; another family keeps them). `statusTag` names a program input that reads true while
-the link is down and false otherwise. It is the connection-fault bit a real controller gives the program, and the
+the link is down and false otherwise. On several simulated controllers it may be any controller's input, written
+with its name in front (`PLC02::LINK_FAULT`). It is the connection-fault bit a real controller gives the program, and the
 only way it can tell a lost device from a quiet one when inputs hold. A status tag the program does not read
 is refused like any other fault that would touch nothing. A network loss with no `part` acts on every device
 whose tags it can find; a scene with none is refused.

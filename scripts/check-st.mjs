@@ -10,6 +10,13 @@
 //
 // Output is one `path:line:col: message` per diagnostic - the compiler convention every editor and
 // agent already parses - followed by a summary. `--json` emits the same data as one object.
+// A program with a controller table (project.json `controller`, core/controller.ts) is checked as it runs, from that
+// table, as check-wiring reads it. When the table puts instances on other controllers (a task's `plc`; the controllers
+// are scene.json's `plcs`, the first the default one), each controller's share of the program is compiled on its own,
+// as the simulator runs it (src/plc/controller.ts controllerRuns). A diagnostic inside a PROGRAM then names the
+// controllers that run it (`PLC03: expected ';'`), a problem with the table is reported against project.json, and a
+// line per controller says whether its share compiles.
+//
 // Exit 0 = everything compiles, 1 = at least one diagnostic, 2 = usage/IO error. A scene program whose project.json
 // marks it as another dialect (`stDialect`, core/dialect.ts) is refused with the reason rather than checked: this
 // version reads IEC 61131-3 only. A warning is printed and never fails the run.
@@ -28,6 +35,8 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+/** the editor's scan time, for a program with no table of its own (editor/project/sceneFile.ts) */
+const DEFAULT_SCAN_MS = 100
 const argv = process.argv.slice(2)
 const asJson = argv.includes('--json')
 const targets = argv.filter((a) => a !== '--json')
@@ -108,7 +117,16 @@ function programOf(abs) {
         if (!entry || typeof entry !== 'object') continue
         const refs = programRefs(entry).map((p) => resolve(dir, p))
         if (refs.some((p) => samePath(p, abs))) {
-          return { key: `${dir}#${i}`, files: refs, dialect: typeof entry.stDialect === 'string' ? entry.stDialect : undefined }
+          return {
+            key: `${dir}#${i}`,
+            files: refs,
+            dialect: typeof entry.stDialect === 'string' ? entry.stDialect : undefined,
+            // the table it runs from, and the scene's controllers: the program is checked as it runs
+            table: entry.controller,
+            manifestPath: join(dir, 'project.json'),
+            plcs: scenePlcsOf(dir, entry),
+            scanMs: typeof entry.stScanMs === 'number' ? entry.stScanMs : DEFAULT_SCAN_MS,
+          }
         }
       }
       break
@@ -118,6 +136,19 @@ function programOf(abs) {
     dir = up
   }
   return { key: abs, files: [abs], dialect: undefined }
+}
+/**
+ * The controllers a manifest entry's scene lists (SceneJSON.plcs), raw; undefined when it lists none or cannot be read.
+ * In: the project folder and its manifest entry. Out: the `plcs` array as written, validated later.
+ * Example: scenePlcsOf('examples/projects/x', { scene: 'scene.json' }) is [{ name: 'PLC01', ... }, ...].
+ */
+function scenePlcsOf(dir, entry) {
+  if (typeof entry.scene !== 'string') return undefined
+  try {
+    return JSON.parse(readFileSync(join(dir, entry.scene), 'utf8')).plcs
+  } catch {
+    return undefined
+  }
 }
 if (unique.length === 0) {
   console.error(`✗ no .st or .ld files found in: ${targets.join(', ')}`)
@@ -146,6 +177,10 @@ try {
   const { StError } = await vite.ssrLoadModule('/src/plc/types.ts')
   const { dialectRefusal, isKnownDialect } = await vite.ssrLoadModule('/src/core/dialect.ts')
   const { joinProgramFiles, programFileOffset } = await vite.ssrLoadModule('/src/core/project/projectFolder.ts')
+  const { validateController } = await vite.ssrLoadModule('/src/core/controller.ts')
+  const { validateScenePlcs } = await vite.ssrLoadModule('/src/core/scene/scenePlcs.ts')
+  const { ControllerError, controllerDiagnostics, controllerRuns, runnableSource } = await vite.ssrLoadModule('/src/plc/controller.ts')
+  const { controllersAt, spansControllers } = await vite.ssrLoadModule('/src/plc/controllerChecks.ts')
 
   // repo-relative where possible (clickable in an editor); absolute for anything outside it, since a "../../../.."
   // chain is worse than the real path
@@ -183,6 +218,10 @@ try {
       const { line, col } = lineCol(texts[place.file], place.offset)
       at[place.file].diagnostics.push({ ...d, line, col, offset: place.offset })
     }
+    if (program.table !== undefined) {
+      results.push(...checkWithTable(program, at, texts, source, report))
+      continue
+    }
     const found = diagnostics(source)
     for (const d of found) report(d.pos.offset, { length: d.length, message: d.message, ...(d.severity ? { severity: d.severity } : {}) })
     // Clean under the recovering pass - now prove it LOADS. compile() is fail-fast, so this adds at
@@ -203,6 +242,65 @@ try {
     for (const f of at) results.push({ path: f.path, ok: f.diagnostics.every((d) => d.severity === 'warning'), diagnostics: f.diagnostics })
   }
 
+  /**
+   * Check a program that has a controller table, as it runs from it: the checker's pass over the program and its table
+   * (controllerDiagnostics, per controller when the table spans several), then each controller's share compiled.
+   * In: the program (its files, table, scene controllers), its files' diagnostic lists, their texts, the joined source,
+   * and `report` (a diagnostic at an offset of the joined source, filed under its file).
+   * Out: the result rows: one per program file, plus one for project.json when the table has problems of its own.
+   * Each row of a program on several controllers carries `controllers`, which of them compile.
+   * Example: on a three-PLC project with a syntax error in PLC-03's PROGRAM, plc/plc03.st's row has `PLC03: expected ';'`.
+   */
+  function checkWithTable(program, at, texts, source, report) {
+    const manifest = { abs: program.manifestPath, path: shown(program.manifestPath), diagnostics: [] }
+    const tableProblem = (message) => manifest.diagnostics.push({ line: 1, col: 1, offset: 0, length: 0, message })
+    const checked = validateController(program.table)
+    const rows = () => [...at, ...(manifest.diagnostics.length > 0 ? [manifest] : [])].map((f) => ({ path: f.path, ok: f.diagnostics.every((d) => d.severity === 'warning'), diagnostics: f.diagnostics }))
+    if (!checked.ok) {
+      for (const e of checked.errors) tableProblem(e)
+      return rows()
+    }
+    const table = checked.controller
+    const plcs = validateScenePlcs(program.plcs, [])
+    const defaultName = plcs?.[0]?.name
+    const several = spansControllers(table, plcs)
+    const nameOpt = defaultName !== undefined ? { defaultName } : {}
+    // which controllers run the PROGRAM a diagnostic is in, on a program across several
+    const owners = several ? controllersAt(source, table, defaultName ?? 'the default controller') : () => []
+    const named = (offset, message) => {
+      const on = owners(offset)
+      return on.length > 0 ? `${on.join(', ')}: ${message}` : message
+    }
+    const found = controllerDiagnostics(source, table, nameOpt)
+    for (const d of found.source) report(d.pos.offset, { length: d.length, message: named(d.pos.offset, d.message), ...(d.severity ? { severity: d.severity } : {}) })
+    for (const m of found.controller) tableProblem(m)
+    const clean = found.source.every((d) => d.severity === 'warning') && found.controller.length === 0
+    // each controller's share, compiled as it runs: what the checker passed must also load. A program that is not clean
+    // already failed, and fails on every controller.
+    const controllers = []
+    const simulated = [...new Set([...table.tasks.map((t) => t.plc), ...table.programs.map((p) => p.plc)].filter((n) => n !== undefined && (defaultName === undefined || n.toLowerCase() !== defaultName.toLowerCase())))]
+    for (const run of controllerRuns(source, table, program.scanMs, { ...nameOpt, simulated })) {
+      const name = run.controller ?? defaultName ?? 'the default controller'
+      if (!clean) {
+        controllers.push({ name, ok: false })
+        continue
+      }
+      try {
+        compile(runnableSource(run.source, run.table))
+        controllers.push({ name, ok: true })
+      } catch (e) {
+        controllers.push({ name, ok: false })
+        const message = several && run.controller !== null ? `${name}: ${e instanceof Error ? e.message : String(e)}` : e instanceof Error ? e.message : String(e)
+        if (e instanceof ControllerError) tableProblem(message)
+        else if (e instanceof StError) report(e.pos.offset, { length: e.length, message })
+        else at[0].diagnostics.push({ line: 1, col: 1, offset: 0, length: 0, message: `internal error: ${message}` })
+      }
+    }
+    const out = rows()
+    if (several) for (const r of out) r.controllers = controllers
+    return out
+  }
+
   const bad = results.filter((r) => !r.ok)
   const total = bad.reduce((n, r) => n + r.diagnostics.filter((d) => d.severity !== 'warning').length, 0)
 
@@ -211,6 +309,13 @@ try {
   } else {
     for (const r of results) {
       for (const d of r.diagnostics) if (!r.ok || d.severity === 'warning') console.error(`${r.path}:${d.line}:${d.col}: ${d.severity === 'warning' ? 'warning: ' : ''}${d.message}`)
+    }
+    // a program across several controllers: whether each one's share compiles, once per program
+    const shownControllers = new Set()
+    for (const r of results) {
+      if (!r.controllers || shownControllers.has(r.controllers)) continue
+      shownControllers.add(r.controllers)
+      for (const c of r.controllers) console.log(`  ${c.ok ? '✓' : '✗'} ${c.name}: ${c.ok ? 'its share of the program compiles' : 'does not compile'}`)
     }
     if (bad.length === 0) {
       console.log(`✓ ${results.length} program file(s) compile`)

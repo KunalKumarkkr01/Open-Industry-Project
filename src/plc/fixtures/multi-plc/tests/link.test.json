@@ -1,0 +1,10 @@
+{
+  "name": "link",
+  "duration": 5,
+  "checks": [
+    { "at": 4, "tag": "PLC03::BW_PERMIT", "equals": true },
+    { "at": 4, "tag": "PLC02::CW_ROOM", "equals": true },
+    { "at": 4, "tag": "PLC02::Filtration.BW_REQ", "equals": false },
+    { "at": 4, "tag": "P101_RUN", "equals": false }
+  ]
+}

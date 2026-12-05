@@ -27,7 +27,7 @@ import type { FactsAsk } from './program/programWorkerAsk'
 import { plcOfProgram, unhandledProgramTags } from '../plc'
 import { boundNames } from '../plc/link/plcLink'
 import { checkLayout } from '../core/checkLayout'
-import { controllersUsed, controllerTag, partsForController, partsNaming } from '../core/io/controllerTag'
+import { controllersUsed, partsForController, partsNaming } from '../core/io/controllerTag'
 import type { Controller } from '../core/controller'
 import { dialectRefusal, isKnownDialect } from '../core/dialect'
 import { packageParamSpecs } from '../core/packageParams'
@@ -39,6 +39,7 @@ import { MAX_SIM_HZ, type PartInstance, type SimRate } from '../core/types'
 import { wideTypeOf } from '../plc/programSurface'
 import { timeToString } from '../plc/runtime'
 import { checkWiring, wiredBindings } from '../plc/wiring'
+import { namedControllerWiring } from '../plc/controllerChecks'
 import type { RuntimePartDiagnostic } from '../core/parts/partDiagnostics'
 import { shortestHeldIntervalSec } from '../sim/plcHost'
 
@@ -366,14 +367,10 @@ export function collectProblems(input: ProblemsInput, known?: ProgramFacts): Pro
       problems.push({ key: `controller-compile:${name}`, severity: 'error', group: 'Program', subject: name, message: `does not compile its program instances: ${r.error?.message ?? 'it does not compile'}`, parts: [], panel: 'tasks' })
       continue
     }
-    const seen = partsForController(input.parts, name)
-    for (const w of checkWiring(seen, own).problems) {
-      if (w.kind !== 'undriven' && w.kind !== 'unread' && w.kind !== 'program-type') continue
-      const tag = controllerTag(name, w.tag)
-      problems.push({ key: `wiring:${w.kind}:${tag}`, severity: w.severity, group: 'Wiring', subject: tag, message: w.message, parts: w.parts })
-    }
-    for (const tag of unhandledProgramTags(seen, own).unbound) {
-      const named = controllerTag(name, tag)
+    // the check check-wiring and validate-project run on it too (plc/controllerChecks.ts)
+    const { problems: wiring, unbound } = namedControllerWiring(input.parts, name, own)
+    for (const w of wiring) problems.push({ key: `wiring:${w.kind}:${w.tag}`, severity: w.severity, group: 'Wiring', subject: w.tag, message: w.message, parts: w.parts })
+    for (const named of unbound) {
       problems.push({ key: `unbound:${named}`, severity: 'warning', group: 'Wiring', subject: named, message: 'the program declares it, but no part reads or writes it', parts: [] })
     }
   }

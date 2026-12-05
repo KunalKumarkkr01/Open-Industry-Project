@@ -21,6 +21,13 @@
 // A scene whose program is written for a dialect this version does not have (core/dialect.ts) loads, since the app
 // keeps it unchanged, but cannot run: it is listed with the reason and fails the check.
 //
+// A program on several controllers (scene.json `plcs`, the controller table's `plc`; src/plc/DEVICE-IO.md "Several
+// controllers") is compiled per controller, as Play runs it, and the tags that name a controller are held against that
+// controller's program (src/plc/controllerChecks.ts, the check check-wiring runs too). A share that does not compile,
+// a tag naming a controller the scene does not have, and a test's or dataset rule's `PLC02::` tag that PLC02's program
+// does not have are errors. A part's `PLC02::` tag the program does not read or drive is a warning, as check-wiring
+// says it. A project on one controller gets none of this, as before.
+//
 // Exit 0 = valid, 1 = invalid (or unrunnable, or repaired with --strict), 2 = usage/IO error. Runs the REAL src/core validators through vite's
 // SSR module loader (the repo's programmatic-vite pattern, see build-embedded-plc.mjs), so there is
 // no second validator implementation to drift from the app.
@@ -31,6 +38,8 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { declareBuiltIns } from './lib/builtIns.mjs'
 import { readProjectFolder } from './lib/projectFolderFiles.mjs'
+import { problemLine, readRuleTags } from './lib/namedControllers.mjs'
+import { collectTests, listedTestPaths, readTestSpecs, testLabel } from './lib/projectTests.mjs'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -71,7 +80,10 @@ try {
   const { validateScene } = await vite.ssrLoadModule('/src/core/scene/scene.ts')
   const { dialectRefusal, isKnownDialect } = await vite.ssrLoadModule('/src/core/dialect.ts')
   const { wrappedProgramWarning } = await vite.ssrLoadModule('/src/plc/sceneProgram.ts')
-  const { builtInPackage } = await vite.ssrLoadModule('/src/core/parts/partRegistry.ts')
+  const { checkNamedControllers, ruleColumnTags, spansControllers } = await vite.ssrLoadModule('/src/plc/controllerChecks.ts')
+  const { validateTestSpec } = await vite.ssrLoadModule('/src/core/project/projectTest.ts')
+  const programFiles = await vite.ssrLoadModule('/src/core/project/projectFolder.ts')
+  const { builtInPackage, registerPackage } = await vite.ssrLoadModule('/src/core/parts/partRegistry.ts')
   const { summarizeLibrary, describeLibraryEntry } = await vite.ssrLoadModule('/src/core/parts/partLibrarySummary.ts')
   // The part baker: rebuilds each parts/<id>/ folder by RUNNING its behavior.js (under the core
   // determinism sandbox) through the canonical validator - so an edited script's syntax/determinism/
@@ -195,13 +207,55 @@ try {
   }
   // A program that loads and runs but drives nothing a part is wired to (plc/sceneProgram.ts) - the
   // costliest silent failure an author can write, so it is named here, where every edit gets checked.
+  // (on several controllers, only the default one's instances decide whether its bare names exist)
+  const tableOf = (m) => (m.controller && spansControllers(m.controller, m.scene.plcs) ? { controller: m.controller, ...(m.scene.plcs?.[0] ? { defaultName: m.scene.plcs[0].name } : {}) } : undefined)
   const programWarnings = machines
     .filter((m) => m.stProgram && (m.stDialect === undefined || isKnownDialect(m.stDialect)))
-    .map((m) => wrappedProgramWarning(m.name, m.stProgram, (m.scene.parts ?? []).flatMap((part) => Object.values(part.params ?? {}).filter((v) => typeof v === 'string'))))
+    .map((m) => wrappedProgramWarning(m.name, m.stProgram, (m.scene.parts ?? []).flatMap((part) => Object.values(part.params ?? {}).filter((v) => typeof v === 'string')), tableOf(m)))
     .filter(Boolean)
   for (const w of programWarnings) console.log(`  warning: ${w}`)
   if (strict && programWarnings.length > 0) {
     console.error(`✗ --strict: ${programWarnings.length} program(s) bind no part tag`)
+    process.exitCode = 1
+  }
+  // each controller's share of a program on several, and the tags that name a controller
+  const folder = stats.isDirectory() ? target : null
+  const tests = folder
+    ? collectTests(result, listedTestPaths(target), readTestSpecs(target), validateTestSpec).all.map((t) => ({ project: t.project, label: testLabel(t), spec: t.spec }))
+    : machines.flatMap((m) => (m.tests ?? []).map((spec, i) => ({ project: m, label: `test "${spec.name ?? `test-${i + 1}`}"`, spec })))
+  let namedErrors = 0
+  let namedWarnings = 0
+  // a part's tags are read from its package, as check-wiring reads them: the project's library, then each scene's copies
+  for (const pkg of p.packages ?? []) registerPackage(pkg, true)
+  for (const m of machines) {
+    if (m.stDialect !== undefined && !isKnownDialect(m.stDialect)) continue
+    for (const pkg of m.scene.packages ?? []) registerPackage(pkg)
+    const named = checkNamedControllers({
+      source: m.stProgram ?? '',
+      controller: m.controller,
+      scanMs: m.stScanMs ?? 100,
+      plcs: m.scene.plcs,
+      parts: m.scene.parts ?? [],
+      tests: tests.filter((t) => t.project === m).map((t) => ({ label: t.label, spec: t.spec })),
+      rules: folder && m === p ? readRuleTags(folder, ruleColumnTags) : [],
+    })
+    for (const problem of named?.problems ?? []) {
+      const line = problemLine(problem, folder, programFiles)
+      if (problem.severity === 'error') {
+        namedErrors++
+        console.error(`  ✗ "${m.name}": ${line}`)
+      } else {
+        namedWarnings++
+        console.log(`  warning: "${m.name}": ${line}`)
+      }
+    }
+  }
+  if (namedErrors > 0) {
+    console.error(`✗ ${namedErrors} problem(s) with the program's controllers or the tags that name them`)
+    process.exitCode = 1
+  }
+  if (strict && namedWarnings > 0) {
+    console.error(`✗ --strict: ${namedWarnings} warning(s) about the program's controllers or the tags that name them`)
     process.exitCode = 1
   }
   const repairs = result.repairs ?? []
