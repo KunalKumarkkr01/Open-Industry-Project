@@ -304,7 +304,8 @@ const addPart: AgentTool = {
     'nothing engages. package "building" places the ' +
     'warehouse shell (at most one per scene; position is its floor centre); its params are lengthSections, ' +
     'widthSections, heightSections, eaveHeight (the eave in metres, 4.5-48, for a hall lower than one 12 m layer; ' +
-    '0 = heightSections sets it), columnSpacing, rules (wall rules) and openDoors (dock door keys, from get_part).',
+    '0 = heightSections sets it), roofStyle ("truss", the default deep trusses over a 6 m wall band, or "portal", a ' +
+    'low 6 degree portal-frame roof whose walls stop 0.67 m over the eave), columnSpacing, rules (wall rules) and openDoors (dock door keys, from get_part).',
   inputSchema: {
     type: 'object',
     properties: {

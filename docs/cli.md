@@ -111,7 +111,8 @@ Never hand-edit scene.json; these go through the same checks the editor does.
 - **`npm run edit-part -- <project-folder> <partId> [--params k=v,...] [--at x,y,z] [--rot deg] [--name text] [--docks]`** -
   change a placed part through add-part's param checks, carrying its soft-parented subtree; prints old -> new.
   - On the building: `lengthSections`, `widthSections`, `heightSections`, `eaveHeight` (the eave in metres, from 4.5
-    to 48; 0 = `heightSections` 12 m layers), `columnSpacing`, the wall `rules` as a JSON
+    to 48; 0 = `heightSections` 12 m layers), `roofStyle` (`truss`, the default deep-truss roof over a 6 m wall band, or
+    `portal`, a 6° portal-frame roof whose walls stop 0.67 m over the eave), `columnSpacing`, the wall `rules` as a JSON
     list (`rules=[{"wall":"dock_door","run":1,"gap":0,"count":3,"start":19,"doorCount":2,"trailer":true}]`; a bad
     field is refused, not clamped) and `openDoors`, the dock doors that start open (`openDoors=19:0,19:1`). A door
     the rules do not cut is refused, and open doors a rules or size change removes are dropped and listed.

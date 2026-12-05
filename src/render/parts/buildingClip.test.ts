@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BoxGeometry, BufferGeometry, Matrix4, PlaneGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { clipBelow } from './buildingClip'
+import { clipBelow, clipBelowPlane } from './buildingClip'
 
 // A wall panel in miniature: a 10 x 12 plane standing in the module's XY plane, its uv running 0..1 up its height
 // (the texture's scale), and a second uv set as a lightmap has.
@@ -60,6 +60,22 @@ describe('clipBelow', () => {
     const g = panel()
     expect(clipBelow(g, new Matrix4(), 12)).toBe(g)
     expect(clipBelow(g, new Matrix4(), 20)).toBe(g)
+  })
+
+  it('cuts along a sloped plane, as a gable under a pitched roof is cut', () => {
+    // a roof falling 0.1 m per metre toward +x: y <= 9 - 0.1 x, from 9 m at x = 0 to 8 m at x = 10
+    const cut = clipBelowPlane(panel(), new Matrix4(), [0.1, 1, 0, -9])
+    const pos = cut.getAttribute('position')
+    const uv = cut.getAttribute('uv')
+    let top = -Infinity
+    for (const i of cut.index!.array) {
+      expect(pos.getY(i)).toBeLessThanOrEqual(9 - 0.1 * pos.getX(i) + 1e-5)
+      expect(uv.getY(i)).toBeCloseTo(pos.getY(i) / 12, 6)
+      top = Math.max(top, pos.getY(i))
+    }
+    expect(top).toBeCloseTo(9, 5)
+    // the horizontal cut is the flat case of the same plane
+    expect(drawn(clipBelowPlane(panel(), new Matrix4(), [0, 1, 0, -7]), 'position', 1)).toEqual(drawn(clipBelow(panel(), new Matrix4(), 7), 'position', 1))
   })
 
   it('drops a piece wholly above the cut and keeps one wholly below it untouched', () => {

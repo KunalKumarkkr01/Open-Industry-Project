@@ -150,6 +150,7 @@ describe('createPart', () => {
       widthSections: 3,
       heightSections: 1,
       eaveHeight: 0,
+      roofStyle: 'truss',
       columnSpacing: 0,
       rules: [], // list (wallRules) default, deep-copied per instance
       floorVisible: true, // booleans
@@ -578,6 +579,7 @@ describe('building', () => {
       widthSections: 3,
       heightSections: 1,
       eaveHeight: 0,
+      roofStyle: 'truss',
       columnSpacing: 0,
       rules: [],
       floorVisible: true,
@@ -604,6 +606,31 @@ describe('building', () => {
     const again = expectValid(validateScene(JSON.parse(serializeScene({ version: SCENE_VERSION, parts: [low] })))).parts[0] as BuildingPart
     expect(again.params).toEqual(low.params)
     expect(buildingEaveHeight(again.params)).toBe(7)
+  })
+
+  // roofStyle came after documents were saved without it: they load with the truss roof they were drawn with
+  it('loads a building saved before roofStyle with its truss roof, and round-trips a portal roof', () => {
+    const old = createPart('building', 'bld_1', [0, 0, 0]) as BuildingPart
+    delete (old.params as Partial<BuildingPart['params']>).roofStyle
+    old.params.eaveHeight = 7
+    const loaded = validateScene({ version: SCENE_VERSION, parts: [old] })
+    expect(loaded.ok && loaded.repairs).toBeUndefined()
+    const back = expectValid(loaded).parts[0] as BuildingPart
+    expect(back.params.roofStyle).toBe('truss')
+    expect({ ...back.params, roofStyle: undefined }).toEqual({ ...old.params, roofStyle: undefined })
+
+    const portal = createPart('building', 'bld_1', [0, 0, 0]) as BuildingPart
+    portal.params.roofStyle = 'portal'
+    const again = expectValid(validateScene(JSON.parse(serializeScene({ version: SCENE_VERSION, parts: [portal] })))).parts[0] as BuildingPart
+    expect(again.params).toEqual(portal.params)
+  })
+
+  it('loads an unknown roofStyle as the truss roof, and says so', () => {
+    const part = createPart('building', 'bld_1', [0, 0, 0])
+    ;(part.params as unknown as Record<string, unknown>).roofStyle = 'dome'
+    const res = validateScene({ version: SCENE_VERSION, parts: [part] })
+    expect((expectValid(res).parts[0] as BuildingPart).params.roofStyle).toBe('truss')
+    expect(((res.ok && res.repairs) || []).join(' ')).toMatch(/roofStyle.*not one of truss, portal/)
   })
 
   it('holds a loaded eaveHeight to 0 or the eave range, and says so', () => {

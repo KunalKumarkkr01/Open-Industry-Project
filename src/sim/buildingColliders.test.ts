@@ -47,6 +47,19 @@ describe('buildingBoxes', () => {
     b.params.eaveHeight = 7
     expect(span()).toEqual([[0, 7], [0, 7], [0, 7], [0, 7]])
   })
+
+  it('gives a portal roof the same colliders as the truss roof: walls to the eave, columns, an open dock door cut out', () => {
+    // the roof itself has no collider in either style: nothing in the plant reaches it, and the walker's ceiling is
+    // the eave-height walls it cannot climb
+    const b = defaultBuilding('b')
+    b.params.eaveHeight = 7
+    b.params.columnSpacing = 1
+    b.params.openDoors = ['19:0']
+    const truss = buildingBoxes(b)
+    b.params.roofStyle = 'portal'
+    expect(buildingBoxes(b)).toEqual(truss)
+    expect(truss.length).toBeGreaterThan(4)
+  })
 })
 
 describe('the ground under a building in a running world', () => {
