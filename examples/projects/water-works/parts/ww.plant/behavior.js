@@ -309,9 +309,10 @@ const WW_PIPING = (() => {
   const FLOOR_Y = 0
   const ROOF_Y = WW_EQUIPMENT.T301.top
   const TRENCH_Y = -0.62
-  // the works drain channel along the clear-well's back wall (its grating's centre line and top) and the gap every
+  // the works drain channel behind the clear-well's back wall (its grating's centre line) and the gap every
   // drain drop keeps over it (an air break)
-  const DRAIN_CHANNEL = { z: -8.65, x0: -5.4, x1: 5.0, width: 0.5 }
+  // W3 draws it in ww.hall (WW_HALL_DRAIN in wwHall.js): a grated floor channel between the clear-well and the rack
+  const DRAIN_CHANNEL = { z: -9.2, x0: -17.5, x1: 8.0, width: 0.3 }
   const AIR_BREAK = 0.15
   // the clear-well's outside faces, for brackets
   const CW = { x0: WW_EQUIPMENT.T301.box[0], x1: WW_EQUIPMENT.T301.box[1], z0: WW_EQUIPMENT.T301.box[2], z1: WW_EQUIPMENT.T301.box[3] }
@@ -745,13 +746,14 @@ const WW_PIPING = (() => {
     smallValve(cw106, [-6.0, riseTop, -4.7], 1)
     marker(cw106, [-7.7, riseTop, riserZ], [0, 0, 1])
 
-    // T-101's overflow (+3.0) to the floor gully behind it
+    // T-101's overflow (+3.0) north to the works drain channel, down into its tundish
     const ovN = wwNozzle('T101_OVERFLOW')
-    const ov101 = out('T101_OVERFLOW', 0.4)
-    const of102 = line(`${ovN.dn}-OF-102`, 'OVERFLOW', ovN.dn, 'wwPaintDrain', 'T101_OVERFLOW', [ov101, [ov101[0], 0.6, ov101[2]]], null)
-    gully(of102, [ov101[0], FLOOR_Y, ov101[2]], 'gully')
-    bracket(of102, [ov101[0], 1.6, ov101[2]], [0, 0, 1], r8(WW_EQUIPMENT.T101.at[2] - WW_EQUIPMENT.T101.d / 2 - 0.01 - ov101[2]))
-    marker(of102, [ov101[0], 2.1, ov101[2]], [0, 0, -1])
+    const ovX = ovN.at[0]
+    const ovY = ovN.at[1]
+    const of102 = line(`${ovN.dn}-OF-102`, 'OVERFLOW', ovN.dn, 'wwPaintDrain', 'T101_OVERFLOW', [[ovX, ovY, DRAIN_CHANNEL.z], [ovX, r8(FLOOR_Y + 0.6 + AIR_BREAK), DRAIN_CHANNEL.z]], null)
+    gully(of102, [ovX, FLOOR_Y, DRAIN_CHANNEL.z], 'channel')
+    bracket(of102, [ovX, 1.6, DRAIN_CHANNEL.z], [1, 0, 0], 0.3, { post: true, base: FLOOR_Y })
+    marker(of102, [ovX, 2.1, DRAIN_CHANNEL.z], [0, 0, 1])
 
     // ============ Stage 2: coagulant (PVC-U) ============
     // suction: the IBC's outlet valve, up inside the bund, round the end of P-102's board and into the dosing head
@@ -853,7 +855,7 @@ const WW_PIPING = (() => {
     marker(ww205, [1.4, LANE.ftw.y, LANE.ftw.z], [0, 0, 1])
     // the FTW weir box's outlet: west clear of T-103's shell, north over the roof and down the back wall to the drain
     const ftwOut = wwNozzle('FTW_WEIR_BOX_OUT')
-    const dropZ = r8(CW.z0 - 0.35)
+    const dropZ = DRAIN_CHANNEL.z
     const ftwX = r8(ftwOut.at[0] - DN[150].elbowR - 0.006)
     const ww206 = line('150-WW-206', 'TO WASTE', 150, 'wwPaintDrain', 'FTW_WEIR_BOX_OUT', [[ftwX, ftwOut.at[1], ftwOut.at[2]], [ftwX, ftwOut.at[1], dropZ], [ftwX, r8(FLOOR_Y + 0.6 + AIR_BREAK), dropZ]], null)
     gully(ww206, [ftwX, FLOOR_Y, dropZ], 'channel')
@@ -1112,7 +1114,6 @@ const WW_PIPING = (() => {
     for (const v of P.smallValves) smallValve(k, v)
     for (const gl of P.gullies) drawGully(k, gl)
     for (const q of P.quills) drawQuill(k, q)
-    drawChannel(k, P.channel)
     for (const cp of P.caps) drawCap(k, cp)
     for (const sl of P.sleeves) drawSleeve(k, sl)
     for (const m of P.markers) {
@@ -1446,13 +1447,6 @@ const WW_PIPING = (() => {
       put('wwConcrete', g.box([0.6, 0.02, 0.6], [x, 0.01, z]))
       put('wwGrating', g.box([0.4, 0.006, 0.4], [x, 0.023, z]))
     }
-  }
-
-  /** The works drain channel's grating along the clear-well's back wall. In: the kit, the channel record. */
-  function drawChannel(k, ch) {
-    const { g, put } = k
-    put('wwConcrete', g.box([r8(ch.x1 - ch.x0 + 0.2), 0.02, r8(ch.width + 0.2)], [r8((ch.x0 + ch.x1) / 2), 0.01, ch.z]))
-    put('wwGrating', g.box([r8(ch.x1 - ch.x0), 0.008, ch.width], [r8((ch.x0 + ch.x1) / 2), 0.024, ch.z]))
   }
 
   /** A butt-welded pipe cap (a dished end) closing a header. In: the kit, { c (the weld), d (outward), dn, mat }. */

@@ -28,6 +28,8 @@ It follows `docs/wtp/piping.md`, WTP-B's version, in style.
   - the pipe-side flange of each wafer valve, the gaskets and the long studs through both flanges
   - the pipe, the hand valves, the check valves, the reducers, the magmeters, the gauges and the line markers
   - the supports and the wall sleeves
+  - the air-break tundishes over W3's drain channel (W3 draws the channel and the trench, `WW_HALL_DRAIN` and
+    `WW_HALL_TRENCH` in wwHall.js)
 
 `src/core/wwPiping.test.ts` checks the plan against this page and against the contract:
 
@@ -61,7 +63,7 @@ d20 is DN15 and d25 is DN20.
 | 100-RW-104B | P-101B discharge | DN100 / 114.3 | painted carbon steel, green | as 104A, from P-101B |
 | 100-RW-105 | Rising main | DN100 / 114.3 | painted carbon steel, green | header tee → PT-101 → riser at (-8.5, -6.0) → FT-101 → MX-102's inlet flange (+2.5) |
 | 100-CW-106 | Coagulated water | DN100 / 114.3 | painted carbon steel, green | MX-102's outlet flange (+3.4) → over the roof's west edge at +3.85 → T-103 base inlet |
-| 100-OF-102 | T-101 overflow | DN100 / 114.3 | painted carbon steel, grey (RAL 7037) | T-101 (+2.95, back shell) → floor gully behind it |
+| 100-OF-102 | T-101 overflow | DN100 / 114.3 | painted carbon steel, grey (RAL 7037) | T-101 (+2.95, back shell) → north to the works drain channel → down into its tundish |
 | 20-AL-110 | Alum suction | d25 | PVC-U, dark grey (RAL 7011) | T-102 IBC outlet valve → up inside the bund → round the end of P-102's board → P-102 |
 | 15-AL-111 | Alum dosing | d20 | PVC-U, dark grey | P-102 → ball valve, FT-102 → +2.62 on posts and the clear-well's west wall → behind the riser → MX-102's quill |
 | 200-FL-200 | Flocculated water | DN200 / 219.1 | painted carbon steel, green | T-103's outlet launder (+7.85) → splitter box inlet: a flanged spool |
@@ -223,19 +225,21 @@ east at z -6.6, and it enters the outlet weir box's east face from the east.
 Unfiltered water never passes through the clear-well's roof or walls. Every overflow, washwater and filter-to-waste
 line falls to the **works drain channel**:
 
-- a grated channel along the clear-well's back wall, centre line z -8.65, x -5.4 … 5.0
+- W3's grated floor channel (ww.hall, `WW_HALL_DRAIN`) between the clear-well's back wall and the pipe rack, centre
+  line z -9.2, x -17.5 … 8.0
 - each drop ends 0.15–0.25 m above a galvanised tundish on the grating, an air break against back-siphonage
 
 | Source | Level | Line | Route |
 |---|---|---|---|
-| T-101 overflow | +3.0 | 100-OF-102 | Out of T-101's back, down to a floor gully behind it |
+| T-101 overflow | +3.0 | 100-OF-102 | Out of T-101's back, north at +2.95 to the channel, down at x -15.0 |
 | T-103 overflow | +8.25 | 150-OF-103 | Out of T-103's back shell, north over the roof's back strip, down the back wall at x -4.0 |
 | F-201A/B overflow | +7.5 | 150-OF-307A/B | Out of each filter's back face at +7.3, down the back wall at x 1.4 and 4.4 |
 | F-201A/B washwater (drain-down and wash) | trough lip +5.6, gullet outlet +5.0 | 250-BWW-306A/B | Through XV-214x on the back face (R1), north over the roof's back strip at +5.0, down the back wall at x 0.9 and 3.9 |
 | Filter-to-waste | weir crest +5.2 | 150-WW-204A/B → 205 → 206 | Through XV-215x into the FTW weir box. From its outlet, west then north along x -2.385 at +3.85, down the back wall |
 | T-301 overflow | +3.0 | 200-OF-302 | Through the back wall from compartment 1 at x -5.0, straight down |
 
-The P-501 suction trench is drained at the suctions' low points.
+The P-501 suctions run in W3's covered trench (`WW_HALL_TRENCH`, x 6.4 … 7.2, branches east to x 8.6 at z -6.6 and
+-4.0) at -0.5 and rise to their pumps at x 7.6 inside the branches. They are drained at their low points.
 
 ## Inline items: gaps in the pipe
 
