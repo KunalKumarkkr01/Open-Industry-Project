@@ -101,6 +101,11 @@ export class PlcGroup {
         m.out = m.controller === null ? tags : (prefixed(tags, m.controller) as Record<string, number | boolean>)
         this.#dirty = true
       },
+      // the default controller's inputs are the parts' writes by their own names, so they are what a part reads
+      // (ctx.readPlcInput); a named controller's are projected to its own names (tagsForController)
+      setBehaviorPlcInputs: (tags) => {
+        if (m.controller === null) world().setBehaviorPlcInputs?.(tags)
+      },
       get stepCount() {
         return world().stepCount
       },

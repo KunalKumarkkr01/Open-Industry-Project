@@ -194,6 +194,27 @@ gate reads. A driven tag the device merely publishes (a button's press) or reads
 reading a tag isn't owning it. `WsPlcLink` ([`wsPlcLink.ts`](wsPlcLink.ts), server half [`softPlc.ts`](softPlc.ts))
 ships its output names at attach in the same way. The editor does not use it.
 
+## What the controller reads (`ctx.readPlcInput`)
+
+`readTag` / `readNumber` read the PLC's outputs, which is all a field device sees of a real PLC. A part that shows a
+reading, a transmitter's local display or an HMI, needs the other side: what the program reads. Between the part's
+write and the program sit a project test's signal faults (core/project/projectTest.ts `FaultInjector`: sensorStuck,
+sensorDrift, sensorNoise, sensorDisconnect with its `<TAG>_Q`) and the forces held in the editor (the Watch dock,
+`force_tag`). So the host that runs the controller hands the world the very table it gives the controller as its
+inputs, and each part reads it with `ctx.readPlcInput(name)`:
+
+- the project-test runner, the faulted table it latches (`{ ...worldTags, ...overlay, ...faultToPlc }`);
+- in Play, `PlcHost.interleave` (and the default controller of a `PlcGroup`), the parts' writes with each held force on a tag
+  they write in its place (`plcInputView`); `PlcThread` builds that table only once a part has read it
+  (`SimWorld.plcInputsWanted`), since it hands its controller the writes one at a time.
+
+It is undefined while no controller scans, before the first scan, and for a tag the controller was not handed: a
+part falls back to its own value then. It is read-only and display-only. A part's physics runs on its own state, never
+on what the PLC reads (a stuck transmitter does not stop the flow), so the dataset's `__true` columns and every tag a
+part writes are unchanged by it. It also reads tags other parts write, so an HMI part can show process values the
+PLC reads without the program copying them to outputs. A reactive part that read it last call is called again when
+it changes (partSleep.ts `usesPlcInputs`); one that did not is not.
+
 ## Process image + fixed-timestep scan
 
 A real PLC solves on a steady cycle time, not "once per whatever frame the GPU produced", and within a scan it

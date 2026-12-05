@@ -17,6 +17,7 @@ import type { TagValue, WiredBindings } from '../plc'
 import type { WatchPlan } from '../plc/types'
 import type { PlcRerun, PlcRun } from './plcGroup'
 import type { PlcFrameWire, PlcHost, PlcWorldPort } from './plcHost'
+import { plcInputView } from './plcHost'
 import type { PlcThreadStats } from './plcThreadServer'
 import { Answer, Ask, Ctl, newPlcThreadMemory, Num, readText, TagReader, TagWriter, TEXT_BYTES, writeText, type PlcCommand, type PlcFaultText, type PlcThreadMemory } from './plcThreadWire'
 
@@ -77,6 +78,8 @@ export class PlcThread {
   #inputsAt = -1
   /** the outputs as last answered, and whether the world has been handed them */
   #driven: Record<string, number | boolean> = {}
+  /** the held forces, last set by {@link setForces}: what the parts read of the inputs shows them (plcInputView) */
+  #forces: Readonly<Record<string, TagValue>> = {}
   #outRev = 0
   #handed = true
   /** the outputs as a frame shows them (the text ones with the rest), kept until either changes */
@@ -183,12 +186,17 @@ export class PlcThread {
     // (one ask at a time: the controller may still be reading the last one's inputs)
     this.#answer()
     // Each part's writes go straight into the shared table where the world can give them one at a time. The merged
-    // table it would build first, and this would then walk, cost 1.9 ms a step on a line of 8,000 wired tags.
-    if (world.eachBehaviorTagWrite) {
+    // table it would build first, and this would then walk, cost 1.9 ms a step on a line of 8,000 wired tags. It is
+    // built only once a part reads it (ctx.readPlcInput), and then handed to the parts as well.
+    if (world.eachBehaviorTagWrite && !world.plcInputsWanted) {
       this.#in.begin()
       world.eachBehaviorTagWrite(this.#in.put)
       this.#in.end()
-    } else this.#in.write(world.behaviorTagWrites())
+    } else {
+      const writes = world.behaviorTagWrites()
+      this.#in.write(writes)
+      world.setBehaviorPlcInputs?.(plcInputView(writes, this.#forces))
+    }
     this.#world = world
     this.#scannedFor = stepCount
     this.#ask(Ask.Scan, stepCount, stepSec)
@@ -213,6 +221,7 @@ export class PlcThread {
     this.#command({ do: 'force', name, value })
   }
   setForces(forces: Readonly<Record<string, TagValue>>): void {
+    this.#forces = forces
     this.#command({ do: 'setForces', forces })
   }
   write(values: Readonly<Record<string, TagValue>>): void {

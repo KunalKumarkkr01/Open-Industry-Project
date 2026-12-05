@@ -222,8 +222,9 @@ definePart({
     ctx.lamps.P101Run = out.p101Running
     ctx.lamps.P202Run = plant.p202Speed > 0
     ctx.lamps.P302Run = cmd.p302Run && cmd.p302SpeedPct > 0
-    // the gauges, valve indicators and switch LEDs follow the plant; the tag bubbles show what the transmitters report
+    // the gauges, valve indicators and switch LEDs follow the plant; the tag bubbles show what the PLC reads of the
+    // transmitters and switches (a test's signal fault or a held force included), display only
     instruments ??= createInstrumentDriver(INSTRUMENT_SITE)
-    instruments.drive(ctx, tx, out, plant)
+    instruments.drive(ctx, tx, out, plant, (tag) => (p[tag] ? ctx.readPlcInput(p[tag]) : undefined))
   },
 })

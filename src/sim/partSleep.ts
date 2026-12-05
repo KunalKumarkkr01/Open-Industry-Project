@@ -19,10 +19,13 @@ export interface SleepState {
   idle: boolean
   /** it read a conveyor's speed on its last call; one that did not is not called for a speed changing */
   usesSpeeds: boolean
+  /** it read the controller's inputs on its last call (ctx.readPlcInput); one that did not is not called for them */
+  usesPlcInputs: boolean
   // what it was handed on its last call
   tags: unknown
   driven: unknown
   speeds: unknown
+  plcInputs: unknown
   position: unknown
   forward: unknown
   beams: Record<string, FrameBeamHit> | undefined
@@ -34,7 +37,7 @@ export interface SleepState {
 }
 
 export function newSleepState(): SleepState {
-  return { idle: false, usesSpeeds: true, tags: undefined, driven: undefined, speeds: undefined, position: undefined, forward: undefined, beams: undefined, zones: undefined, zoneAges: undefined, joints: undefined, grips: undefined, gripWidths: undefined }
+  return { idle: false, usesSpeeds: true, usesPlcInputs: true, tags: undefined, driven: undefined, speeds: undefined, plcInputs: undefined, position: undefined, forward: undefined, beams: undefined, zones: undefined, zoneAges: undefined, joints: undefined, grips: undefined, gripWidths: undefined }
 }
 
 function isEmpty(o: object): boolean {
@@ -78,6 +81,7 @@ function inputsSame(s: SleepState, inp: BehaviorInput): boolean {
   // the tag tables are replaced when a value changes and never written in place (SimWorld.setBehaviorInputTags)
   if (inp.tags !== s.tags || inp.driven !== s.driven) return false
   if (s.usesSpeeds && inp.conveyorSpeeds !== s.speeds) return false
+  if (s.usesPlcInputs && inp.plcInputs !== s.plcInputs) return false
   if (inp.position !== s.position || inp.forward !== s.forward) return false
   return sameBeams(inp.beams, s.beams) && sameValues(inp.zones, s.zones) && sameValues(inp.zoneAges, s.zoneAges) && sameValues(inp.joints, s.joints) && sameValues(inp.grips, s.grips) && sameValues(inp.gripWidths, s.gripWidths)
 }
@@ -86,6 +90,7 @@ function rememberInputs(s: SleepState, inp: BehaviorInput): void {
   s.tags = inp.tags
   s.driven = inp.driven
   s.speeds = inp.conveyorSpeeds
+  s.plcInputs = inp.plcInputs
   s.position = inp.position
   s.forward = inp.forward
   s.beams = inp.beams // replaced when a beam reads something new and never written in place, so holding it is safe
@@ -117,13 +122,14 @@ export function stillWaiting(
   tags: unknown,
   driven: unknown,
   speeds: unknown,
+  plcInputs: unknown,
   senseRev: number,
   sensors: { beamsOf(partId: string): BeamEmitter[] | undefined; zonesOf(partId: string): unknown; nothingNear(emitters: readonly BeamEmitter[], rec: BehaviorRecord): boolean },
   loadCells: { has(partId: string): boolean },
 ): boolean {
   const s = b.sleep
   if (s === undefined || !s.idle) return false
-  if (tags !== s.tags || driven !== s.driven || (s.usesSpeeds && speeds !== s.speeds)) return false
+  if (tags !== s.tags || driven !== s.driven || (s.usesSpeeds && speeds !== s.speeds) || (s.usesPlcInputs && plcInputs !== s.plcInputs)) return false
   if (b.pos !== s.position || b.fwd !== s.forward) return false
   if ((b.feedbackRev ?? 0) !== b.calmRev) return false
   let sense = b.sense
@@ -153,5 +159,6 @@ export function noteCall(s: SleepState, inp: BehaviorInput, out: BehaviorOutput)
   if (out.idle !== true) return
   s.idle = true
   s.usesSpeeds = out.readSpeeds === true
+  s.usesPlcInputs = out.readPlcInputs === true
   rememberInputs(s, inp)
 }

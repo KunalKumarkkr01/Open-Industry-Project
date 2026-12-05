@@ -1437,6 +1437,7 @@ never share one. There is no `ctx.state`.
 | Lamps | `lamps.name = bool` (`setEmissive(name, on)` for a computed name) |
 | PLC tags | `readTag` (BOOL) / `readNumber` (INT/REAL), `writeTag` (a boolean or a number; `writeNumber` takes only a number), `rising` / `falling` edges |
 | Ownership | `tagDriven(name)`: is the tag an attached program's output (a controller owns it)? |
+| What the PLC reads | `readPlcInput(name)`: the value the controller read for a tag on its latest scan, a test's signal fault or a held force included, and tags other parts write; `undefined` while no controller scans. For what a part shows (a tag bubble, an HMI), never for its physics ([DEVICE-IO.md](../src/plc/DEVICE-IO.md#what-the-controller-reads-ctxreadplcinput)) |
 | Interaction | `used()`: one-tick pulse on pilot Use |
 | Reactive parts | `again()`: in `react`, call me on the next tick too |
 | Encoder | `countTravel({ speed, encoderTag?, pulseTag?, pulseEvery? })`: the host counts a surface's travel on every tick until the next call (see `react` below) |

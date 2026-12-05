@@ -350,6 +350,8 @@ export function runProjectTest(
       if (ctl && scheduler && world.stepCount > 0) {
         const inputs = plain ? worldTags : { ...worldTags, ...overlay, ...faultToPlc }
         ctl.setExternalInputs(inputs)
+        // what a part reads of the controller's inputs (ctx.readPlcInput): the faulted table, as in Play
+        world.setBehaviorPlcInputs(inputs as Record<string, TestValue>)
         const t0 = performance.now()
         const scanned = scheduler.advance(dt).scans > 0
         // the link's own table: frozen, and the same one until an output changes (LocalPlcLink)
