@@ -30,7 +30,7 @@
    P203_RUNNING, B204_RUNNING, P203_TRIP, B204_TRIP; LSLL_HW; FT204 and FT204_OK; RESET; the tuning RUN_MAX_H,
    BW_HELD_H, AIR_S, BW_WATER_S, FTW_MIN_S, FTW_MAX_S; INIT_RUN_H, the in-service hours since the last wash at the
    start (§7.6); DT (s).
-   Out: STEP; REQ; URGENT (a request with the level at 88 % or more); the valve commands XV210..XV215; P203_CMD and
+   Out: STEP; REQ; URGENT (a request whose level has reached 88 %, latched until the wash starts); the valve commands XV210..XV215; P203_CMD and
    B204_CMD (this filter asks for the machine); the alarms; VALVE_FAULT (any of its valve alarms); the transmitters'
    OK flags and values; RUN_H and OWN_SINCE_H; WASH_DONE (one scan when a wash completes).
    Example: FilterA(LT := LT201A, LT_Q := LT201A_Q, ..., GO := GoA, PERM := PermA, ...); a BW_FORCE_A edge takes
@@ -270,7 +270,15 @@ ForceEdge(CLK := FORCE);
 IF DptTrig.Q OR LtTrig.Q OR AitTrig.Q OR RunS >= RUN_MAX_H * S_PER_H OR ForceEdge.Q THEN
   REQ := TRUE;
 END_IF;
-URGENT := REQ AND LT_OK AND LT >= LT_URGENT;
+(* urgency latches until the wash starts or the request clears: asserting the limit in step 2 lowers the level
+   below 88 %, and a live test then dropped the urgent permit, sent the filter back to step 1 and the limit off, so
+   the filter cycled 1-2-1 for hours (INT: 15 NTU day, a 349 min wait). The bed, not the level, is what is urgent. *)
+IF NOT REQ OR STEP >= 3 THEN
+  URGENT := FALSE;
+END_IF;
+IF REQ AND STEP < 3 AND LT_OK AND LT >= LT_URGENT THEN
+  URGENT := TRUE;
+END_IF;
 
 (* the step timers that the transitions read *)
 IF STEP = 4 AND B204_RUNNING THEN
