@@ -16,7 +16,7 @@ face). The plant stands at the world origin unturned, so these are also world co
   smallest size it allows.
   - Along x, the 14.4 m plant slab leaves walkways of about 2.4 m at the inlet end and 2.8 m at the dosing end.
   - The 12 m eave leaves more than 6 m over T-301's roof railing, which tops out at about 5.6 m.
-  - The crane runway is at 8 m, so the crane clears T-301 by more than 2 m. The high-bay lights hang at 9 m.
+  - The LED high-bay lights hang at 9 m, more than 3 m above the railing, with room under them for a hall crane.
 - **Space behind the plant:** the slab ends at z = -4.57. Behind it are the cable rack, the remote I/O stands and a
   2 m aisle in front of the control panel line-up, which stands against the back wall.
 - **Space in front of the plant:** the open floor in front (z = 2.1 to 12.4) is the main walkway and the camera
@@ -47,15 +47,19 @@ cables at 3.2 m. They cross the aisle to a steel rack that runs along the back e
 x = -6.6 to x = 7.3. Each RIO box hangs on a rack post. Cables drop from the rack into covered floor trenches that
 run to P-101, F-201, P-202 and the dosing skid.
 
-**Status lamps:** each cabinet and RIO box has a RUN, a FAULT and a COMMS lamp, and each one reads existing tags
-only.
+**Status lamps:** each cabinet and RIO box has a RUN, a FAULT and a COMMS lamp. They read existing tags only, and
+only the PLC's outputs, because those are the tags a part can read.
 
-- **PLC-01:** RUN is lit while the simulation runs. FAULT is lit by any latched alarm: ALM_LT101_FAULT,
+- **PLC-01:** RUN and COMMS are lit while the simulation runs. FAULT is lit by any latched alarm: ALM_LT101_FAULT,
   ALM_LT301_FAULT, ALM_DPT201_FAULT, ALM_AIT301_FAULT, ALM_P101_TRIP, ALM_P101_NOFLOW, ALM_XV201_FAIL or
   ALM_XV202_FAIL.
-- **VFD-101:** RUN shows P101_RUNNING. FAULT shows ALM_P101_TRIP.
-- **MCC-01:** its two RUN lamps show P202_RUN and P302_RUN.
-- **RIO-01 and RIO-02:** FAULT is lit by the latched alarms of the instruments wired to that box.
+- **VFD-101:** RUN shows P101_RUN, the PLC's run command to the drive. FAULT shows ALM_P101_TRIP.
+- **MCC-01:** its two RUN lamps show P202_RUN and P302_RUN. Its SUPPLY lamp is on while the hall lights are on.
+- **RIO-01:** FAULT is lit by ALM_DPT201_FAULT, ALM_XV201_FAIL or ALM_XV202_FAIL.
+- **RIO-02:** FAULT is lit by ALM_LT301_FAULT or ALM_AIT301_FAULT.
+
+**HMI-01:** the HMI on PLC-01's door shows the control overview: the pump and valve commands, the speed and stroke
+setpoints, whether a backwash is running, and how many alarms are standing.
 
 ## I/O map
 

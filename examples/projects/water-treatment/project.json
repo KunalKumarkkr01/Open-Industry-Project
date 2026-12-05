@@ -3,7 +3,8 @@
   "name": "WTP-B Water Treatment Plant",
   "scene": "scene.json",
   "packages": [
-    "parts/wtp.plant"
+    "parts/wtp.plant",
+    "parts/wtp.hall"
   ],
   "program": [
     "plc/program.st"

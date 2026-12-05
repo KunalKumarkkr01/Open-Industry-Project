@@ -83,3 +83,11 @@ than the plant's 14.4 × 6.7 m slab, so the project's own building stays the set
 - round the downloaded models: the pump plinths, suction reducers, mating flanges and gauge tappings, the coupling
   and fan that turn, T-101's window frame, level scale, roof fittings and ladder, T-302's base and lance, P-302's
   stand, and LCP-01's stand
+
+## The process hall (`wtp.hall`)
+
+The hall part (`parts/wtp.hall`, drawn by `parts/_shared/wtpEnvironment.js` and `parts/_shared/wtpCabinets.js`) is
+drawn in code and downloads nothing new. Its `assets/` folder holds a copy of the same "Metal 009" texture as
+`bc54b4db…4d4f.webp` above (ambientCG, CC0 1.0), which its galvanised and stainless materials sample: the cable rack
+and ladders, the light suspensions, the eyewash bowl and the lamp bezels. Its hazard stripes are a material pattern,
+and its signs and nameplates are rig labels. The building shell around it is OIP's own built-in building.

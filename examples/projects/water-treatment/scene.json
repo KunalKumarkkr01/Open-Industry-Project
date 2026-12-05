@@ -14,6 +14,71 @@
       "params": {
         "seed": 2
       }
+    },
+    {
+      "id": "bld_1",
+      "type": "building",
+      "position": [
+        0.8,
+        0,
+        2.6
+      ],
+      "rotationY": 0,
+      "params": {
+        "lengthSections": 2,
+        "widthSections": 2,
+        "heightSections": 1,
+        "columnSpacing": 0,
+        "rules": [
+          {
+            "wall": "personnel_door",
+            "run": 1,
+            "gap": 0,
+            "count": 1,
+            "start": 0,
+            "doorCount": 1,
+            "trailer": false
+          },
+          {
+            "wall": "personnel_door",
+            "run": 1,
+            "gap": 0,
+            "count": 1,
+            "start": 3,
+            "doorCount": 1,
+            "trailer": false
+          },
+          {
+            "wall": "dock_door",
+            "run": 1,
+            "gap": 0,
+            "count": 1,
+            "start": 6,
+            "doorCount": 1,
+            "trailer": false
+          }
+        ],
+        "floorVisible": true,
+        "wallsVisible": true,
+        "roofVisible": true,
+        "brightness": 1,
+        "backgroundColor": "#9fb1c4"
+      },
+      "name": "Building",
+      "locked": true
+    },
+    {
+      "id": "hall",
+      "type": "part",
+      "packageId": "wtp.hall",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {},
+      "locked": true
     }
   ]
 }
