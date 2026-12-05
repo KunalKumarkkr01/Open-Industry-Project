@@ -86,7 +86,7 @@ const WW_EQUIPMENT = {
 /**
  * The end-suction pump sets (wwEquipment.js draws them from one downloaded model, docs/wtp3/layout.md): the model's
  * uniform scale `k`, the concrete plinth under its baseplate, and `yaw` (0: shaft along +X with the suction end at -X).
- * The suction and discharge nozzles below follow from these. Example: WW_PUMP_SETS.P501A.k is 1.6.
+ * The suction and discharge nozzles below follow from these. Example: WW_PUMP_SETS.P501A.k is 1.3.
  */
 
 /**
@@ -109,11 +109,12 @@ const WW_NOZZLES = {
   T101_LT: { at: [-14.4, 3.42, -6.6], dir: [0, 1, 0], dn: 80 },
   T101_LS: { at: [-13.519, 2.85, -6.855], dir: [0.866, 0, -0.5], dn: 50 },
 
-  // ---- intake pumps (WW_PUMP_SETS): suction flange facing T-101 (-X), discharge flange on top of the casing ----
-  P101A_SUCTION: { at: [-11.1052, 0.4917, -7.2], dir: [-1, 0, 0], dn: 150 },
-  P101A_DISCHARGE: { at: [-10.9833, 0.7675, -7.2], dir: [0, 1, 0], dn: 80 },
-  P101B_SUCTION: { at: [-11.1052, 0.4917, -4.8], dir: [-1, 0, 0], dn: 150 },
-  P101B_DISCHARGE: { at: [-10.9833, 0.7675, -4.8], dir: [0, 1, 0], dn: 80 },
+  // ---- intake pumps (WW_PUMP_SETS): suction flange facing T-101 (-X), discharge flange on top of the casing. The
+  // pump flanges are the model's; piping reduces T-101's DN150 to the DN100 suction (§3.2) and increases the discharge ----
+  P101A_SUCTION: { at: [-10.9931, 0.4377, -7.2], dir: [-1, 0, 0], dn: 100 },
+  P101A_DISCHARGE: { at: [-10.8938, 0.6624, -7.2], dir: [0, 1, 0], dn: 50 },
+  P101B_SUCTION: { at: [-10.9931, 0.4377, -4.8], dir: [-1, 0, 0], dn: 100 },
+  P101B_DISCHARGE: { at: [-10.8938, 0.6624, -4.8], dir: [0, 1, 0], dn: 50 },
 
   // ---- MX-102 static mixer: a flanged DN100 spool in the rising main at x -8.5, z -6.0, y 2.5 ... 3.4 ----
   MX102_INLET: { at: [-8.5, 2.5, -6.0], dir: [0, -1, 0], dn: 100 },
@@ -194,8 +195,8 @@ const WW_NOZZLES = {
   T301_P501B_SUCTION: { at: [6.3, 0.15, -0.4], dir: [1, 0, 0], dn: 250 },
 
   // ---- P-203 backwash pump (WW_PUMP_SETS): suction at -X, discharge on top, under the riser at x 4.6 ----
-  P203_SUCTION: { at: [4.55, 0.5133, 2.0], dir: [-1, 0, 0], dn: 150 },
-  P203_DISCHARGE: { at: [4.6809, 0.8096, 2.0], dir: [0, 1, 0], dn: 100 },
+  P203_SUCTION: { at: [4.662, 0.4593, 2.0], dir: [-1, 0, 0], dn: 125 },
+  P203_DISCHARGE: { at: [4.7704, 0.7045, 2.0], dir: [0, 1, 0], dn: 65 },
 
   // ---- B-204 in its acoustic hood (x -3.4 ... -1.6, z 1.55 ... 2.85, top +1.6) ----
   // the inlet filter-silencer's outlet into the hood's west face (drawn with the blower; PT-206 taps here)
@@ -204,10 +205,10 @@ const WW_NOZZLES = {
   B204_DISCHARGE: { at: [-2.0, 1.75, 2.0], dir: [0, 1, 0], dn: 100 },
 
   // ---- high-lift pumps (WW_PUMP_SETS) ----
-  P501A_SUCTION: { at: [8.7827, 0.5958, -6.6], dir: [-1, 0, 0], dn: 200 },
-  P501A_DISCHARGE: { at: [8.9272, 0.9226, -6.6], dir: [0, 1, 0], dn: 100 },
-  P501B_SUCTION: { at: [8.7827, 0.5958, -4.0], dir: [-1, 0, 0], dn: 200 },
-  P501B_DISCHARGE: { at: [8.9272, 0.9226, -4.0], dir: [0, 1, 0], dn: 100 },
+  P501A_SUCTION: { at: [8.9172, 0.5309, -6.6], dir: [-1, 0, 0], dn: 125 },
+  P501A_DISCHARGE: { at: [9.0346, 0.7965, -6.6], dir: [0, 1, 0], dn: 65 },
+  P501B_SUCTION: { at: [8.9172, 0.5309, -4.0], dir: [-1, 0, 0], dn: 125 },
+  P501B_DISCHARGE: { at: [9.0346, 0.7965, -4.0], dir: [0, 1, 0], dn: 65 },
 
   // ---- T-401 hypochlorite tank in its bund; P-401A/B on the bund's west wall panel (pump fronts -X) ----
   // the suction lance's head on the tank's lid
@@ -222,6 +223,15 @@ const WW_NOZZLES = {
   // the raw supply enters through the west wall at z = -6 (§9.2), at XV-101's height
   HALL_RAW_IN: { at: [-19.98, 2.9, -6.0], dir: [-1, 0, 0], dn: 100 },
 }
+
+/**
+ * The actuated valves (§3.9): wafer butterfly valves with pneumatic rack-and-pinion actuators, drawn and driven by
+ * wwEquipment.js (body, actuator and the turning position indicator on top). `at` is the body's centre, `dir` the run's
+ * direction (the flow), `dn` the bore and `len` the face-to-face length (EN 558 series 20). Piping (W4) draws the two
+ * flanges the wafer is clamped between: its upstream face is at - dir x len/2, its downstream face at + dir x len/2.
+ * The filter valves bolt straight onto their filter's nozzle, so their gallery stays the pipe runs' alone.
+ * Example: WW_VALVES.XV212A is P-203's backwash water into F-201A's plenum.
+ */
 
 // ---- from ../_shared/wwEquipment.js ----
 /** The materials the equipment draws in (manifest `materials`). */
