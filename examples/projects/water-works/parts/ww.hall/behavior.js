@@ -679,7 +679,7 @@ const WW_HALL_TRENCH = { x0: 6.4, x1: 7.2, z0: -6.95, z1: -0.1, branches: [[-6.6
 
 // the safety stations: [x, z] of each emergency shower, extinguisher stand and first-aid point
 const WW_HALL_SHOWERS = [[-12.4, 6.3], [16.4, 4.6]]
-const WW_HALL_EXTINGUISHERS = [[-12.0, -13.9, 'CO2'], [3.2, -11.7, 'CO2'], [11.4, -13.9, 'CO2'], [-6.0, 13.6, 'FOAM'], [17.8, 8.0, 'FOAM'], [-17.8, 1.8, 'FOAM']]
+const WW_HALL_EXTINGUISHERS = [[-12.0, -13.9, 'CO2'], [7.6, -13.9, 'CO2'], [11.4, -13.9, 'CO2'], [-6.0, 13.6, 'FOAM'], [17.8, 8.0, 'FOAM'], [-17.8, 1.8, 'FOAM']]
 
 // rig colours, linear r,g,b
 const WW_HALL_INK = [0.03, 0.03, 0.05]
@@ -960,17 +960,42 @@ function wwHallExtinguisher(g, put, [x, z, kind]) {
 }
 
 /**
- * The hanging area signs over the process areas: white boards on two chains from the roof, one per stage.
- * Out: [{ text, x, z, y }]. Example: wwHallGeometry draws the boards, wwHallRig their words.
+ * The hanging area signs over the process areas: double-sided boards hung on drop rods from a strut clamped to the
+ * purlins, one per stage, lettered big enough to read across the hall (a 0.36 m line). `y` is the board's centre.
+ * Out: [{ stage, lines, x, z, y }]. Example: wwHallGeometry draws the boards, wwHallRig their words.
  */
 const WW_HALL_AREA_SIGNS = [
-  { text: '1  INTAKE', x: -12.5, z: -1.5, y: 6.2 },
-  { text: '2  COAGULATION & FLOCCULATION', x: -13.2, z: 7.6, y: 5.6 },
-  { text: '3  FILTRATION', x: 1.5, z: 1.4, y: 9.4 },
-  { text: '4  CLEAR WATER TANK & DISINFECTION', x: 0.0, z: 6.4, y: 6.4 },
-  { text: '5  HIGH LIFT PUMPING & DISTRIBUTION', x: 13.0, z: -1.5, y: 6.0 },
-  { text: 'CONTROL ROOM AREA  PLC-01  PLC-02  PLC-03', x: 0.0, z: -12.3, y: 5.6 },
+  { stage: '1', lines: ['INTAKE'], x: -12.5, z: -1.2, y: 6.8 },
+  { stage: '2', lines: ['COAGULATION', '& FLOCCULATION'], x: -10.6, z: 6.6, y: 6.4 },
+  { stage: '3', lines: ['FILTRATION'], x: 1.0, z: 1.4, y: 10.0 },
+  { stage: '4', lines: ['CLEAR WATER TANK', '& DISINFECTION'], x: -3.4, z: 3.5, y: 5.4 },
+  { stage: '5', lines: ['HIGH LIFT PUMPING', '& DISTRIBUTION'], x: 13.0, z: -2.0, y: 6.6 },
+  { stage: 'CP', lines: ['CONTROL PANELS', 'PLC-01 · 02 · 03'], x: -5.0, z: -12.9, y: 5.6 },
 ]
+// the area boards' lettering: a line's height, the board's margins, the stage number's square, the board's depth
+const WW_HALL_SIGN_LINE_H = 0.36
+const WW_HALL_SIGN_PAD = 0.12
+const WW_HALL_SIGN_CHAR_W = 0.2
+const WW_HALL_SIGN_DEPTH = 0.04
+// the drop rods stand this fraction of the board's half-width out from its centre
+const WW_HALL_SIGN_ROD = 0.75
+
+/**
+ * Where each area sign's two drop rods meet the roof steel, so they can be kept clear of the building's lamps and fans
+ * and the hall's high-bays. In: nothing. Out: [{ sign, x, z }]. Example: wwHallAreaSignRods()[0] for INTAKE's west rod.
+ */
+
+/**
+ * An area board's size from its lines: the stage square on the left, the longest line's width, and the margins.
+ * In: a WW_HALL_AREA_SIGNS entry. Out: { w, h, square }, metres. Example: wwHallSignSize(WW_HALL_AREA_SIGNS[0]).w is
+ * about 2.3 for INTAKE.
+ */
+function wwHallSignSize(s) {
+  const longest = Math.max(...s.lines.map((l) => l.length))
+  const h = s.lines.length * WW_HALL_SIGN_LINE_H + 2 * WW_HALL_SIGN_PAD
+  const square = h - 2 * WW_HALL_SIGN_PAD * 0.5
+  return { w: wwHallR8(Math.max(2.2, longest * WW_HALL_SIGN_CHAR_W + square + 3 * WW_HALL_SIGN_PAD)), h: wwHallR8(h), square: wwHallR8(square) }
+}
 
 /**
  * The safety and area boards drawn (their words are rig labels): the hanging area boards, the chemical hazard boards
@@ -980,11 +1005,23 @@ const WW_HALL_AREA_SIGNS = [
  */
 function wwHallBoards(g, put) {
   for (const s of WW_HALL_AREA_SIGNS) {
-    const w = Math.max(1.4, s.text.length * 0.085)
-    put('hallWhite', g.box(wwHallV8([w, 0.34, 0.02]), wwHallV8([s.x, s.y, s.z])))
-    put('hallSignGreen', g.box(wwHallV8([w + 0.04, 0.04, 0.025]), wwHallV8([s.x, s.y + 0.19, s.z])))
+    const { w, h, square } = wwHallSignSize(s)
+    const top = s.y + h / 2
+    // the board: a white aluminium panel in a green edge frame, the stage number's green square at its left
+    put('hallWhite', g.box(wwHallV8([w, h, WW_HALL_SIGN_DEPTH]), wwHallV8([s.x, s.y, s.z])))
+    for (const dy of [-1, 1]) put('hallSignGreen', g.box(wwHallV8([w + 0.04, 0.05, WW_HALL_SIGN_DEPTH + 0.01]), wwHallV8([s.x, s.y + (dy * (h + 0.05)) / 2, s.z])))
+    for (const dx of [-1, 1]) put('hallSignGreen', g.box(wwHallV8([0.05, h, WW_HALL_SIGN_DEPTH + 0.01]), wwHallV8([s.x + (dx * (w + 0.05)) / 2, s.y, s.z])))
+    put('hallSignGreen', g.box(wwHallV8([square, square, WW_HALL_SIGN_DEPTH + 0.006]), wwHallV8([s.x - w / 2 + WW_HALL_SIGN_PAD * 0.5 + square / 2, s.y, s.z])))
+    // hung from a strut across two purlins: drop rods with turnbuckles to eye bolts on the board's top edge
     const hang = wwHallHangY(s.z)
-    for (const d of [-1, 1]) put('hallGalv', g.cylinder(0.004, hang - s.y - 0.2, wwHallV8([s.x + (d * w) / 2.6, (hang + s.y + 0.2) / 2, s.z]), { segments: 6 }))
+    const rodX = (w / 2) * WW_HALL_SIGN_ROD
+    put('hallGalv', g.box(wwHallV8([w * 0.9, 0.041, 0.041]), wwHallV8([s.x, hang - 0.02, s.z])))
+    for (const d of [-1, 1]) {
+      const x = s.x + d * rodX
+      put('hallGalv', g.cylinder(0.006, hang - top - 0.05, wwHallV8([x, (hang + top + 0.05) / 2, s.z]), { segments: 6 }))
+      put('hallGalv', g.cylinder(0.014, 0.12, wwHallV8([x, top + 0.45, s.z]), { segments: 8 }))
+      put('hallGalv', g.box([0.05, 0.05, 0.012], wwHallV8([x, top + 0.04, s.z])))
+    }
   }
   // the hazard boards on posts at each bund's front corner
   for (const [x, z] of WW_HALL_HAZARD_POSTS) {
@@ -1006,6 +1043,8 @@ function wwHallBoards(g, put) {
     put('hallSignGreen', g.box([0.6, 0.2, 0.01], wwHallV8([x, 2.55, zz])))
     put('hallSignRed', g.box([0.09, 0.09, 0.05], wwHallV8([x + 0.85, 1.4, zz + (d.wall === 'back' ? 0.025 : -0.025)])))
   }
+  // the clear-well's front wall: ear protection over B-204, and the confined-space warning by the roof stair
+  for (const w of WW_HALL_WALL_SIGNS) put(w.board, g.box(wwHallV8([w.w, w.h, 0.01]), wwHallV8([w.x, w.y, WW_HALL_CW_FRONT + 0.005])))
   // a life ring on its post at the filter platform's west end (the filters are open water)
   const lr = WW_HALL_LIFE_RING
   put('hallGalv', g.box([0.05, 1.5, 0.05], wwHallV8([lr[0], lr[1] + 0.75, lr[2]])))
@@ -1016,6 +1055,13 @@ function wwHallBoards(g, put) {
   }
   put('hallExtRed', g.sweep(wwHallTube(0.045, 10), ring, { caps: true, frame: 'transport' }))
 }
+
+// the signs on the clear-well's front wall (its face at z = T301.box[3]): the board's material and size, and its lines
+const WW_HALL_CW_FRONT = WW_EQUIPMENT.T301.box[3]
+const WW_HALL_WALL_SIGNS = [
+  { board: 'hallSignBlue', x: -2.5, y: 2.35, w: 0.6, h: 0.4, ink: [0.0, 0.12, 0.45], lines: ['EAR PROTECTION', 'MUST BE WORN'] },
+  { board: 'hallSignYellow', x: 2.9, y: 2.35, w: 0.6, h: 0.4, ink: [0.03, 0.03, 0.05], lines: ['DANGER', 'CONFINED SPACE', 'PERMIT TO WORK'] },
+]
 
 // the life ring's post foot on the filter platform's west end, by its front rail
 const WW_HALL_LIFE_RING = [-0.55, WW_EQUIPMENT.FILTER_PLATFORM.y, -3.82]
@@ -1033,9 +1079,20 @@ const WW_HALL_HAZARD_POSTS = [
 function wwHallSignWords() {
   const out = []
   WW_HALL_AREA_SIGNS.forEach((s, i) => {
-    const w = Math.max(1.4, s.text.length * 0.085)
-    out.push(wwHallLabel(`signArea${i}`, s.text, [s.x, s.y - 0.02, s.z + 0.012], [w - 0.08, 0.2], WW_HALL_INK))
-    out.push(wwHallLabel(`signAreaBack${i}`, s.text, [s.x, s.y - 0.02, s.z - 0.012], [w - 0.08, 0.2], WW_HALL_INK, WW_HALL_PI))
+    const { w, h, square } = wwHallSignSize(s)
+    const face = WW_HALL_SIGN_DEPTH / 2 + 0.006
+    const squareX = -w / 2 + WW_HALL_SIGN_PAD * 0.5 + square / 2
+    const textW = w - square - 2.5 * WW_HALL_SIGN_PAD
+    const textX = squareX + square / 2 + WW_HALL_SIGN_PAD + textW / 2
+    // both faces: front (+z) and back, the back's x mirrored so it reads left to right from behind
+    for (const [side, dz, yaw, sx] of [['', face, 0, 1], ['Back', -face, WW_HALL_PI, -1]]) {
+      const num = square * 0.8
+      out.push(wwHallLabel(`signArea${side}${i}N`, s.stage, [s.x + sx * squareX, s.y, s.z + dz], [num, num], WW_HALL_GREEN, yaw))
+      s.lines.forEach((line, k) => {
+        const y = s.y + h / 2 - WW_HALL_SIGN_PAD - (k + 0.5) * WW_HALL_SIGN_LINE_H
+        out.push(wwHallLabel(`signArea${side}${i}L${k}`, line, [s.x + sx * textX, y, s.z + dz], [textW, WW_HALL_SIGN_LINE_H * 0.92], WW_HALL_INK, yaw))
+      })
+    }
   })
   const [c, h] = WW_HALL_HAZARD_POSTS
   const hz = (p) => p[1] + 0.042
@@ -1065,8 +1122,88 @@ function wwHallSignWords() {
   out.push(wwHallLabel('signPpe3', 'MUST BE WORN', [dx - 1.6, 1.51, wz], [0.54, 0.07], WW_HALL_BLUE))
   out.push(wwHallLabel('signExitBack', 'FIRE EXIT', [dx, 2.55, wz], [0.5, 0.14], WW_HALL_GREEN))
   out.push(wwHallLabel('signExitFront', 'FIRE EXIT', [WW_DOORS.emergency.at[0], 2.55, WW_HALL.z1 - 0.013], [0.5, 0.14], WW_HALL_GREEN, WW_HALL_PI))
+  WW_HALL_WALL_SIGNS.forEach((w, i) => {
+    const lh = (w.h - 0.08) / w.lines.length
+    w.lines.forEach((t, k) => out.push(wwHallLabel(`signWall${i}L${k}`, t, [w.x, w.y + w.h / 2 - 0.04 - (k + 0.5) * lh, WW_HALL_CW_FRONT + 0.012], [w.w - 0.06, lh * 0.9], w.ink)))
+  })
   out.push(wwHallLabel('signDrinking', 'DRINKING WATER WORKS · AUTHORISED PERSONS ONLY', [dx - 3.6, 2.2, wz], [1.2, 0.08], WW_HALL_BLUE))
   return out
+}
+
+// ---- workshop props ------------------------------------------------------------------------------------------------
+
+// The spare-parts rack against the east wall between its columns (z -5 and +5), clear of the outgoing main at z -5.6;
+// the tool cabinet against the clear-well's front wall between B-204 and P-203, facing the front; the washdown hose
+// reel on the rack post at x -6, over the works drain.
+const WW_HALL_SPARES = { x: 19.62, z0: -3.9, z1: -1.7, depth: 0.6, levels: [0.12, 0.62, 1.12, 1.62], h: 2.0 }
+const WW_HALL_TOOLS = { x: 0.6, z: WW_EQUIPMENT.T301.box[3] + 0.27, w: 1.1, d: 0.5 }
+const WW_HALL_HOSE_REEL = { x: -6.0, y: 1.25, z: WW_EQUIPMENT.PIPE_RACK.z + 0.1 + 0.16 }
+
+/**
+ * The spare-parts rack: a galvanised boltless shelving bay against the east wall, its four shelves carrying what a
+ * works keeps in stock: a boxed spare motor, a pump impeller and mechanical seals, bearing boxes, filter nozzles in
+ * crates, valve actuators and blue storage bins. In: the builder, the bucket helper. Out: nothing.
+ */
+function wwHallSparesRack(g, put) {
+  const S = WW_HALL_SPARES
+  const xf = S.x - S.depth / 2
+  const xb = S.x + S.depth / 2
+  for (const x of [xf + 0.02, xb - 0.02]) for (const z of [S.z0 + 0.02, S.z1 - 0.02]) put('hallSignBlue', g.box([0.04, S.h, 0.04], wwHallV8([x, S.h / 2, z])))
+  for (const y of S.levels) {
+    put('hallGalv', g.box(wwHallV8([S.depth, 0.02, S.z1 - S.z0]), wwHallV8([S.x, y, (S.z0 + S.z1) / 2])))
+    put('hallYellow', g.box(wwHallV8([0.03, 0.05, S.z1 - S.z0]), wwHallV8([xf + 0.015, y - 0.015, (S.z0 + S.z1) / 2])))
+  }
+  const zc = (S.z0 + S.z1) / 2
+  const shelf = (i) => S.levels[i] + 0.01
+  // bottom: the boxed spare motor and a pallet of mechanical seals
+  put('hallWhite', g.box([0.5, 0.36, 0.5], wwHallV8([S.x, shelf(0) + 0.18, S.z0 + 0.4])))
+  put('hallDark', g.box([0.36, 0.3, 0.45], wwHallV8([S.x + 0.02, shelf(0) + 0.15, zc + 0.35])))
+  // the spare impeller on its side, and bearing boxes
+  put('hallStainless', g.lathe([[0.04, 0], [0.17, 0], [0.17, 0.012], [0.06, 0.05], [0.04, 0.09]].map((q) => wwHallV8([q[0], q[1] + shelf(1)])), { segments: 28, center: wwHallV8([S.x, 0, S.z0 + 0.35]) }))
+  for (let i = 0; i < 4; i++) put(i % 2 ? 'hallSignRed' : 'hallSignBlue', g.box([0.2, 0.12, 0.2], wwHallV8([S.x, shelf(1) + 0.06, zc + 0.05 + i * 0.22])))
+  // filter nozzles in crates and a spare valve actuator
+  for (let i = 0; i < 3; i++) put('hallBlack', g.box([0.4, 0.22, 0.4], wwHallV8([S.x, shelf(2) + 0.11, S.z0 + 0.3 + i * 0.6])))
+  put('hallStainless', g.box([0.12, 0.12, 0.3], wwHallV8([S.x, shelf(2) + 0.29, S.z0 + 0.9])))
+  // storage bins on the top shelf
+  for (let i = 0; i < 6; i++) put('hallSignBlue', g.box([0.32, 0.16, 0.3], wwHallV8([S.x, shelf(3) + 0.08, S.z0 + 0.2 + i * 0.35])))
+}
+
+/**
+ * The tool cabinet: a red roller cabinet with its drawers' handles and a tool chest on top.
+ * In: the builder, the bucket helper. Out: nothing.
+ */
+function wwHallToolCabinet(g, put) {
+  const T = WW_HALL_TOOLS
+  const fz = T.z + T.d / 2
+  put('hallExtRed', g.bevelBox(wwHallV8([T.w, 0.9, T.d]), wwHallV8([T.x, 0.55, T.z]), 0.012))
+  put('hallExtRed', g.bevelBox(wwHallV8([T.w - 0.04, 0.4, T.d - 0.06]), wwHallV8([T.x, 1.22, T.z - 0.02]), 0.012))
+  put('hallBlack', g.box(wwHallV8([T.w + 0.01, 0.025, T.d + 0.01]), wwHallV8([T.x, 1.012, T.z])))
+  for (let i = 0; i < 6; i++) put('hallStainless', g.box(wwHallV8([T.w * 0.8, 0.018, 0.015]), wwHallV8([T.x, 0.2 + i * 0.13, fz + 0.008])))
+  for (let i = 0; i < 3; i++) put('hallStainless', g.box(wwHallV8([(T.w - 0.04) * 0.8, 0.015, 0.015]), wwHallV8([T.x, 1.1 + i * 0.1, fz - 0.022])))
+  for (const dx of [-1, 1]) for (const dz of [-1, 1]) put('hallBlack', g.cylinder(0.045, 0.03, wwHallV8([T.x + dx * (T.w / 2 - 0.08), 0.05, T.z + dz * 0.15]), { axis: 'x', segments: 12 }))
+}
+
+/**
+ * The washdown hose reel: a red drum on a wall bracket on the rack post, the green hose wound on it with its
+ * nozzle hung on a clip, and its isolating valve on the service-water riser. In: the builder, the bucket helper.
+ * Out: nothing.
+ */
+function wwHallHoseReel(g, put) {
+  const { x, y, z } = WW_HALL_HOSE_REEL
+  put('hallGalv', g.box([0.3, 0.3, 0.02], wwHallV8([x, y, z - 0.15])))
+  put('hallGalv', g.cylinder(0.02, 0.15, wwHallV8([x, y, z - 0.075]), { axis: 'z', segments: 10 }))
+  for (const dz of [-0.06, 0.06]) put('hallExtRed', g.cylinder(0.26, 0.012, wwHallV8([x, y, z + dz]), { axis: 'z', segments: 32 }))
+  put('hallExtRed', g.cylinder(0.08, 0.12, wwHallV8([x, y, z]), { axis: 'z', segments: 20 }))
+  put('hallPaintGreen', g.cylinder(0.2, 0.11, wwHallV8([x, y, z]), { axis: 'z', segments: 28 }))
+  const hose = [[x + 0.2, y - 0.02, z], [x + 0.32, y - 0.35, z + 0.03], [x + 0.3, y - 0.62, z + 0.04]]
+  put('hallPaintGreen', g.sweep(wwHallTube(0.013, 10), hose.map(wwHallV8), { caps: true, frame: 'transport' }))
+  put('hallBlack', g.cylinder(0.018, 0.16, wwHallV8([x + 0.3, y - 0.7, z + 0.04]), { segments: 12 }))
+  // the service-water riser up from the floor duct to the reel's swivel, clipped to the post, with its ball valve
+  put('hallDark', g.cylinder(0.04, 0.01, wwHallV8([x - 0.16, 0.005, z - 0.1]), { segments: 14 }))
+  put('hallStainless', g.cylinder(0.013, y, wwHallV8([x - 0.16, y / 2, z - 0.1]), { segments: 10 }))
+  put('hallStainless', g.cylinder(0.013, 0.16, wwHallV8([x - 0.08, y, z - 0.1]), { axis: 'x', segments: 10 }))
+  put('hallStainless', g.cylinder(0.02, 0.05, wwHallV8([x - 0.16, y - 0.3, z - 0.1]), { segments: 12 }))
+  put('hallSignRed', g.box([0.11, 0.012, 0.02], wwHallV8([x - 0.16, y - 0.27, z - 0.06])))
 }
 
 // ---- the rig and geometry ------------------------------------------------------------------------------------------
@@ -1103,6 +1240,9 @@ function wwHallGeometry(g) {
   for (const s of WW_HALL_SHOWERS) wwHallShower(g, put, s)
   for (const e of WW_HALL_EXTINGUISHERS) wwHallExtinguisher(g, put, e)
   wwHallBoards(g, put)
+  wwHallSparesRack(g, put)
+  wwHallToolCabinet(g, put)
+  wwHallHoseReel(g, put)
   const parts = Object.entries(B).map(([material, list]) => ({ desc: g.merge(...list), material }))
   if (treads.length) parts.push({ desc: g.merge(...treads), finish: 'tread' })
   return parts

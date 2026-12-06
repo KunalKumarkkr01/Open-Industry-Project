@@ -167,6 +167,8 @@ const WW_PIPING = (() => {
     250: { od: 0.273, flange: 0.405, pcd: 0.355, bolts: 12, bolt: 0.024, t: 0.026, rf: 0.32, hub: 0.292, hubLen: 0.07, elbowR: 0.381, teeC: 0.216, span: 6.4 },
   }
   const GASKET = 0.002
+  // the length of each identification band either side of a chemical line's marker (BS 1710 asks 150 mm or more)
+  const ALUM_BAND = 0.15
   const RF_H = 0.002
   // nut across-corners radius and height by thread: M12, M16, M20, M24 (ISO 4032)
   const NUT = { 0.012: { r: 0.0104, h: 0.01 }, 0.016: { r: 0.0139, h: 0.013 }, 0.02: { r: 0.0173, h: 0.016 }, 0.024: { r: 0.0208, h: 0.019 } }
@@ -230,6 +232,8 @@ const WW_PIPING = (() => {
     { id: 'wwActuator', color: [0.72, 0.74, 0.76], metalness: 0.6, roughness: 0.38 },
     { id: 'wwHandRed', color: [0.6, 0.03, 0.02], metalness: 0.2, roughness: 0.45 },
     { id: 'wwMarkerWhite', color: [0.82, 0.82, 0.8], metalness: 0, roughness: 0.55 },
+    // BS 1710's identification band for acids and alkalis (violet, RAL 4005), wrapped round the alum line at its markers
+    { id: 'wwBandViolet', color: [0.2, 0.07, 0.36], metalness: 0, roughness: 0.5 },
     { id: 'wwGrating', color: [0.12, 0.12, 0.12], metalness: 0.5, roughness: 0.6 },
     { id: 'wwConcrete', color: [0.5, 0.5, 0.48], metalness: 0, roughness: 0.92 },
   ]
@@ -640,26 +644,33 @@ const WW_PIPING = (() => {
     const alZ = 4.8
     const al110 = line('20-AL-110', 'ALUM', 20, 'wwPvcAlum', 'T102_OUTLET', [[alX, wwNozzle('T102_OUTLET').at[1], 4.0], [alX, ps.at[1], 4.0], [alX, ps.at[1], alZ], [ps.at[0], ps.at[1], alZ]], 'P102_SUCTION', { pvc: true, unions: [[alX, 0.6, 4.0]] })
     marker(al110, [-13.3, ps.at[1], alZ], [0, 0, 1])
-    // dosing: up from the head, ball valve and FT-102, along z 4.2 at the quill's height, down the clear-well's west
-    // wall, round behind the riser and into the quill from the back
+    // dosing: up from the head, ball valve and FT-102, along z 4.2, north along the clear-well's west wall in the band
+    // between its sight windows' heads (+3.05) and the roof slab (+3.25), so it never crosses a window, round behind
+    // the riser and down into the quill from the back
     const qz = wwNozzle('MX102_DOSING_QUILL')
     const dosY = qz.at[1]
+    const alY = 3.16
     const pd = wwNozzle('P102_DISCHARGE')
     const [pdx, , pdz] = pd.at
     const alWestX = -6.45
     const qBack = r8(qz.at[2] - 0.4)
-    const al111 = line('15-AL-111', 'ALUM', 15, 'wwPvcAlum', 'P102_DISCHARGE', [[pdx, dosY, pdz], [alWestX, dosY, pdz], [alWestX, dosY, qBack], [qz.at[0], dosY, qBack]], 'MX102_DOSING_QUILL', { pvc: true, unions: [[pdx, 1.15, pdz]], ballValve: [pdx, 1.3, pdz] })
+    const al111 = line('15-AL-111', 'ALUM', 15, 'wwPvcAlum', 'P102_DISCHARGE', [[pdx, alY, pdz], [alWestX, alY, pdz], [alWestX, alY, qBack], [qz.at[0], alY, qBack], [qz.at[0], dosY, qBack]], 'MX102_DOSING_QUILL', { pvc: true, unions: [[pdx, 1.15, pdz]], ballValve: [pdx, 1.3, pdz] })
     anchors.FT102 = { c: [pdx, 1.65, pdz], axis: 'y', dn: 15 }
-    tray([pdx, dosY, pdz], [alWestX, dosY, pdz])
-    for (const x of [-11.6, -9.3, -7.4]) bracket(al111, [x, dosY, pdz], [0, -1, 0], dosY, { post: true, base: FLOOR_Y })
-    bracket(al111, [alWestX, dosY, 2.0], [0, -1, 0], dosY, { post: true, base: FLOOR_Y })
-    // brackets to the clear-well's west wall on the baffle lines, clear of its sight windows
-    for (const z of [-1.6, -3.2, -4.8]) bracket(al111, [alWestX, dosY, z], [1, 0, 0], r8(CW.x0 - alWestX))
-    bracket(al111, [-7.5, dosY, qBack], [0, -1, 0], dosY, { post: true, base: FLOOR_Y })
-    tray([alWestX, dosY, pdz], [alWestX, dosY, qBack])
-    tray([alWestX, dosY, qBack], [qz.at[0], dosY, qBack])
-    marker(al111, [-10.4, dosY, pdz], [0, 0, 1])
-    marker(al111, [alWestX, dosY, -2.4], [-1, 0, 0])
+    tray([pdx, alY, pdz], [alWestX, alY, pdz])
+    // the posts stand either side of the cross aisle (x -9.3 ... -7.2), never in it
+    for (const x of [-11.6, -9.7, -6.9]) bracket(al111, [x, alY, pdz], [0, -1, 0], alY, { post: true, base: FLOOR_Y })
+    bracket(al111, [alWestX, alY, 2.0], [0, -1, 0], alY, { post: true, base: FLOOR_Y })
+    // brackets to the clear-well's west wall on the baffle lines
+    for (const z of [-1.6, -3.2, -4.8]) bracket(al111, [alWestX, alY, z], [1, 0, 0], r8(CW.x0 - alWestX))
+    bracket(al111, [-7.5, alY, qBack], [0, -1, 0], alY, { post: true, base: FLOOR_Y })
+    tray([alWestX, alY, pdz], [alWestX, alY, qBack])
+    tray([alWestX, alY, qBack], [qz.at[0], alY, qBack])
+    // a marker on every straight past a walkway or a window, so the line reads from across the hall
+    marker(al111, [-10.4, alY, pdz], [0, 0, 1])
+    marker(al111, [-8.2, alY, pdz], [0, 0, 1])
+    marker(al111, [alWestX, alY, 1.0], [-1, 0, 0])
+    marker(al111, [alWestX, alY, -2.4], [-1, 0, 0])
+    marker(al111, [alWestX, alY, -5.6], [-1, 0, 0])
 
     // ============ Stage 3: filtration (PLC-02) ============
     // the flocculator's outlet launder into the influent splitter box: a short flanged spool
@@ -998,6 +1009,11 @@ const WW_PIPING = (() => {
       const r = P.runs.find((q) => q.id === m.run)
       const R = DN[r.dn].od / 2
       inst(`band${r.dn}`, 'wwMarkerWhite', () => g.cylinder(R + 0.0015, markerSize(r.dn)[0] + 0.03, [0, 0, 0], { segments: 24 }), m.c, yTo(flowAt(r, m.c)))
+      // a chemical line's identification bands either side of the marker, so the thin line reads across the hall
+      if (r.service !== 'ALUM') continue
+      const f = flowAt(r, m.c)
+      const off = markerSize(r.dn)[0] / 2 + 0.015 + ALUM_BAND / 2
+      for (const s of [-1, 1]) inst(`bandAlum${r.dn}`, 'wwBandViolet', () => g.cylinder(R + 0.002, ALUM_BAND, [0, 0, 0], { segments: 16 }), v8(add(m.c, mul(f, s * off))), yTo(f))
     }
     const merged = Object.entries(B).map(([material, list]) => ({ desc: g.merge(...list), material }))
     return [...merged, ...banks.values()]
@@ -1008,7 +1024,8 @@ const WW_PIPING = (() => {
     if (dn >= 200) return [0.62, 0.09]
     if (dn >= 100) return [0.5, 0.07]
     if (dn >= 50) return [0.38, 0.045]
-    return [0.24, 0.026]
+    // a chemical line's marker is a wrap-round tag tape, wider than its 20-25 mm pipe so it can be read
+    return [0.34, 0.045]
   }
 
   /**

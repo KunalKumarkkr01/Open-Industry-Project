@@ -333,7 +333,8 @@ const WW_INSTR = (() => {
       if (!it.machine) continue
       const s = SEATS[it.machine][it.seat]
       const dx = it.seat === 'brg' ? -0.35 : it.seat === 'motor' ? 0.4 : 0
-      const dy = it.seat === 'brgSide' ? 0.95 : 0.75
+      // the PT100's bubble stacks over the accelerometer's, a bubble's height clear of it
+      const dy = it.seat === 'brgSide' ? 1.1 : 0.75
       at(it.id, top(s, 0.06), [s[0] + dx, s[1] + dy, s[2] + 0.45])
     }
     for (const m of ['P101A', 'P101B', 'P203', 'P501A', 'P501B']) {
@@ -370,7 +371,47 @@ const WW_INSTR = (() => {
       at(id, top(g.c, 0.06), [g.c[0] + 0.25, g.c[1] + 0.5, g.c[2] + 0.35])
       plate(id, id.replace(/^PI/, 'PI-'), [g.c[0], g.c[1] - 0.07, g.c[2] + 0.02], [0.05, 0.016])
     }
+    unstack(pl)
     return { places: pl, plates, anchors: A, valves: V, lshh101, P }
+  }
+
+  // Bubbles nearer each other than this in depth are seen one over the other from the front, so they must not overlap
+  // in x and y; and the gap kept between two that would.
+  const BUBBLE_DEPTH_CLEAR = 0.3
+  const BUBBLE_GAP = 0.04
+
+  /** A bubble's rim rectangle: its width and height (m). In: a LIST entry. Out: [w, h]. */
+  function bubbleSize(it) {
+    const W = it.w ? it.w * BUBBLE_SCALE : BUBBLE_W
+    return [W + 2 * RIM, VALUE_H + IO_H + 0.004 + 2 * RIM]
+  }
+
+  /**
+   * Lift each bubble, in LIST order, above any bubble placed before it that it would cover as seen from the front
+   * (closer than BUBBLE_DEPTH_CLEAR in depth, overlapping in x and y), so clustered instruments - a pump's three
+   * sensors and its gauge, a filter's six valves - read as a tidy stack. The leaders follow the bubbles.
+   * In: places' { id: { anchor, bubble } }, changed in place. Out: nothing.
+   * Example: two valves 0.6 m apart with 0.72 m bubbles get bubbles 0.25 m apart in height.
+   */
+  function unstack(pl) {
+    const done = []
+    for (const it of LIST) {
+      const p = pl[it.id]
+      if (!p) continue
+      const [w, h] = bubbleSize(it)
+      let moved = true
+      while (moved) {
+        moved = false
+        for (const q of done) {
+          const clearX = Math.abs(p.bubble[0] - q.c[0]) >= (w + q.w) / 2
+          const clearY = Math.abs(p.bubble[1] - q.c[1]) >= (h + q.h) / 2
+          if (clearX || clearY || Math.abs(p.bubble[2] - q.c[2]) >= BUBBLE_DEPTH_CLEAR) continue
+          p.bubble = f8v([p.bubble[0], q.c[1] + (h + q.h) / 2 + BUBBLE_GAP, p.bubble[2]])
+          moved = true
+        }
+      }
+      done.push({ c: p.bubble, w, h })
+    }
   }
 
   // ---- the gauges ------------------------------------------------------------------------------------------------------
@@ -452,10 +493,12 @@ const WW_INSTR = (() => {
   // renderer paints the lamp colour as both albedo and emission, and under the hall's lights a full-scale red tone-maps
   // towards salmon (WTP-B's), so the lit red stays well inside the gamut with no green or blue at all.
   const BAD_RIM = [0.42, 0, 0]
-  const BUBBLE_W = 0.5
-  const VALUE_H = 0.085
-  const IO_H = 0.05
-  const RIM = 0.016
+  // Sized to read at hall distance (a 0.11 m value line), so a wide shot names the instruments as well as a close-up.
+  const BUBBLE_SCALE = 1.35
+  const BUBBLE_W = 0.5 * BUBBLE_SCALE
+  const VALUE_H = 0.085 * BUBBLE_SCALE
+  const IO_H = 0.05 * BUBBLE_SCALE
+  const RIM = 0.016 * BUBBLE_SCALE
   const INK = [0.03, 0.03, 0.05]
 
   /** The lamp that lights a wired bubble's rim red while its quality reads bad. */
@@ -470,7 +513,7 @@ const WW_INSTR = (() => {
    */
   function bubbleLinks(it, place) {
     const { color } = KIND[it.kind]
-    const W = it.w ?? BUBBLE_W
+    const W = it.w ? it.w * BUBBLE_SCALE : BUBBLE_W
     const [bx, by, bz] = place.bubble
     const inner = VALUE_H + IO_H + 0.004
     const rimH = inner + 2 * RIM

@@ -65,7 +65,7 @@ d20 is DN15 and d25 is DN20.
 | 100-CW-106 | Coagulated water | DN100 / 114.3 | painted carbon steel, green | MX-102's outlet flange (+3.4) → over the roof's west edge at +3.85 → T-103 base inlet |
 | 100-OF-102 | T-101 overflow | DN100 / 114.3 | painted carbon steel, grey (RAL 7037) | T-101 (+2.95, back shell) → north to the works drain channel → down into its tundish |
 | 20-AL-110 | Alum suction | d25 | PVC-U, dark grey (RAL 7011) | T-102 IBC outlet valve → up inside the bund → round the end of P-102's board → P-102 |
-| 15-AL-111 | Alum dosing | d20 | PVC-U, dark grey | P-102 → ball valve, FT-102 → +2.62 on posts and the clear-well's west wall → behind the riser → MX-102's quill |
+| 15-AL-111 | Alum dosing | d20 | PVC-U, dark grey, violet BS 1710 bands at its markers | P-102 → ball valve, FT-102 → +3.16 on posts (either side of the cross aisle) and along the clear-well's west wall under the roof slab, above its sight windows → behind the riser → down to MX-102's quill at +2.62 |
 | 200-FL-200 | Flocculated water | DN200 / 219.1 | painted carbon steel, green | T-103's outlet launder (+7.85) → splitter box inlet: a flanged spool |
 | 150-FL-201A | Flocculated water to F-201A | DN150 / 168.3 | painted carbon steel, green | splitter outlet A (+7.45) → east at z -3.5 → down in front of F-201A → XV-210A on F-201A's inlet (+5.75) |
 | 150-FL-201B | Flocculated water to F-201B | DN150 / 168.3 | painted carbon steel, green | splitter outlet B → two 1 D elbows down past the box → +6.6 along z -3.15 → down → XV-210B on F-201B's inlet |

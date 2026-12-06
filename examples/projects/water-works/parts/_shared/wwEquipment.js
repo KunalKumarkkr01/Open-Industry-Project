@@ -31,6 +31,8 @@ export const WW_EQUIPMENT_ASSETS = [
   { id: 'wwEqPolyTank', mime: 'model/gltf-binary', file: 'assets/921c694e063cb0cf8f2bd438787609ba16296b74b6fd73b24c69ea0568aa6586.glb' },
   { id: 'wwEqTexMetal', mime: 'image/webp', file: 'assets/bc54b4db0869ee6de35e2b0f1bb7fbdc5f326d0eabee713d106325b3f2dc4d4f.webp' },
   { id: 'wwEqTexConcrete', mime: 'image/webp', file: 'assets/831e3ac59665567e144e9669f8922e3acb41198f83797d83d7a40c0ca22cab1b.webp' },
+  // the pneumatic rack-and-pinion actuator with its NAMUR solenoid, modelled for this works (scripts/wtp/blender/ww_actuator.py)
+  { id: 'wwEqActuator', mime: 'model/gltf-binary', file: 'assets/b46ec5916b66b81c6e36ce90611c373685b6c94caa44e935f8ce59453f6de261.glb' },
 ]
 
 /**
@@ -482,7 +484,10 @@ const WW_EQ_M103_DRIVE = [WW_EQ_T103.x, WW_EQ_BRIDGE_Y, WW_EQ_T103.z]
 function wwEqValveRig(name) {
   const v = WW_VALVES[name]
   const top = wwEqActuatorTop(v)
+  // the modelled actuator lies along the run, its solenoid to the front (+Z), or to +X on a run along z
+  const alongX = Math.abs(v.dir[0]) > 0.5
   return {
+    actuator: { name: `${name}Actuator`, shape: { kind: 'mesh', asset: 'wwEqActuator' }, offset: wwEqV8([top[0], top[1] - 0.11, top[2]]), ...(alongX ? {} : { rotation: [0, wwEqR8(WW_EQ_PI / 2), 0] }), collision: 'none' },
     link: { name: `${name}Indicator`, shape: { kind: 'frame' }, offset: wwEqV8(top) },
     joint: { name: `${name}Ind`, link: `${name}Indicator`, type: 'revolute', axis: [0, 1, 0], min: 0, max: wwEqR8(WW_EQ_PI / 2), cosmetic: true },
   }
@@ -549,7 +554,7 @@ export function wwEquipmentRig() {
   links.push({ name: 'M103Lamp', shape: { kind: 'cylinder', radius: 0.014, height: 0.02 }, offset: wwEqV8([WW_EQ_T103.x + 0.75, WW_EQ_BRIDGE_Y + 1.13, WW_EQ_T103.z + 0.55]), rotation: [wwEqR8(WW_EQ_PI / 2), 0, 0], collision: 'none', lamps: [{ emissive: WW_EQ_LAMP_GREEN, name: 'M103Run' }] })
   for (const name of Object.keys(WW_VALVES)) {
     const v = wwEqValveRig(name)
-    links.push(v.link)
+    links.push(v.actuator, v.link)
     joints.push(v.joint)
   }
   for (const f of ['F201A', 'F201B']) {
@@ -607,7 +612,7 @@ function wwEqPlates() {
     wwEqPlate('lblF201A', 'F-201A', [E.F201A.at[0] - 0.75, 7.4, E.F201A.at[2] + E.F201A.dz / 2 + 0.006], [0.36, 0.09]),
     wwEqPlate('lblF201B', 'F-201B', [E.F201B.at[0] - 0.75, 7.4, E.F201B.at[2] + E.F201B.dz / 2 + 0.006], [0.36, 0.09]),
     wwEqPlate('lblT301', 'T-301  CLEAR WATER TANK  288 m³', [-3.8, 3.42, E.T301.box[3] + 0.054], [1.3, 0.14]),
-    wwEqPlate('lblT301W', 'T-301  COMPARTMENTS 1 - 5', [E.T301.box[0] - 0.003, 3.1, -4.0], [1.0, 0.1], '-x'),
+    wwEqPlate('lblT301W', 'T-301  COMPARTMENTS 1 - 5', [E.T301.box[0] - 0.054, 3.42, -4.0], [1.0, 0.1], '-x'),
     wwEqPlate('lblB204', 'B-204  AIR SCOUR BLOWER', [(WW_EQ_HOOD.x0 + WW_EQ_HOOD.x1) / 2, 1.35, WW_EQ_HOOD.z1 + 0.005], [0.62, 0.07]),
     wwEqPlate('lblT401', 'T-401  SODIUM HYPOCHLORITE', [E.T401_BUND.at[0], 0.22, E.T401_BUND.at[2] + E.T401_BUND.bundDz / 2 + 0.006], [0.6, 0.065]),
     wwEqPlate('lblSplitter', 'INFLUENT SPLITTER', [-1.6, 8.15, -2.995], [0.4, 0.06]),
@@ -674,6 +679,7 @@ export function wwEquipmentGeometry(g) {
   wwEqDrawHypochlorite(dd)
   wwEqDrawDosers(dd)
   wwEqDrawValves(dd)
+  wwEqDrawCabling(dd)
   const parts = Object.entries(B).map(([material, list]) => ({ desc: g.merge(...list), material }))
   if (treads.length) parts.push({ desc: g.merge(...treads), finish: 'tread' })
   return parts.concat(moving)
@@ -805,6 +811,132 @@ function wwEqDrawPumpSet(dd, name) {
   const coupling = g.transform(g.merge(half(-0.065, -0.022), half(0.018, 0.06), g.cylinder(0.018, 0.15, [0, 0, 0], { axis: 'x', segments: 12 })), { scale: k })
   const stripe = g.transform(g.box([0.1, 0.012, 0.014], [0, 0.046, 0]), { scale: k })
   moving.push({ desc: coupling, material: 'eqStainless', link: `${name}Hub` }, { desc: stripe, material: 'eqYellow', link: `${name}Hub` })
+}
+
+// ---- the motors' cabling --------------------------------------------------------------------------------------------
+
+// The power ladder on the rack (wwHall.js draws it: z = PIPE_RACK.z - 0.53, at +3.6) and the branches off it to the
+// rack-fed pump sets: one 0.2 m ladder per pair along the local stations' x, on stanchions behind the stations.
+// P-203 and B-204, in front of the clear-well, are fed through ducts cast in the floor.
+const WW_EQ_CABLE = { ladderY: WW_EQUIPMENT.PIPE_RACK.trayPower, rackSouthZ: WW_EQUIPMENT.PIPE_RACK.z - 0.53 + 0.15, branchW: 0.2, midZ: -8.7, conduitR: 0.0125, flexR: 0.014, cableR: 0.0045, jbY: 1.72 }
+const WW_EQ_CABLE_BRANCHES = [['P101A', 'P101B'], ['P501A', 'P501B']]
+const WW_EQ_FLOOR_FED = ['P203']
+
+/**
+ * Points along a smooth curve through the given points (centripetal-free Catmull-Rom, ends held), for g.sweep.
+ * In: the points [[x, y, z], ...] (3 or more), samples per span. Out: the sampled points.
+ * Example: wwEqSmooth([[0, 1, 0], [0, 0.5, 0.2], [0.4, 0.4, 0.3]], 8) for a flexible conduit's drape.
+ */
+function wwEqSmooth(pts, n = 8) {
+  const out = []
+  const P = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))]
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [p0, p1, p2, p3] = [P(i - 1), P(i), P(i + 1), P(i + 2)]
+    for (let j = 0; j < n; j++) {
+      const t = j / n
+      const t2 = t * t
+      const t3 = t2 * t
+      out.push(wwEqV8([0, 1, 2].map((k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3))))
+    }
+  }
+  out.push(wwEqV8(pts[pts.length - 1]))
+  return out
+}
+
+/**
+ * A pump set's motor terminal box and its DE bearing housing's sensor boss, from its discharge flange (the same
+ * points the instruments seat on, wwInstruments.js pumpSeats), scaled with the model.
+ * In: the pump's name. Out: { tb, brg } world points on top of each. Example: wwEqPumpPoints('P101A').tb.
+ */
+function wwEqPumpPoints(name) {
+  const [x, y, z] = WW_NOZZLES[`${name}_DISCHARGE`].at
+  const f = WW_PUMP_SETS[name].k / 1.1
+  return { tb: [x + 0.85 * f, y + 0.04 * f, z], brg: [x + 0.35 * f, y - 0.1 * f, z] }
+}
+
+/**
+ * A straight cable ladder along x or z: two side rails and rungs every 0.3 m, the cables laid in it.
+ * In: drawing helpers, the start and end of its centreline (differing in x or z only), its width. Out: nothing.
+ */
+function wwEqCableLadder(dd, a, b, width) {
+  const { box, cyl } = dd
+  const alongX = a[0] !== b[0]
+  const len = Math.abs(alongX ? b[0] - a[0] : b[2] - a[2])
+  const mid = [(a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2]
+  for (const s of [-1, 1]) {
+    const c = alongX ? [mid[0], mid[1] + 0.034, mid[2] + (s * width) / 2] : [mid[0] + (s * width) / 2, mid[1] + 0.034, mid[2]]
+    box('eqGalv', alongX ? [len, 0.08, 0.004] : [0.004, 0.08, len], c)
+  }
+  const lo = alongX ? Math.min(a[0], b[0]) : Math.min(a[2], b[2])
+  for (let t = 0.15; t < len; t += 0.3) box('eqGalv', alongX ? [0.025, 0.012, width] : [width, 0.012, 0.025], alongX ? [lo + t, a[1], a[2]] : [a[0], a[1], lo + t])
+  for (const dx of [-0.03, 0.03]) cyl('eqBlack', 0.013, len, alongX ? [mid[0], mid[1] + 0.02, mid[2] + dx] : [mid[0] + dx, mid[1] + 0.02, mid[2]], alongX ? 'x' : 'z', 10)
+}
+
+/**
+ * The cabling of a machine's local station: a galvanised conduit down from above (or up from the floor duct) into the
+ * station's top or bottom, a flexible conduit from the station to the motor's terminal box, and, on a rack-fed
+ * station, the instrument junction box on the stanchion with the armoured cable to the DE bearing's sensors.
+ * In: drawing helpers, the station's [x, z], the terminal box's entry point, the bearing's sensor point (or null),
+ * whether it is fed from the floor. Out: nothing.
+ * Example: wwEqStationCabling(dd, wwEqStationAt('P203'), tb, brg, true).
+ */
+function wwEqStationCabling(dd, [sx, sz], tb, brg, fromFloor) {
+  const { g, put, box, cyl } = dd
+  const C = WW_EQ_CABLE
+  const post = sz - 0.105
+  if (fromFloor) {
+    // the duct's cast-in bend at the floor and the conduit up into the station's underside
+    cyl('eqDark', 0.05, 0.012, [sx + 0.05, 0.006, sz], 'y', 16)
+    cyl('eqGalv', C.conduitR, 1.03 - 0.012, [sx + 0.05, (1.03 + 0.012) / 2, sz], 'y', 12)
+  }
+  if (!fromFloor) {
+    // the stanchion (41 mm strut) from the floor to the branch ladder, and the conduit down its face into the top
+    box('eqGalv', [0.041, C.ladderY, 0.041], [sx, C.ladderY / 2, post])
+    box('eqGalv', [0.16, 0.012, 0.16], [sx, 0.006, post])
+    box('eqGalv', [C.branchW + 0.08, 0.041, 0.041], [sx, C.ladderY - 0.021, post])
+    cyl('eqGalv', C.conduitR, C.ladderY - 1.36, [sx + 0.05, (C.ladderY + 1.36) / 2, sz - 0.06], 'y', 12)
+    cyl('eqGalv', C.conduitR, 0.06, [sx + 0.05, 1.36, sz - 0.03], 'z', 12)
+    cyl('eqGalv', C.conduitR, 0.09, [sx + 0.05, 1.315, sz], 'y', 12)
+    // the instrument junction box on the stanchion, its gland plate and the cable up to the ladder
+    put('eqHoodPaint', g.bevelBox(wwEqV8([0.2, 0.2, 0.09]), wwEqV8([sx - 0.13, C.jbY, post + 0.066]), 0.008))
+    cyl('eqBlack', C.cableR * 1.6, C.ladderY - C.jbY - 0.1, [sx - 0.13, (C.ladderY + C.jbY + 0.1) / 2, post + 0.03], 'y', 8)
+    const brgCable = [[sx - 0.13, C.jbY - 0.1, post + 0.066], [sx - 0.13, 0.9, post + 0.08], [brg[0] + 0.25, brg[1] + 0.2, brg[2] + 0.22], [brg[0] + 0.03, brg[1] + 0.06, brg[2] + 0.1]]
+    put('eqBlack', g.sweep(wwEqTube(C.cableR, 8), wwEqSmooth(brgCable, 6), { caps: true, frame: 'transport' }))
+  }
+  // the flexible conduit from the station's underside to the terminal box, draped clear of the floor
+  const flex = [[sx - 0.04, 1.03, sz], [sx - 0.04, 0.8, sz - 0.02], [tb[0] + 0.12, tb[1] + 0.12, tb[2] + 0.2], [tb[0], tb[1] + 0.03, tb[2] + 0.11]]
+  put('eqBlack', g.sweep(wwEqTube(C.flexR, 10), wwEqSmooth(flex, 6), { caps: true, frame: 'transport' }))
+  put('eqGalv', g.cylinder(C.flexR + 0.006, 0.03, wwEqV8([sx - 0.04, 1.015, sz]), { segments: 10 }))
+}
+
+/**
+ * The motors' cabling: the branch ladders off the rack's power ladder to the rack-fed pump pairs (stanchions behind
+ * each local station and one midway), and each station's conduits, flexible conduit and junction box.
+ * In: the drawing helpers. Out: nothing. Example: wwEquipmentGeometry calls it once.
+ */
+function wwEqDrawCabling(dd) {
+  const { box } = dd
+  const C = WW_EQ_CABLE
+  for (const pair of WW_EQ_CABLE_BRANCHES) {
+    const [sx] = wwEqStationAt(pair[0])
+    const far = Math.max(...pair.map((n) => wwEqStationAt(n)[1])) - 0.105 + 0.12
+    wwEqCableLadder(dd, [sx, C.ladderY, C.rackSouthZ], [sx, C.ladderY, far], C.branchW)
+    // the stanchion midway along the branch
+    box('eqGalv', [0.041, C.ladderY, 0.041], [sx, C.ladderY / 2, C.midZ])
+    box('eqGalv', [0.16, 0.012, 0.16], [sx, 0.006, C.midZ])
+    box('eqGalv', [C.branchW + 0.08, 0.041, 0.041], [sx, C.ladderY - 0.021, C.midZ])
+    for (const n of pair) {
+      const { tb, brg } = wwEqPumpPoints(n)
+      wwEqStationCabling(dd, wwEqStationAt(n), tb, brg, false)
+    }
+  }
+  for (const n of WW_EQ_FLOOR_FED) {
+    const { tb, brg } = wwEqPumpPoints(n)
+    wwEqStationCabling(dd, wwEqStationAt(n), tb, brg, true)
+  }
+  // B-204's motor is inside its hood: the flexible conduit enters the hood's east side through a gland
+  const hoodEntry = [WW_EQ_HOOD.x1 + 0.005, 0.45, WW_EQ_HOOD.z1 - 0.3]
+  wwEqStationCabling(dd, WW_EQ_B204_STATION, hoodEntry, null, true)
 }
 
 /**
@@ -1014,7 +1146,8 @@ function wwEqDrawClearWell(dd) {
   for (const xx of [-2.1, 2.1]) box('eqDark', [0.02, roofU, 0.006], [xx, roofU / 2, z1 + 0.002])
   for (let xx = x0 + 0.6; xx < x1 - 0.3; xx += 1.2) for (const yy of [0.6, 1.8, 3.0]) cyl('eqDark', 0.012, 0.006, [xx, yy, z1 + 0.002], 'z', 8)
   box('eqWhite', [1.36, 0.17, 0.004], [-3.8, 3.42, z1 + 0.051])
-  box('eqWhite', [0.004, 0.13, 1.06], [x0 - 0.001, 3.1, -4.0])
+  // the west nameplate on the slab's edge, above the alum line that runs under the slab
+  box('eqWhite', [0.004, 0.13, 1.06], [x0 - 0.051, 3.42, -4.0])
   // the puddle flanges where the suction lines and the overflow pass through the walls
   for (const n of ['T301_P203_SUCTION', 'T301_P501A_SUCTION', 'T301_P501B_SUCTION', 'T301_OVERFLOW']) {
     const nz = WW_NOZZLES[n]
@@ -1386,7 +1519,7 @@ function wwEqDrawHypochlorite(dd) {
  * In: the drawing helpers. Out: nothing.
  */
 function wwEqDrawValves(dd) {
-  const { g, box, bbox, cyl, moving } = dd
+  const { g, box, cyl, moving } = dd
   for (const [name, v] of Object.entries(WW_VALVES)) {
     const r = wwEqPipeR(v.dn)
     const axis = Math.abs(v.dir[0]) > 0.5 ? 'x' : Math.abs(v.dir[1]) > 0.5 ? 'y' : 'z'
@@ -1397,11 +1530,7 @@ function wwEqDrawValves(dd) {
     const top = wwEqActuatorTop(v)
     cyl('eqStainless', 0.018, top[1] - 0.17 - (y + r + 0.06), [x, (top[1] - 0.17 + y + r + 0.06) / 2, z], 'y', 10)
     box('eqGalv', [0.1, 0.012, 0.1], [x, top[1] - 0.17, z])
-    // the actuator: a body across the run, its end caps, the solenoid on the front
-    const along = axis === 'x' ? [0.24, 0.1, 0.11] : [0.11, 0.1, 0.24]
-    bbox('eqGalv', along, [x, top[1] - 0.11, z], 0.012)
-    for (const s of [-1, 1]) box('eqBlack', axis === 'x' ? [0.015, 0.1, 0.11] : [0.11, 0.1, 0.015], axis === 'x' ? [x + s * 0.125, top[1] - 0.11, z] : [x, top[1] - 0.11, z + s * 0.125])
-    bbox('eqBlack', [0.045, 0.06, 0.035], [x + 0.05, top[1] - 0.11, z + 0.075], 0.004)
+    // the actuator itself is the modelled one (wwEqValveRig's <XV>Actuator link)
     // the indicator on its frame: a black base and a yellow dome with a black stripe that shows the disc's position
     cyl('eqBlack', 0.05, 0.02, [x, top[1] - 0.05, z], 'y', 20)
     const dome = g.lathe([[0, 0], [0.045, 0], [0.045, 0.02], [0.03, 0.045], [0, 0.05]], { segments: 20 })

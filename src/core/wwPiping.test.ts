@@ -654,6 +654,20 @@ describe('wwInstruments › rig and interface (§11.4)', () => {
     expect(rig.links.some((l) => l.name === 'legendBoard' && l.showParam === 'showInstrumentTags')).toBe(true)
   })
 
+  it('no tag bubble covers another as the front camera sees it: clustered bubbles stack, each readable', () => {
+    const rims = rig.links.filter((l) => /^tag.*Rim$/.test(l.name)).map((l) => ({ name: l.name, c: l.offset as V3, size: (l.shape as { size?: V3 }).size as V3 }))
+    expect(rims.length).toBe(I.WW_INSTRUMENT_LIST.length)
+    for (let i = 0; i < rims.length; i++) {
+      for (let j = i + 1; j < rims.length; j++) {
+        const [a, b] = [rims[i]!, rims[j]!]
+        const apartX = Math.abs(a.c[0] - b.c[0]) >= (a.size[0] + b.size[0]) / 2 - 1e-6
+        const apartY = Math.abs(a.c[1] - b.c[1]) >= (a.size[1] + b.size[1]) / 2 - 1e-6
+        const apartZ = Math.abs(a.c[2] - b.c[2]) >= 0.3
+        expect(apartX || apartY || apartZ, `${a.name} / ${b.name}`).toBe(true)
+      }
+    }
+  })
+
   it('every field instrument with a body carries an engraved ISA tag plate', () => {
     const plates = new Set(rig.links.filter((l) => l.name.startsWith('lbl')).map((l) => l.shape.text))
     for (const it of I.WW_INSTRUMENT_LIST) {

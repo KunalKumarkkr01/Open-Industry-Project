@@ -93,7 +93,16 @@ The step sets only these; `src/core/wwVisuals.test.ts` checks that every name th
   yellow line round each chemical area.
 - **Safety.** An emergency shower and eyewash by each bund; six extinguishers on stands (CO2 at the cabinets, foam
   elsewhere); hazard boards at both bunds; first aid, PPE and fire-exit boards at the doors; a life ring at the filter
-  platform; hanging area boards naming the five stages and the control area.
+  platform; double-sided area boards (a 0.36 m line, the stage number in a green square) hung on drop rods from a
+  strut on the purlins, clear of the building's fixtures and the high-bays (`wwHallAreaSignRods`, tested); ear
+  protection and confined-space signs on the clear-well's front wall.
+- **Props.** A spare-parts rack against the east wall, a tool cabinet against the clear-well's front wall between B-204
+  and P-203, and a washdown hose reel on the rack post at x -6 over the works drain.
+- **Cabling** (ww.plant, wwEquipment.js `wwEqDrawCabling`). Branch cable ladders off the rack's +3.6 power ladder to the
+  P-101 and P-501 pairs on stanchions behind the local stations, a conduit down each stanchion into the station, a
+  flexible conduit from the station to the motor's terminal box, and an instrument junction box with its cable to the
+  DE bearing's sensors. P-203 and B-204 are fed from floor ducts. The valve actuators are a modelled GLB
+  (`scripts/wtp/blender/ww_actuator.py`, link `<XV>Actuator`).
 
 ## Cabinets (ww.hall, wwCabinets.js)
 

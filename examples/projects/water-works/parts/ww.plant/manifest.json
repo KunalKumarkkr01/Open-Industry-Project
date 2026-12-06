@@ -2210,6 +2210,19 @@
         ]
       },
       {
+        "name": "XV101Actuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          -17.2,
+          3.13715,
+          -6
+        ],
+        "collision": "none"
+      },
+      {
         "name": "XV101Indicator",
         "shape": {
           "kind": "frame"
@@ -2219,6 +2232,24 @@
           3.24715,
           -6
         ]
+      },
+      {
+        "name": "XV210AActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          0,
+          6.01415,
+          -3.822
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
       },
       {
         "name": "XV210AIndicator",
@@ -2232,6 +2263,24 @@
         ]
       },
       {
+        "name": "XV211AActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          1.35,
+          4.11415,
+          -3.822
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
+      },
+      {
         "name": "XV211AIndicator",
         "shape": {
           "kind": "frame"
@@ -2241,6 +2290,24 @@
           4.22415,
           -3.822
         ]
+      },
+      {
+        "name": "XV212AActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          0.15,
+          4.13955,
+          -3.82
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
       },
       {
         "name": "XV212AIndicator",
@@ -2254,6 +2321,24 @@
         ]
       },
       {
+        "name": "XV213AActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          -0.4,
+          4.08715,
+          -3.824
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
+      },
+      {
         "name": "XV213AIndicator",
         "shape": {
           "kind": "frame"
@@ -2263,6 +2348,24 @@
           4.19715,
           -3.824
         ]
+      },
+      {
+        "name": "XV214AActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          0.9,
+          5.3165,
+          -6.184
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
       },
       {
         "name": "XV214AIndicator",
@@ -2276,6 +2379,24 @@
         ]
       },
       {
+        "name": "XV215AActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          0.75,
+          4.11415,
+          -3.822
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
+      },
+      {
         "name": "XV215AIndicator",
         "shape": {
           "kind": "frame"
@@ -2285,6 +2406,24 @@
           4.22415,
           -3.822
         ]
+      },
+      {
+        "name": "XV210BActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          3,
+          6.01415,
+          -3.822
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
       },
       {
         "name": "XV210BIndicator",
@@ -2298,6 +2437,24 @@
         ]
       },
       {
+        "name": "XV211BActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          4.35,
+          4.11415,
+          -3.822
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
+      },
+      {
         "name": "XV211BIndicator",
         "shape": {
           "kind": "frame"
@@ -2307,6 +2464,24 @@
           4.22415,
           -3.822
         ]
+      },
+      {
+        "name": "XV212BActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          3.15,
+          4.13955,
+          -3.82
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
       },
       {
         "name": "XV212BIndicator",
@@ -2320,6 +2495,24 @@
         ]
       },
       {
+        "name": "XV213BActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          2.6,
+          4.08715,
+          -3.824
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
+      },
+      {
         "name": "XV213BIndicator",
         "shape": {
           "kind": "frame"
@@ -2331,6 +2524,24 @@
         ]
       },
       {
+        "name": "XV214BActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          3.9,
+          5.3165,
+          -6.184
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
+      },
+      {
         "name": "XV214BIndicator",
         "shape": {
           "kind": "frame"
@@ -2340,6 +2551,24 @@
           5.4265,
           -6.184
         ]
+      },
+      {
+        "name": "XV215BActuator",
+        "shape": {
+          "kind": "mesh",
+          "asset": "wwEqActuator"
+        },
+        "offset": [
+          3.75,
+          4.11415,
+          -3.822
+        ],
+        "rotation": [
+          0,
+          1.570796,
+          0
+        ],
+        "collision": "none"
       },
       {
         "name": "XV215BIndicator",
@@ -3000,8 +3229,8 @@
           ]
         },
         "offset": [
-          -6.303,
-          3.1,
+          -6.354,
+          3.42,
           -4
         ],
         "rotation": [
@@ -3777,8 +4006,8 @@
           "kind": "label",
           "text": "ALUM  20-AL-110  →",
           "size": [
-            0.24,
-            0.026
+            0.34,
+            0.045
           ],
           "color": [
             0.03,
@@ -3805,8 +4034,8 @@
           "kind": "label",
           "text": "ALUM  15-AL-111  →",
           "size": [
-            0.24,
-            0.026
+            0.34,
+            0.045
           ],
           "color": [
             0.03,
@@ -3816,7 +4045,7 @@
         },
         "offset": [
           -10.4,
-          2.62,
+          3.16,
           4.2135
         ],
         "quat": [
@@ -3831,10 +4060,38 @@
         "name": "lblPipe8",
         "shape": {
           "kind": "label",
+          "text": "ALUM  15-AL-111  →",
+          "size": [
+            0.34,
+            0.045
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -8.2,
+          3.16,
+          4.2135
+        ],
+        "quat": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lblPipe9",
+        "shape": {
+          "kind": "label",
           "text": "←  ALUM  15-AL-111",
           "size": [
-            0.24,
-            0.026
+            0.34,
+            0.045
           ],
           "color": [
             0.03,
@@ -3844,7 +4101,35 @@
         },
         "offset": [
           -6.4635,
-          2.62,
+          3.16,
+          1
+        ],
+        "quat": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lblPipe10",
+        "shape": {
+          "kind": "label",
+          "text": "←  ALUM  15-AL-111",
+          "size": [
+            0.34,
+            0.045
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -6.4635,
+          3.16,
           -2.4
         ],
         "quat": [
@@ -3856,7 +4141,35 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe9",
+        "name": "lblPipe11",
+        "shape": {
+          "kind": "label",
+          "text": "←  ALUM  15-AL-111",
+          "size": [
+            0.34,
+            0.045
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -6.4635,
+          3.16,
+          -5.6
+        ],
+        "quat": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lblPipe12",
         "shape": {
           "kind": "label",
           "text": "←  FLOCCULATED WATER  150-FL-201A",
@@ -3884,7 +4197,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe10",
+        "name": "lblPipe13",
         "shape": {
           "kind": "label",
           "text": "FLOCCULATED WATER  150-FL-201B  →",
@@ -3912,7 +4225,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe11",
+        "name": "lblPipe14",
         "shape": {
           "kind": "label",
           "text": "←  FILTERED WATER  150-FW-203",
@@ -3940,7 +4253,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe12",
+        "name": "lblPipe15",
         "shape": {
           "kind": "label",
           "text": "←  FILTERED WATER  150-FW-203",
@@ -3968,7 +4281,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe13",
+        "name": "lblPipe16",
         "shape": {
           "kind": "label",
           "text": "←  TO WASTE  150-WW-205",
@@ -3996,7 +4309,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe14",
+        "name": "lblPipe17",
         "shape": {
           "kind": "label",
           "text": "TO WASTE  150-WW-206  →",
@@ -4024,7 +4337,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe15",
+        "name": "lblPipe18",
         "shape": {
           "kind": "label",
           "text": "←  BACKWASH WATER  200-BW-301",
@@ -4052,7 +4365,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe16",
+        "name": "lblPipe19",
         "shape": {
           "kind": "label",
           "text": "BACKWASH WATER  150-BW-302  →",
@@ -4080,7 +4393,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe17",
+        "name": "lblPipe20",
         "shape": {
           "kind": "label",
           "text": "←  BACKWASH WATER  150-BW-302",
@@ -4108,7 +4421,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe18",
+        "name": "lblPipe21",
         "shape": {
           "kind": "label",
           "text": "SCOUR AIR  100-AS-304  →",
@@ -4136,7 +4449,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe19",
+        "name": "lblPipe22",
         "shape": {
           "kind": "label",
           "text": "SCOUR AIR  100-AS-304  →",
@@ -4164,7 +4477,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe20",
+        "name": "lblPipe23",
         "shape": {
           "kind": "label",
           "text": "←  BACKWASH WASTE  250-BWW-306A",
@@ -4192,7 +4505,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe21",
+        "name": "lblPipe24",
         "shape": {
           "kind": "label",
           "text": "←  OVERFLOW  150-OF-307A",
@@ -4220,7 +4533,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe22",
+        "name": "lblPipe25",
         "shape": {
           "kind": "label",
           "text": "←  BACKWASH WASTE  250-BWW-306B",
@@ -4248,7 +4561,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe23",
+        "name": "lblPipe26",
         "shape": {
           "kind": "label",
           "text": "←  OVERFLOW  150-OF-307B",
@@ -4276,7 +4589,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe24",
+        "name": "lblPipe27",
         "shape": {
           "kind": "label",
           "text": "←  OVERFLOW  150-OF-103",
@@ -4304,7 +4617,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe25",
+        "name": "lblPipe28",
         "shape": {
           "kind": "label",
           "text": "←  OVERFLOW  200-OF-302",
@@ -4332,13 +4645,13 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe26",
+        "name": "lblPipe29",
         "shape": {
           "kind": "label",
           "text": "←  SODIUM HYPOCHLORITE  15-HY-403",
           "size": [
-            0.24,
-            0.026
+            0.34,
+            0.045
           ],
           "color": [
             0.03,
@@ -4360,13 +4673,13 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe27",
+        "name": "lblPipe30",
         "shape": {
           "kind": "label",
           "text": "SODIUM HYPOCHLORITE  15-HY-403  →",
           "size": [
-            0.24,
-            0.026
+            0.34,
+            0.045
           ],
           "color": [
             0.03,
@@ -4388,13 +4701,13 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe28",
+        "name": "lblPipe31",
         "shape": {
           "kind": "label",
           "text": "←  SODIUM HYPOCHLORITE  15-HY-403",
           "size": [
-            0.24,
-            0.026
+            0.34,
+            0.045
           ],
           "color": [
             0.03,
@@ -4416,7 +4729,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe29",
+        "name": "lblPipe32",
         "shape": {
           "kind": "label",
           "text": "DRINKING WATER  150-DW-502A  →",
@@ -4444,7 +4757,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe30",
+        "name": "lblPipe33",
         "shape": {
           "kind": "label",
           "text": "DRINKING WATER  150-DW-502B  →",
@@ -4472,7 +4785,7 @@
         "collision": "none"
       },
       {
-        "name": "lblPipe31",
+        "name": "lblPipe34",
         "shape": {
           "kind": "label",
           "text": "DRINKING WATER  150-DW-503  →",
@@ -6031,8 +6344,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -6066,8 +6379,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -6092,8 +6405,8 @@
           "text": "LT-101",
           "textFrom": "tagLT101",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -6103,7 +6416,7 @@
         },
         "offset": [
           -14.4,
-          4.097,
+          4.10575,
           -6.4938
         ],
         "showParam": "showInstrumentTags"
@@ -6114,8 +6427,8 @@
           "kind": "label",
           "text": "PLC-01 AI-4.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -6125,7 +6438,7 @@
         },
         "offset": [
           -14.4,
-          4.0255,
+          4.010625,
           -6.4938
         ],
         "showParam": "showInstrumentTags"
@@ -6135,11 +6448,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1645
+          "height": 0.135275
         },
         "offset": [
           -14.4,
-          3.82225,
+          3.8076375,
           -6.6
         ],
         "rotation": [
@@ -6164,7 +6477,7 @@
         },
         "offset": [
           -14.4,
-          3.9045,
+          3.875275,
           -6.55
         ],
         "rotation": [
@@ -6189,7 +6502,7 @@
         },
         "offset": [
           -14.4,
-          3.9445,
+          3.915275,
           -6.5
         ],
         "rotation": [
@@ -6210,8 +6523,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -6235,8 +6548,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -6261,8 +6574,8 @@
           "text": "LSHH-101",
           "textFrom": "tagLSHH101",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -6272,7 +6585,7 @@
         },
         "offset": [
           -13.019,
-          3.227,
+          3.23575,
           -6.5988
         ],
         "showParam": "showInstrumentTags"
@@ -6283,8 +6596,8 @@
           "kind": "label",
           "text": "PLC-01 DI-2.1",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -6294,7 +6607,7 @@
         },
         "offset": [
           -13.019,
-          3.1555,
+          3.140625,
           -6.5988
         ],
         "showParam": "showInstrumentTags"
@@ -6304,11 +6617,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.125275
         },
         "offset": [
           -13.519,
-          2.95725,
+          2.9426375,
           -6.855
         ],
         "rotation": [
@@ -6333,7 +6646,7 @@
         },
         "offset": [
           -13.269,
-          3.0345,
+          3.005275,
           -6.855
         ],
         "rotation": [
@@ -6358,7 +6671,7 @@
         },
         "offset": [
           -13.019,
-          3.0345,
+          3.005275,
           -6.73
         ],
         "rotation": [
@@ -6383,7 +6696,7 @@
         },
         "offset": [
           -13.019,
-          3.0745,
+          3.045275,
           -6.605
         ],
         "rotation": [
@@ -6404,8 +6717,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -6429,8 +6742,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -6455,8 +6768,8 @@
           "text": "ZSO-101",
           "textFrom": "tagZSO101",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -6466,7 +6779,7 @@
         },
         "offset": [
           -17.2,
-          3.59415,
+          3.6029,
           -5.8738
         ],
         "showParam": "showInstrumentTags"
@@ -6477,8 +6790,8 @@
           "kind": "label",
           "text": "PLC-01 DI-2.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -6488,7 +6801,7 @@
         },
         "offset": [
           -17.2,
-          3.52265,
+          3.507775,
           -5.8738
         ],
         "showParam": "showInstrumentTags"
@@ -6498,11 +6811,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.125275
         },
         "offset": [
           -17.2,
-          3.3244,
+          3.3097875,
           -6
         ],
         "rotation": [
@@ -6527,7 +6840,7 @@
         },
         "offset": [
           -17.2,
-          3.40165,
+          3.372425,
           -5.94
         ],
         "rotation": [
@@ -6552,7 +6865,7 @@
         },
         "offset": [
           -17.2,
-          3.44165,
+          3.412425,
           -5.88
         ],
         "rotation": [
@@ -6573,8 +6886,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -6608,8 +6921,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -6634,8 +6947,8 @@
           "text": "TT-101",
           "textFrom": "tagTT101",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -6645,7 +6958,7 @@
         },
         "offset": [
           -13.15,
-          1.11115,
+          1.1199,
           -5.6438
         ],
         "showParam": "showInstrumentTags"
@@ -6656,8 +6969,8 @@
           "kind": "label",
           "text": "PLC-01 AI-4.1",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -6667,7 +6980,7 @@
         },
         "offset": [
           -13.15,
-          1.03965,
+          1.024775,
           -5.6438
         ],
         "showParam": "showInstrumentTags"
@@ -6677,11 +6990,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.3845
+          "height": 0.355275
         },
         "offset": [
           -13.05,
-          0.7264,
+          0.7117875,
           -6
         ],
         "rotation": [
@@ -6706,7 +7019,7 @@
         },
         "offset": [
           -13.1,
-          0.91865,
+          0.889425,
           -6
         ],
         "rotation": [
@@ -6731,7 +7044,7 @@
         },
         "offset": [
           -13.15,
-          0.91865,
+          0.889425,
           -5.825
         ],
         "rotation": [
@@ -6756,7 +7069,7 @@
         },
         "offset": [
           -13.15,
-          0.95865,
+          0.929425,
           -5.65
         ],
         "rotation": [
@@ -6777,8 +7090,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -6812,8 +7125,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -6838,8 +7151,8 @@
           "text": "AIT-101",
           "textFrom": "tagAIT101",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -6849,7 +7162,7 @@
         },
         "offset": [
           -13.6,
-          2.027,
+          2.03575,
           -3.0438
         ],
         "showParam": "showInstrumentTags"
@@ -6860,8 +7173,8 @@
           "kind": "label",
           "text": "PLC-01 · RIO-01 AI-1.2",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -6871,7 +7184,7 @@
         },
         "offset": [
           -13.6,
-          1.9555,
+          1.940625,
           -3.0438
         ],
         "showParam": "showInstrumentTags"
@@ -6881,11 +7194,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.3345
+          "height": 0.305275
         },
         "offset": [
           -13.6,
-          1.66725,
+          1.6526375,
           -3.15
         ],
         "rotation": [
@@ -6910,7 +7223,7 @@
         },
         "offset": [
           -13.6,
-          1.8345,
+          1.805275,
           -3.1
         ],
         "rotation": [
@@ -6935,7 +7248,7 @@
         },
         "offset": [
           -13.6,
-          1.8745,
+          1.845275,
           -3.05
         ],
         "rotation": [
@@ -6956,8 +7269,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -6991,8 +7304,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -7017,8 +7330,8 @@
           "text": "PT-101",
           "textFrom": "tagPT101",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -7028,7 +7341,7 @@
         },
         "offset": [
           -8.95,
-          1.76995,
+          1.7787,
           -5.8438
         ],
         "showParam": "showInstrumentTags"
@@ -7039,8 +7352,8 @@
           "kind": "label",
           "text": "PLC-01 · RIO-01 AI-1.1",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -7050,7 +7363,7 @@
         },
         "offset": [
           -8.95,
-          1.69845,
+          1.683575,
           -5.8438
         ],
         "showParam": "showInstrumentTags"
@@ -7060,11 +7373,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2245
+          "height": 0.195275
         },
         "offset": [
           -8.95,
-          1.4652,
+          1.4505875,
           -6
         ],
         "rotation": [
@@ -7089,7 +7402,7 @@
         },
         "offset": [
           -8.95,
-          1.57745,
+          1.548225,
           -5.925
         ],
         "rotation": [
@@ -7114,7 +7427,7 @@
         },
         "offset": [
           -8.95,
-          1.61745,
+          1.588225,
           -5.85
         ],
         "rotation": [
@@ -7135,8 +7448,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -7170,8 +7483,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -7196,8 +7509,8 @@
           "text": "FT-101",
           "textFrom": "tagFT101",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -7207,7 +7520,7 @@
         },
         "offset": [
           -8.5,
-          2.177,
+          2.18575,
           -5.58665
         ],
         "showParam": "showInstrumentTags"
@@ -7218,8 +7531,8 @@
           "kind": "label",
           "text": "PLC-01 · RIO-01 AI-1.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -7229,7 +7542,7 @@
         },
         "offset": [
           -8.5,
-          2.1055,
+          2.090625,
           -5.58665
         ],
         "showParam": "showInstrumentTags"
@@ -7239,11 +7552,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2145
+          "height": 0.185275
         },
         "offset": [
           -8.5,
-          1.87725,
+          1.8626375,
           -5.69285
         ],
         "rotation": [
@@ -7268,7 +7581,7 @@
         },
         "offset": [
           -8.5,
-          1.9845,
+          1.955275,
           -5.64285
         ],
         "rotation": [
@@ -7293,7 +7606,7 @@
         },
         "offset": [
           -8.5,
-          2.0245,
+          1.995275,
           -5.59285
         ],
         "rotation": [
@@ -7314,8 +7627,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -7349,8 +7662,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -7375,8 +7688,8 @@
           "text": "FT-102",
           "textFrom": "tagFT102",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -7386,7 +7699,7 @@
         },
         "offset": [
           -12.76,
-          2.127,
+          2.13575,
           4.3562
         ],
         "showParam": "showInstrumentTags"
@@ -7397,8 +7710,8 @@
           "kind": "label",
           "text": "PLC-01 · RIO-01 AI-1.3",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -7408,7 +7721,7 @@
         },
         "offset": [
           -12.76,
-          2.0555,
+          2.040625,
           4.3562
         ],
         "showParam": "showInstrumentTags"
@@ -7418,11 +7731,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2245
+          "height": 0.195275
         },
         "offset": [
           -13.11,
-          1.82225,
+          1.8076375,
           4.26
         ],
         "rotation": [
@@ -7447,7 +7760,7 @@
         },
         "offset": [
           -12.935,
-          1.9345,
+          1.905275,
           4.26
         ],
         "rotation": [
@@ -7472,7 +7785,7 @@
         },
         "offset": [
           -12.76,
-          1.9345,
+          1.905275,
           4.305
         ],
         "rotation": [
@@ -7497,7 +7810,7 @@
         },
         "offset": [
           -12.76,
-          1.9745,
+          1.945275,
           4.35
         ],
         "rotation": [
@@ -7518,8 +7831,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -7553,8 +7866,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -7579,8 +7892,8 @@
           "text": "LT-102",
           "textFrom": "tagLT102",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -7590,7 +7903,7 @@
         },
         "offset": [
           -14.7,
-          1.977,
+          1.98575,
           3.9562
         ],
         "showParam": "showInstrumentTags"
@@ -7601,8 +7914,8 @@
           "kind": "label",
           "text": "PLC-01 · RIO-01 AI-1.4",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -7612,7 +7925,7 @@
         },
         "offset": [
           -14.7,
-          1.9055,
+          1.890625,
           3.9562
         ],
         "showParam": "showInstrumentTags"
@@ -7622,11 +7935,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2345
+          "height": 0.205275
         },
         "offset": [
           -14.7,
-          1.66725,
+          1.6526375,
           3.75
         ],
         "rotation": [
@@ -7651,7 +7964,7 @@
         },
         "offset": [
           -14.7,
-          1.7845,
+          1.755275,
           3.85
         ],
         "rotation": [
@@ -7676,7 +7989,7 @@
         },
         "offset": [
           -14.7,
-          1.8245,
+          1.795275,
           3.95
         ],
         "rotation": [
@@ -7697,8 +8010,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -7722,8 +8035,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -7748,8 +8061,8 @@
           "text": "P-102",
           "textFrom": "tagP102",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -7759,7 +8072,7 @@
         },
         "offset": [
           -13.2,
-          1.827,
+          1.83575,
           4.4562
         ],
         "showParam": "showInstrumentTags"
@@ -7770,8 +8083,8 @@
           "kind": "label",
           "text": "PLC-01 · RIO-01 DI-3.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -7781,7 +8094,7 @@
         },
         "offset": [
           -13.2,
-          1.7555,
+          1.740625,
           4.4562
         ],
         "showParam": "showInstrumentTags"
@@ -7791,11 +8104,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5845
+          "height": 0.555275
         },
         "offset": [
           -13.3,
-          1.34225,
+          1.3276375,
           4
         ],
         "rotation": [
@@ -7820,7 +8133,7 @@
         },
         "offset": [
           -13.25,
-          1.6345,
+          1.605275,
           4
         ],
         "rotation": [
@@ -7845,7 +8158,7 @@
         },
         "offset": [
           -13.2,
-          1.6345,
+          1.605275,
           4.225
         ],
         "rotation": [
@@ -7870,7 +8183,7 @@
         },
         "offset": [
           -13.2,
-          1.6745,
+          1.645275,
           4.45
         ],
         "rotation": [
@@ -7891,8 +8204,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.732,
-            0.171,
+            0.9882,
+            0.22945,
             0.008
           ]
         },
@@ -7926,8 +8239,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.7,
-            0.139,
+            0.945,
+            0.18625,
             0.002
           ]
         },
@@ -7952,8 +8265,8 @@
           "text": "VT-101A",
           "textFrom": "tagVT101A",
           "size": [
-            0.7,
-            0.085
+            0.945,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -7963,7 +8276,7 @@
         },
         "offset": [
           -10.8938,
-          1.3394,
+          1.34815,
           -6.7438
         ],
         "showParam": "showInstrumentTags"
@@ -7974,8 +8287,8 @@
           "kind": "label",
           "text": "PLC-01 · RIO-01 AI-2.0/2.1",
           "size": [
-            0.7,
-            0.05
+            0.945,
+            0.0675
           ],
           "color": [
             0.18,
@@ -7985,7 +8298,7 @@
         },
         "offset": [
           -10.8938,
-          1.2679,
+          1.253025,
           -6.7438
         ],
         "showParam": "showInstrumentTags"
@@ -7995,11 +8308,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           -10.5438,
-          0.88465,
+          0.8700375,
           -7.2
         ],
         "rotation": [
@@ -8024,7 +8337,7 @@
         },
         "offset": [
           -10.7188,
-          1.1469,
+          1.117675,
           -7.2
         ],
         "rotation": [
@@ -8049,7 +8362,7 @@
         },
         "offset": [
           -10.8938,
-          1.1469,
+          1.117675,
           -6.975
         ],
         "rotation": [
@@ -8074,7 +8387,7 @@
         },
         "offset": [
           -10.8938,
-          1.1869,
+          1.157675,
           -6.75
         ],
         "rotation": [
@@ -8095,14 +8408,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           -10.5438,
-          1.4524,
+          1.6024,
           -6.665
         ],
         "metalness": 0,
@@ -8130,14 +8443,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           -10.5438,
-          1.4524,
+          1.6024,
           -6.6605
         ],
         "color": [
@@ -8156,8 +8469,8 @@
           "text": "TT-101A",
           "textFrom": "tagTT101A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -8167,7 +8480,7 @@
         },
         "offset": [
           -10.5438,
-          1.4794,
+          1.63815,
           -6.6588
         ],
         "showParam": "showInstrumentTags"
@@ -8178,8 +8491,8 @@
           "kind": "label",
           "text": "PLC-01 · RIO-01 AI-2.2",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -8189,7 +8502,7 @@
         },
         "offset": [
           -10.5438,
-          1.4079,
+          1.543025,
           -6.6588
         ],
         "showParam": "showInstrumentTags"
@@ -8199,11 +8512,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.7245
+          "height": 0.845275
         },
         "offset": [
           -10.5438,
-          0.92465,
+          0.9850375,
           -7.115
         ],
         "rotation": [
@@ -8228,7 +8541,7 @@
         },
         "offset": [
           -10.5438,
-          1.2869,
+          1.407675,
           -6.89
         ],
         "rotation": [
@@ -8253,7 +8566,7 @@
         },
         "offset": [
           -10.5438,
-          1.3269,
+          1.447675,
           -6.665
         ],
         "rotation": [
@@ -8274,8 +8587,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.652,
-            0.171,
+            0.8802,
+            0.22945,
             0.008
           ]
         },
@@ -8309,8 +8622,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.62,
-            0.139,
+            0.837,
+            0.18625,
             0.002
           ]
         },
@@ -8335,8 +8648,8 @@
           "text": "IT-101A",
           "textFrom": "tagIT101A",
           "size": [
-            0.62,
-            0.085
+            0.8370000000000001,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -8346,7 +8659,7 @@
         },
         "offset": [
           -9.6438,
-          1.4794,
+          1.48815,
           -6.7438
         ],
         "showParam": "showInstrumentTags"
@@ -8357,8 +8670,8 @@
           "kind": "label",
           "text": "PLC-01 · VFD-101A PN · PLC-01 DI-2.2/2.4",
           "size": [
-            0.62,
-            0.05
+            0.8370000000000001,
+            0.0675
           ],
           "color": [
             0.18,
@@ -8368,7 +8681,7 @@
         },
         "offset": [
           -9.6438,
-          1.4079,
+          1.393025,
           -6.7438
         ],
         "showParam": "showInstrumentTags"
@@ -8378,11 +8691,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           -10.0438,
-          1.02465,
+          1.0100375,
           -7.2
         ],
         "rotation": [
@@ -8407,7 +8720,7 @@
         },
         "offset": [
           -9.8438,
-          1.2869,
+          1.257675,
           -7.2
         ],
         "rotation": [
@@ -8432,7 +8745,7 @@
         },
         "offset": [
           -9.6438,
-          1.2869,
+          1.257675,
           -6.975
         ],
         "rotation": [
@@ -8457,7 +8770,7 @@
         },
         "offset": [
           -9.6438,
-          1.3269,
+          1.297675,
           -6.75
         ],
         "rotation": [
@@ -8478,8 +8791,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.732,
-            0.171,
+            0.9882,
+            0.22945,
             0.008
           ]
         },
@@ -8513,8 +8826,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.7,
-            0.139,
+            0.945,
+            0.18625,
             0.002
           ]
         },
@@ -8539,8 +8852,8 @@
           "text": "VT-101B",
           "textFrom": "tagVT101B",
           "size": [
-            0.7,
-            0.085
+            0.945,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -8550,7 +8863,7 @@
         },
         "offset": [
           -10.8938,
-          1.3394,
+          1.34815,
           -4.3438
         ],
         "showParam": "showInstrumentTags"
@@ -8561,8 +8874,8 @@
           "kind": "label",
           "text": "PLC-01 · RIO-01 AI-2.3/2.4",
           "size": [
-            0.7,
-            0.05
+            0.945,
+            0.0675
           ],
           "color": [
             0.18,
@@ -8572,7 +8885,7 @@
         },
         "offset": [
           -10.8938,
-          1.2679,
+          1.253025,
           -4.3438
         ],
         "showParam": "showInstrumentTags"
@@ -8582,11 +8895,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           -10.5438,
-          0.88465,
+          0.8700375,
           -4.8
         ],
         "rotation": [
@@ -8611,7 +8924,7 @@
         },
         "offset": [
           -10.7188,
-          1.1469,
+          1.117675,
           -4.8
         ],
         "rotation": [
@@ -8636,7 +8949,7 @@
         },
         "offset": [
           -10.8938,
-          1.1469,
+          1.117675,
           -4.575
         ],
         "rotation": [
@@ -8661,7 +8974,7 @@
         },
         "offset": [
           -10.8938,
-          1.1869,
+          1.157675,
           -4.35
         ],
         "rotation": [
@@ -8682,14 +8995,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           -10.5438,
-          1.4524,
+          1.6024,
           -4.265
         ],
         "metalness": 0,
@@ -8717,14 +9030,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           -10.5438,
-          1.4524,
+          1.6024,
           -4.2605
         ],
         "color": [
@@ -8743,8 +9056,8 @@
           "text": "TT-101B",
           "textFrom": "tagTT101B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -8754,7 +9067,7 @@
         },
         "offset": [
           -10.5438,
-          1.4794,
+          1.63815,
           -4.2588
         ],
         "showParam": "showInstrumentTags"
@@ -8765,8 +9078,8 @@
           "kind": "label",
           "text": "PLC-01 · RIO-01 AI-2.5",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -8776,7 +9089,7 @@
         },
         "offset": [
           -10.5438,
-          1.4079,
+          1.543025,
           -4.2588
         ],
         "showParam": "showInstrumentTags"
@@ -8786,11 +9099,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.7245
+          "height": 0.845275
         },
         "offset": [
           -10.5438,
-          0.92465,
+          0.9850375,
           -4.715
         ],
         "rotation": [
@@ -8815,7 +9128,7 @@
         },
         "offset": [
           -10.5438,
-          1.2869,
+          1.407675,
           -4.49
         ],
         "rotation": [
@@ -8840,7 +9153,7 @@
         },
         "offset": [
           -10.5438,
-          1.3269,
+          1.447675,
           -4.265
         ],
         "rotation": [
@@ -8861,8 +9174,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.652,
-            0.171,
+            0.8802,
+            0.22945,
             0.008
           ]
         },
@@ -8896,8 +9209,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.62,
-            0.139,
+            0.837,
+            0.18625,
             0.002
           ]
         },
@@ -8922,8 +9235,8 @@
           "text": "IT-101B",
           "textFrom": "tagIT101B",
           "size": [
-            0.62,
-            0.085
+            0.8370000000000001,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -8933,7 +9246,7 @@
         },
         "offset": [
           -9.6438,
-          1.4794,
+          1.48815,
           -4.3438
         ],
         "showParam": "showInstrumentTags"
@@ -8944,8 +9257,8 @@
           "kind": "label",
           "text": "PLC-01 · VFD-101B PN · PLC-01 DI-2.3/2.5",
           "size": [
-            0.62,
-            0.05
+            0.8370000000000001,
+            0.0675
           ],
           "color": [
             0.18,
@@ -8955,7 +9268,7 @@
         },
         "offset": [
           -9.6438,
-          1.4079,
+          1.393025,
           -4.3438
         ],
         "showParam": "showInstrumentTags"
@@ -8965,11 +9278,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           -10.0438,
-          1.02465,
+          1.0100375,
           -4.8
         ],
         "rotation": [
@@ -8994,7 +9307,7 @@
         },
         "offset": [
           -9.8438,
-          1.2869,
+          1.257675,
           -4.8
         ],
         "rotation": [
@@ -9019,7 +9332,7 @@
         },
         "offset": [
           -9.6438,
-          1.2869,
+          1.257675,
           -4.575
         ],
         "rotation": [
@@ -9044,7 +9357,7 @@
         },
         "offset": [
           -9.6438,
-          1.3269,
+          1.297675,
           -4.35
         ],
         "rotation": [
@@ -9065,8 +9378,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.772,
-            0.171,
+            1.0422,
+            0.22945,
             0.008
           ]
         },
@@ -9100,8 +9413,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.74,
-            0.139,
+            0.999,
+            0.18625,
             0.002
           ]
         },
@@ -9126,8 +9439,8 @@
           "text": "VT-103",
           "textFrom": "tagVT103",
           "size": [
-            0.74,
-            0.085
+            0.999,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -9137,7 +9450,7 @@
         },
         "offset": [
           -4.4,
-          9.577,
+          9.58575,
           -3.2738
         ],
         "showParam": "showInstrumentTags"
@@ -9148,8 +9461,8 @@
           "kind": "label",
           "text": "PLC-01 AI-4.3/4.2",
           "size": [
-            0.74,
-            0.05
+            0.999,
+            0.0675
           ],
           "color": [
             0.18,
@@ -9159,7 +9472,7 @@
         },
         "offset": [
           -4.4,
-          9.5055,
+          9.490625,
           -3.2738
         ],
         "showParam": "showInstrumentTags"
@@ -9169,11 +9482,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.4745
+          "height": 0.445275
         },
         "offset": [
           -4,
-          9.14725,
+          9.1326375,
           -3.78
         ],
         "rotation": [
@@ -9198,7 +9511,7 @@
         },
         "offset": [
           -4.2,
-          9.3845,
+          9.355275,
           -3.78
         ],
         "rotation": [
@@ -9223,7 +9536,7 @@
         },
         "offset": [
           -4.4,
-          9.3845,
+          9.355275,
           -3.53
         ],
         "rotation": [
@@ -9248,7 +9561,7 @@
         },
         "offset": [
           -4.4,
-          9.4245,
+          9.395275,
           -3.28
         ],
         "rotation": [
@@ -9269,8 +9582,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.652,
-            0.171,
+            0.8802,
+            0.22945,
             0.008
           ]
         },
@@ -9304,8 +9617,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.62,
-            0.139,
+            0.837,
+            0.18625,
             0.002
           ]
         },
@@ -9330,8 +9643,8 @@
           "text": "IT-103",
           "textFrom": "tagIT103",
           "size": [
-            0.62,
-            0.085
+            0.8370000000000001,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -9341,7 +9654,7 @@
         },
         "offset": [
           -3.5,
-          9.827,
+          9.83575,
           -3.3938
         ],
         "showParam": "showInstrumentTags"
@@ -9352,8 +9665,8 @@
           "kind": "label",
           "text": "PLC-01 · VFD-103 PN · PLC-01 DI-2.6",
           "size": [
-            0.62,
-            0.05
+            0.8370000000000001,
+            0.0675
           ],
           "color": [
             0.18,
@@ -9363,7 +9676,7 @@
         },
         "offset": [
           -3.5,
-          9.7555,
+          9.740625,
           -3.3938
         ],
         "showParam": "showInstrumentTags"
@@ -9373,11 +9686,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.3245
+          "height": 0.295275
         },
         "offset": [
           -4,
-          9.47225,
+          9.4576375,
           -4
         ],
         "rotation": [
@@ -9402,7 +9715,7 @@
         },
         "offset": [
           -3.75,
-          9.6345,
+          9.605275,
           -4
         ],
         "rotation": [
@@ -9427,7 +9740,7 @@
         },
         "offset": [
           -3.5,
-          9.6345,
+          9.605275,
           -3.7
         ],
         "rotation": [
@@ -9452,7 +9765,7 @@
         },
         "offset": [
           -3.5,
-          9.6745,
+          9.645275,
           -3.4
         ],
         "rotation": [
@@ -9473,14 +9786,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           -10.43,
-          1.70295,
+          1.87185,
           -6.85
         ],
         "metalness": 0,
@@ -9498,14 +9811,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           -10.43,
-          1.70295,
+          1.87185,
           -6.8455
         ],
         "color": [
@@ -9524,8 +9837,8 @@
           "text": "PI-101A",
           "textFrom": "tagPI101A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -9535,7 +9848,7 @@
         },
         "offset": [
           -10.43,
-          1.72995,
+          1.9076,
           -6.8438
         ],
         "showParam": "showInstrumentTags"
@@ -9546,8 +9859,8 @@
           "kind": "label",
           "text": "local gauge · not wired",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -9557,7 +9870,7 @@
         },
         "offset": [
           -10.43,
-          1.65845,
+          1.812475,
           -6.8438
         ],
         "showParam": "showInstrumentTags"
@@ -9567,11 +9880,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2745
+          "height": 0.414175
         },
         "offset": [
           -10.68,
-          1.4002,
+          1.4700375,
           -7.2
         ],
         "rotation": [
@@ -9596,7 +9909,7 @@
         },
         "offset": [
           -10.555,
-          1.53745,
+          1.677125,
           -7.2
         ],
         "rotation": [
@@ -9621,7 +9934,7 @@
         },
         "offset": [
           -10.43,
-          1.53745,
+          1.677125,
           -7.025
         ],
         "rotation": [
@@ -9646,7 +9959,7 @@
         },
         "offset": [
           -10.43,
-          1.57745,
+          1.717125,
           -6.85
         ],
         "rotation": [
@@ -9667,14 +9980,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           -10.43,
-          1.70295,
+          1.87185,
           -4.45
         ],
         "metalness": 0,
@@ -9692,14 +10005,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           -10.43,
-          1.70295,
+          1.87185,
           -4.4455
         ],
         "color": [
@@ -9718,8 +10031,8 @@
           "text": "PI-101B",
           "textFrom": "tagPI101B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -9729,7 +10042,7 @@
         },
         "offset": [
           -10.43,
-          1.72995,
+          1.9076,
           -4.4438
         ],
         "showParam": "showInstrumentTags"
@@ -9740,8 +10053,8 @@
           "kind": "label",
           "text": "local gauge · not wired",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -9751,7 +10064,7 @@
         },
         "offset": [
           -10.43,
-          1.65845,
+          1.812475,
           -4.4438
         ],
         "showParam": "showInstrumentTags"
@@ -9761,11 +10074,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2745
+          "height": 0.414175
         },
         "offset": [
           -10.68,
-          1.4002,
+          1.4700375,
           -4.8
         ],
         "rotation": [
@@ -9790,7 +10103,7 @@
         },
         "offset": [
           -10.555,
-          1.53745,
+          1.677125,
           -4.8
         ],
         "rotation": [
@@ -9815,7 +10128,7 @@
         },
         "offset": [
           -10.43,
-          1.53745,
+          1.677125,
           -4.625
         ],
         "rotation": [
@@ -9840,7 +10153,7 @@
         },
         "offset": [
           -10.43,
-          1.57745,
+          1.717125,
           -4.45
         ],
         "rotation": [
@@ -9861,8 +10174,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -9896,8 +10209,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -9922,8 +10235,8 @@
           "text": "LT-201A",
           "textFrom": "tagLT201A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -9933,7 +10246,7 @@
         },
         "offset": [
           -0.1,
-          8.507,
+          8.51575,
           -4.0938
         ],
         "showParam": "showInstrumentTags"
@@ -9944,8 +10257,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 AI-1.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -9955,7 +10268,7 @@
         },
         "offset": [
           -0.1,
-          8.4355,
+          8.420625,
           -4.0938
         ],
         "showParam": "showInstrumentTags"
@@ -9965,11 +10278,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1945
+          "height": 0.165275
         },
         "offset": [
           -0.1,
-          8.21725,
+          8.2026375,
           -4.35
         ],
         "rotation": [
@@ -9994,7 +10307,7 @@
         },
         "offset": [
           -0.1,
-          8.3145,
+          8.285275,
           -4.225
         ],
         "rotation": [
@@ -10019,7 +10332,7 @@
         },
         "offset": [
           -0.1,
-          8.3545,
+          8.325275,
           -4.1
         ],
         "rotation": [
@@ -10040,8 +10353,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -10075,8 +10388,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -10101,8 +10414,8 @@
           "text": "DPT-202A",
           "textFrom": "tagDPT202A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -10112,7 +10425,7 @@
         },
         "offset": [
           0.6,
-          5.527,
+          5.53575,
           -2.9938
         ],
         "showParam": "showInstrumentTags"
@@ -10123,8 +10436,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 AI-1.2",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -10134,7 +10447,7 @@
         },
         "offset": [
           0.6,
-          5.4555,
+          5.440625,
           -2.9938
         ],
         "showParam": "showInstrumentTags"
@@ -10144,11 +10457,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5345
+          "height": 0.505275
         },
         "offset": [
           1.05,
-          5.06725,
+          5.0526375,
           -3.45
         ],
         "rotation": [
@@ -10173,7 +10486,7 @@
         },
         "offset": [
           0.825,
-          5.3345,
+          5.305275,
           -3.45
         ],
         "rotation": [
@@ -10198,7 +10511,7 @@
         },
         "offset": [
           0.6,
-          5.3345,
+          5.305275,
           -3.225
         ],
         "rotation": [
@@ -10223,7 +10536,7 @@
         },
         "offset": [
           0.6,
-          5.3745,
+          5.345275,
           -3
         ],
         "rotation": [
@@ -10244,8 +10557,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -10279,8 +10592,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -10305,8 +10618,8 @@
           "text": "AIT-203A",
           "textFrom": "tagAIT203A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -10316,7 +10629,7 @@
         },
         "offset": [
           1.94,
-          5.547,
+          5.55575,
           -2.2138
         ],
         "showParam": "showInstrumentTags"
@@ -10327,8 +10640,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 AI-1.4",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -10338,7 +10651,7 @@
         },
         "offset": [
           1.94,
-          5.4755,
+          5.460625,
           -2.2138
         ],
         "showParam": "showInstrumentTags"
@@ -10348,11 +10661,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2545
+          "height": 0.225275
         },
         "offset": [
           1.94,
-          5.22725,
+          5.2126375,
           -2.37
         ],
         "rotation": [
@@ -10377,7 +10690,7 @@
         },
         "offset": [
           1.94,
-          5.3545,
+          5.325275,
           -2.295
         ],
         "rotation": [
@@ -10402,7 +10715,7 @@
         },
         "offset": [
           1.94,
-          5.3945,
+          5.365275,
           -2.22
         ],
         "rotation": [
@@ -10423,8 +10736,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -10448,8 +10761,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -10474,8 +10787,8 @@
           "text": "ZSC-210A",
           "textFrom": "tagZSC210A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -10485,7 +10798,7 @@
         },
         "offset": [
           0,
-          6.47115,
+          6.4799,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -10496,8 +10809,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-2.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -10507,7 +10820,7 @@
         },
         "offset": [
           0,
-          6.39965,
+          6.384775,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -10517,11 +10830,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.125275
         },
         "offset": [
           0,
-          6.2014,
+          6.1867875,
           -3.822
         ],
         "rotation": [
@@ -10546,7 +10859,7 @@
         },
         "offset": [
           0,
-          6.27865,
+          6.249425,
           -3.762
         ],
         "rotation": [
@@ -10571,7 +10884,7 @@
         },
         "offset": [
           0,
-          6.31865,
+          6.289425,
           -3.702
         ],
         "rotation": [
@@ -10592,8 +10905,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -10617,8 +10930,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -10643,8 +10956,8 @@
           "text": "ZSC-211A",
           "textFrom": "tagZSC211A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -10654,7 +10967,7 @@
         },
         "offset": [
           1.35,
-          4.57115,
+          4.5799,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -10665,8 +10978,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-2.1",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -10676,7 +10989,7 @@
         },
         "offset": [
           1.35,
-          4.49965,
+          4.484775,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -10686,11 +10999,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.125275
         },
         "offset": [
           1.35,
-          4.3014,
+          4.2867875,
           -3.822
         ],
         "rotation": [
@@ -10715,7 +11028,7 @@
         },
         "offset": [
           1.35,
-          4.37865,
+          4.349425,
           -3.762
         ],
         "rotation": [
@@ -10740,7 +11053,7 @@
         },
         "offset": [
           1.35,
-          4.41865,
+          4.389425,
           -3.702
         ],
         "rotation": [
@@ -10761,8 +11074,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -10786,8 +11099,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -10812,8 +11125,8 @@
           "text": "ZSC-212A",
           "textFrom": "tagZSC212A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -10823,7 +11136,7 @@
         },
         "offset": [
           0.15,
-          4.59655,
+          4.6053,
           -3.6938
         ],
         "showParam": "showInstrumentTags"
@@ -10834,8 +11147,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-2.2",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -10845,7 +11158,7 @@
         },
         "offset": [
           0.15,
-          4.52505,
+          4.510175,
           -3.6938
         ],
         "showParam": "showInstrumentTags"
@@ -10855,11 +11168,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.125275
         },
         "offset": [
           0.15,
-          4.3268,
+          4.3121875,
           -3.82
         ],
         "rotation": [
@@ -10884,7 +11197,7 @@
         },
         "offset": [
           0.15,
-          4.40405,
+          4.374825,
           -3.76
         ],
         "rotation": [
@@ -10909,7 +11222,7 @@
         },
         "offset": [
           0.15,
-          4.44405,
+          4.414825,
           -3.7
         ],
         "rotation": [
@@ -10930,14 +11243,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           -0.4,
-          4.51715,
+          4.839,
           -3.704
         ],
         "metalness": 0,
@@ -10955,14 +11268,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           -0.4,
-          4.51715,
+          4.839,
           -3.6995
         ],
         "color": [
@@ -10981,8 +11294,8 @@
           "text": "ZSC-213A",
           "textFrom": "tagZSC213A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -10992,7 +11305,7 @@
         },
         "offset": [
           -0.4,
-          4.54415,
+          4.87475,
           -3.6978
         ],
         "showParam": "showInstrumentTags"
@@ -11003,8 +11316,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-2.3",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -11014,7 +11327,7 @@
         },
         "offset": [
           -0.4,
-          4.47265,
+          4.779625,
           -3.6978
         ],
         "showParam": "showInstrumentTags"
@@ -11024,11 +11337,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.447125
         },
         "offset": [
           -0.4,
-          4.2744,
+          4.4207125,
           -3.824
         ],
         "rotation": [
@@ -11053,7 +11366,7 @@
         },
         "offset": [
           -0.4,
-          4.35165,
+          4.644275,
           -3.764
         ],
         "rotation": [
@@ -11078,7 +11391,7 @@
         },
         "offset": [
           -0.4,
-          4.39165,
+          4.684275,
           -3.704
         ],
         "rotation": [
@@ -11099,8 +11412,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -11124,8 +11437,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -11150,8 +11463,8 @@
           "text": "ZSC-214A",
           "textFrom": "tagZSC214A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -11161,7 +11474,7 @@
         },
         "offset": [
           0.9,
-          5.7735,
+          5.78225,
           -6.0578
         ],
         "showParam": "showInstrumentTags"
@@ -11172,8 +11485,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-2.4",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -11183,7 +11496,7 @@
         },
         "offset": [
           0.9,
-          5.702,
+          5.687125,
           -6.0578
         ],
         "showParam": "showInstrumentTags"
@@ -11193,11 +11506,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.125275
         },
         "offset": [
           0.9,
-          5.50375,
+          5.4891375,
           -6.184
         ],
         "rotation": [
@@ -11222,7 +11535,7 @@
         },
         "offset": [
           0.9,
-          5.581,
+          5.551775,
           -6.124
         ],
         "rotation": [
@@ -11247,7 +11560,7 @@
         },
         "offset": [
           0.9,
-          5.621,
+          5.591775,
           -6.064
         ],
         "rotation": [
@@ -11268,14 +11581,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           0.75,
-          4.54415,
+          4.8136,
           -3.702
         ],
         "metalness": 0,
@@ -11293,14 +11606,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           0.75,
-          4.54415,
+          4.8136,
           -3.6975
         ],
         "color": [
@@ -11319,8 +11632,8 @@
           "text": "ZSC-215A",
           "textFrom": "tagZSC215A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -11330,7 +11643,7 @@
         },
         "offset": [
           0.75,
-          4.57115,
+          4.84935,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -11341,8 +11654,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-2.5",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -11352,7 +11665,7 @@
         },
         "offset": [
           0.75,
-          4.49965,
+          4.754225,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -11362,11 +11675,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.394725
         },
         "offset": [
           0.75,
-          4.3014,
+          4.4215125,
           -3.822
         ],
         "rotation": [
@@ -11391,7 +11704,7 @@
         },
         "offset": [
           0.75,
-          4.37865,
+          4.618875,
           -3.762
         ],
         "rotation": [
@@ -11416,7 +11729,7 @@
         },
         "offset": [
           0.75,
-          4.41865,
+          4.658875,
           -3.702
         ],
         "rotation": [
@@ -11437,8 +11750,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -11472,8 +11785,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -11498,8 +11811,8 @@
           "text": "LT-201B",
           "textFrom": "tagLT201B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -11509,7 +11822,7 @@
         },
         "offset": [
           4.3,
-          8.507,
+          8.51575,
           -4.0938
         ],
         "showParam": "showInstrumentTags"
@@ -11520,8 +11833,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 AI-1.1",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -11531,7 +11844,7 @@
         },
         "offset": [
           4.3,
-          8.4355,
+          8.420625,
           -4.0938
         ],
         "showParam": "showInstrumentTags"
@@ -11541,11 +11854,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1945
+          "height": 0.165275
         },
         "offset": [
           4.3,
-          8.21725,
+          8.2026375,
           -4.35
         ],
         "rotation": [
@@ -11570,7 +11883,7 @@
         },
         "offset": [
           4.3,
-          8.3145,
+          8.285275,
           -4.225
         ],
         "rotation": [
@@ -11595,7 +11908,7 @@
         },
         "offset": [
           4.3,
-          8.3545,
+          8.325275,
           -4.1
         ],
         "rotation": [
@@ -11616,8 +11929,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -11651,8 +11964,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -11677,8 +11990,8 @@
           "text": "DPT-202B",
           "textFrom": "tagDPT202B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -11688,7 +12001,7 @@
         },
         "offset": [
           4.5,
-          5.527,
+          5.53575,
           -2.9938
         ],
         "showParam": "showInstrumentTags"
@@ -11699,8 +12012,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 AI-1.3",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -11710,7 +12023,7 @@
         },
         "offset": [
           4.5,
-          5.4555,
+          5.440625,
           -2.9938
         ],
         "showParam": "showInstrumentTags"
@@ -11720,11 +12033,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5345
+          "height": 0.505275
         },
         "offset": [
           4.05,
-          5.06725,
+          5.0526375,
           -3.45
         ],
         "rotation": [
@@ -11749,7 +12062,7 @@
         },
         "offset": [
           4.275,
-          5.3345,
+          5.305275,
           -3.45
         ],
         "rotation": [
@@ -11774,7 +12087,7 @@
         },
         "offset": [
           4.5,
-          5.3345,
+          5.305275,
           -3.225
         ],
         "rotation": [
@@ -11799,7 +12112,7 @@
         },
         "offset": [
           4.5,
-          5.3745,
+          5.345275,
           -3
         ],
         "rotation": [
@@ -11820,14 +12133,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           2.26,
-          5.72,
+          5.78945,
           -2.22
         ],
         "metalness": 0,
@@ -11855,14 +12168,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           2.26,
-          5.72,
+          5.78945,
           -2.2155
         ],
         "color": [
@@ -11881,8 +12194,8 @@
           "text": "AIT-203B",
           "textFrom": "tagAIT203B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -11892,7 +12205,7 @@
         },
         "offset": [
           2.26,
-          5.747,
+          5.8252,
           -2.2138
         ],
         "showParam": "showInstrumentTags"
@@ -11903,8 +12216,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 AI-1.5",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -11914,7 +12227,7 @@
         },
         "offset": [
           2.26,
-          5.6755,
+          5.730075,
           -2.2138
         ],
         "showParam": "showInstrumentTags"
@@ -11924,11 +12237,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.4545
+          "height": 0.494725
         },
         "offset": [
           2.26,
-          5.32725,
+          5.3473625,
           -2.37
         ],
         "rotation": [
@@ -11953,7 +12266,7 @@
         },
         "offset": [
           2.26,
-          5.5545,
+          5.594725,
           -2.295
         ],
         "rotation": [
@@ -11978,7 +12291,7 @@
         },
         "offset": [
           2.26,
-          5.5945,
+          5.634725,
           -2.22
         ],
         "rotation": [
@@ -11999,8 +12312,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -12024,8 +12337,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -12050,8 +12363,8 @@
           "text": "ZSC-210B",
           "textFrom": "tagZSC210B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -12061,7 +12374,7 @@
         },
         "offset": [
           3,
-          6.47115,
+          6.4799,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -12072,8 +12385,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-3.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -12083,7 +12396,7 @@
         },
         "offset": [
           3,
-          6.39965,
+          6.384775,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -12093,11 +12406,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.125275
         },
         "offset": [
           3,
-          6.2014,
+          6.1867875,
           -3.822
         ],
         "rotation": [
@@ -12122,7 +12435,7 @@
         },
         "offset": [
           3,
-          6.27865,
+          6.249425,
           -3.762
         ],
         "rotation": [
@@ -12147,7 +12460,7 @@
         },
         "offset": [
           3,
-          6.31865,
+          6.289425,
           -3.702
         ],
         "rotation": [
@@ -12168,8 +12481,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -12193,8 +12506,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -12219,8 +12532,8 @@
           "text": "ZSC-211B",
           "textFrom": "tagZSC211B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -12230,7 +12543,7 @@
         },
         "offset": [
           4.35,
-          4.57115,
+          4.5799,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -12241,8 +12554,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-3.1",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -12252,7 +12565,7 @@
         },
         "offset": [
           4.35,
-          4.49965,
+          4.484775,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -12262,11 +12575,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.125275
         },
         "offset": [
           4.35,
-          4.3014,
+          4.2867875,
           -3.822
         ],
         "rotation": [
@@ -12291,7 +12604,7 @@
         },
         "offset": [
           4.35,
-          4.37865,
+          4.349425,
           -3.762
         ],
         "rotation": [
@@ -12316,7 +12629,7 @@
         },
         "offset": [
           4.35,
-          4.41865,
+          4.389425,
           -3.702
         ],
         "rotation": [
@@ -12337,8 +12650,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -12362,8 +12675,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -12388,8 +12701,8 @@
           "text": "ZSC-212B",
           "textFrom": "tagZSC212B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -12399,7 +12712,7 @@
         },
         "offset": [
           3.15,
-          4.59655,
+          4.6053,
           -3.6938
         ],
         "showParam": "showInstrumentTags"
@@ -12410,8 +12723,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-3.2",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -12421,7 +12734,7 @@
         },
         "offset": [
           3.15,
-          4.52505,
+          4.510175,
           -3.6938
         ],
         "showParam": "showInstrumentTags"
@@ -12431,11 +12744,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.125275
         },
         "offset": [
           3.15,
-          4.3268,
+          4.3121875,
           -3.82
         ],
         "rotation": [
@@ -12460,7 +12773,7 @@
         },
         "offset": [
           3.15,
-          4.40405,
+          4.374825,
           -3.76
         ],
         "rotation": [
@@ -12485,7 +12798,7 @@
         },
         "offset": [
           3.15,
-          4.44405,
+          4.414825,
           -3.7
         ],
         "rotation": [
@@ -12506,14 +12819,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           2.6,
-          4.51715,
+          4.839,
           -3.704
         ],
         "metalness": 0,
@@ -12531,14 +12844,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           2.6,
-          4.51715,
+          4.839,
           -3.6995
         ],
         "color": [
@@ -12557,8 +12870,8 @@
           "text": "ZSC-213B",
           "textFrom": "tagZSC213B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -12568,7 +12881,7 @@
         },
         "offset": [
           2.6,
-          4.54415,
+          4.87475,
           -3.6978
         ],
         "showParam": "showInstrumentTags"
@@ -12579,8 +12892,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-3.3",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -12590,7 +12903,7 @@
         },
         "offset": [
           2.6,
-          4.47265,
+          4.779625,
           -3.6978
         ],
         "showParam": "showInstrumentTags"
@@ -12600,11 +12913,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.447125
         },
         "offset": [
           2.6,
-          4.2744,
+          4.4207125,
           -3.824
         ],
         "rotation": [
@@ -12629,7 +12942,7 @@
         },
         "offset": [
           2.6,
-          4.35165,
+          4.644275,
           -3.764
         ],
         "rotation": [
@@ -12654,7 +12967,7 @@
         },
         "offset": [
           2.6,
-          4.39165,
+          4.684275,
           -3.704
         ],
         "rotation": [
@@ -12675,8 +12988,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -12700,8 +13013,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -12726,8 +13039,8 @@
           "text": "ZSC-214B",
           "textFrom": "tagZSC214B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -12737,7 +13050,7 @@
         },
         "offset": [
           3.9,
-          5.7735,
+          5.78225,
           -6.0578
         ],
         "showParam": "showInstrumentTags"
@@ -12748,8 +13061,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-3.4",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -12759,7 +13072,7 @@
         },
         "offset": [
           3.9,
-          5.702,
+          5.687125,
           -6.0578
         ],
         "showParam": "showInstrumentTags"
@@ -12769,11 +13082,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.125275
         },
         "offset": [
           3.9,
-          5.50375,
+          5.4891375,
           -6.184
         ],
         "rotation": [
@@ -12798,7 +13111,7 @@
         },
         "offset": [
           3.9,
-          5.581,
+          5.551775,
           -6.124
         ],
         "rotation": [
@@ -12823,7 +13136,7 @@
         },
         "offset": [
           3.9,
-          5.621,
+          5.591775,
           -6.064
         ],
         "rotation": [
@@ -12844,14 +13157,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           3.75,
-          4.54415,
+          4.8136,
           -3.702
         ],
         "metalness": 0,
@@ -12869,14 +13182,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           3.75,
-          4.54415,
+          4.8136,
           -3.6975
         ],
         "color": [
@@ -12895,8 +13208,8 @@
           "text": "ZSC-215B",
           "textFrom": "tagZSC215B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -12906,7 +13219,7 @@
         },
         "offset": [
           3.75,
-          4.57115,
+          4.84935,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -12917,8 +13230,8 @@
           "kind": "label",
           "text": "PLC-02 · RIO-02 DI-3.5",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -12928,7 +13241,7 @@
         },
         "offset": [
           3.75,
-          4.49965,
+          4.754225,
           -3.6958
         ],
         "showParam": "showInstrumentTags"
@@ -12938,11 +13251,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.1545
+          "height": 0.394725
         },
         "offset": [
           3.75,
-          4.3014,
+          4.4215125,
           -3.822
         ],
         "rotation": [
@@ -12967,7 +13280,7 @@
         },
         "offset": [
           3.75,
-          4.37865,
+          4.618875,
           -3.762
         ],
         "rotation": [
@@ -12992,7 +13305,7 @@
         },
         "offset": [
           3.75,
-          4.41865,
+          4.658875,
           -3.702
         ],
         "rotation": [
@@ -13013,8 +13326,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -13048,8 +13361,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -13074,8 +13387,8 @@
           "text": "FT-204",
           "textFrom": "tagFT204",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -13085,7 +13398,7 @@
         },
         "offset": [
           1.7,
-          4.777,
+          4.78575,
           0.99035
         ],
         "showParam": "showInstrumentTags"
@@ -13096,8 +13409,8 @@
           "kind": "label",
           "text": "PLC-02 AI-4.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -13107,7 +13420,7 @@
         },
         "offset": [
           1.7,
-          4.7055,
+          4.690625,
           0.99035
         ],
         "showParam": "showInstrumentTags"
@@ -13117,11 +13430,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2145
+          "height": 0.185275
         },
         "offset": [
           1.7,
-          4.47725,
+          4.4626375,
           0.88415
         ],
         "rotation": [
@@ -13146,7 +13459,7 @@
         },
         "offset": [
           1.7,
-          4.5845,
+          4.555275,
           0.93415
         ],
         "rotation": [
@@ -13171,7 +13484,7 @@
         },
         "offset": [
           1.7,
-          4.6245,
+          4.595275,
           0.98415
         ],
         "rotation": [
@@ -13192,8 +13505,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -13227,8 +13540,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -13253,8 +13566,8 @@
           "text": "PT-205",
           "textFrom": "tagPT205",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -13264,7 +13577,7 @@
         },
         "offset": [
           -2.55,
-          3.377,
+          3.38575,
           1.1062
         ],
         "showParam": "showInstrumentTags"
@@ -13275,8 +13588,8 @@
           "kind": "label",
           "text": "PLC-02 AI-4.1",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -13286,7 +13599,7 @@
         },
         "offset": [
           -2.55,
-          3.3055,
+          3.290625,
           1.1062
         ],
         "showParam": "showInstrumentTags"
@@ -13296,11 +13609,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.0645
+          "height": 0.035275
         },
         "offset": [
           -2,
-          3.15225,
+          3.1376375,
           0.95715
         ],
         "rotation": [
@@ -13325,7 +13638,7 @@
         },
         "offset": [
           -2.275,
-          3.1845,
+          3.155275,
           0.95715
         ],
         "rotation": [
@@ -13350,7 +13663,7 @@
         },
         "offset": [
           -2.55,
-          3.1845,
+          3.155275,
           1.028575
         ],
         "rotation": [
@@ -13375,7 +13688,7 @@
         },
         "offset": [
           -2.55,
-          3.2245,
+          3.195275,
           1.1
         ],
         "rotation": [
@@ -13396,8 +13709,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -13431,8 +13744,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -13457,8 +13770,8 @@
           "text": "PT-206",
           "textFrom": "tagPT206",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -13468,7 +13781,7 @@
         },
         "offset": [
           -3.93,
-          1.627,
+          1.63575,
           2.4062
         ],
         "showParam": "showInstrumentTags"
@@ -13479,8 +13792,8 @@
           "kind": "label",
           "text": "PLC-02 AI-4.2",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -13490,7 +13803,7 @@
         },
         "offset": [
           -3.93,
-          1.5555,
+          1.540625,
           2.4062
         ],
         "showParam": "showInstrumentTags"
@@ -13500,11 +13813,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2145
+          "height": 0.185275
         },
         "offset": [
           -3.48,
-          1.32725,
+          1.3126375,
           2.15
         ],
         "rotation": [
@@ -13529,7 +13842,7 @@
         },
         "offset": [
           -3.705,
-          1.4345,
+          1.405275,
           2.15
         ],
         "rotation": [
@@ -13554,7 +13867,7 @@
         },
         "offset": [
           -3.93,
-          1.4345,
+          1.405275,
           2.275
         ],
         "rotation": [
@@ -13579,7 +13892,7 @@
         },
         "offset": [
           -3.93,
-          1.4745,
+          1.445275,
           2.4
         ],
         "rotation": [
@@ -13600,8 +13913,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.732,
-            0.171,
+            0.9882,
+            0.22945,
             0.008
           ]
         },
@@ -13635,8 +13948,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.7,
-            0.139,
+            0.945,
+            0.18625,
             0.002
           ]
         },
@@ -13661,8 +13974,8 @@
           "text": "VT-203",
           "textFrom": "tagVT203",
           "size": [
-            0.7,
-            0.085
+            0.945,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -13672,7 +13985,7 @@
         },
         "offset": [
           4.80221818,
-          1.37240909,
+          1.38115909,
           2.4562
         ],
         "showParam": "showInstrumentTags"
@@ -13683,8 +13996,8 @@
           "kind": "label",
           "text": "PLC-02 AI-5.0/5.1",
           "size": [
-            0.7,
-            0.05
+            0.945,
+            0.0675
           ],
           "color": [
             0.18,
@@ -13694,7 +14007,7 @@
         },
         "offset": [
           4.80221818,
-          1.30090909,
+          1.28603409,
           2.4562
         ],
         "showParam": "showInstrumentTags"
@@ -13704,11 +14017,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           5.15221818,
-          0.91765909,
+          0.90304659,
           2
         ],
         "rotation": [
@@ -13733,7 +14046,7 @@
         },
         "offset": [
           4.97721818,
-          1.17990909,
+          1.15068409,
           2
         ],
         "rotation": [
@@ -13758,7 +14071,7 @@
         },
         "offset": [
           4.80221818,
-          1.17990909,
+          1.15068409,
           2.225
         ],
         "rotation": [
@@ -13783,7 +14096,7 @@
         },
         "offset": [
           4.80221818,
-          1.21990909,
+          1.19068409,
           2.45
         ],
         "rotation": [
@@ -13804,14 +14117,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           5.15221818,
-          1.47995455,
+          1.62995455,
           2.54272727
         ],
         "metalness": 0,
@@ -13839,14 +14152,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           5.15221818,
-          1.47995455,
+          1.62995455,
           2.54722727
         ],
         "color": [
@@ -13865,8 +14178,8 @@
           "text": "TT-203",
           "textFrom": "tagTT203",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -13876,7 +14189,7 @@
         },
         "offset": [
           5.15221818,
-          1.50695455,
+          1.66570455,
           2.54892727
         ],
         "showParam": "showInstrumentTags"
@@ -13887,8 +14200,8 @@
           "kind": "label",
           "text": "PLC-02 AI-5.2",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -13898,7 +14211,7 @@
         },
         "offset": [
           5.15221818,
-          1.43545455,
+          1.57057955,
           2.54892727
         ],
         "showParam": "showInstrumentTags"
@@ -13908,11 +14221,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.7245
+          "height": 0.845275
         },
         "offset": [
           5.15221818,
-          0.95220455,
+          1.01259205,
           2.09272727
         ],
         "rotation": [
@@ -13937,7 +14250,7 @@
         },
         "offset": [
           5.15221818,
-          1.31445455,
+          1.43522955,
           2.31772727
         ],
         "rotation": [
@@ -13962,7 +14275,7 @@
         },
         "offset": [
           5.15221818,
-          1.35445455,
+          1.47522955,
           2.54272727
         ],
         "rotation": [
@@ -13983,8 +14296,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.652,
-            0.171,
+            0.8802,
+            0.22945,
             0.008
           ]
         },
@@ -14018,8 +14331,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.62,
-            0.139,
+            0.837,
+            0.18625,
             0.002
           ]
         },
@@ -14044,8 +14357,8 @@
           "text": "IT-203",
           "textFrom": "tagIT203",
           "size": [
-            0.62,
-            0.085
+            0.8370000000000001,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -14055,7 +14368,7 @@
         },
         "offset": [
           6.09767273,
-          1.52513636,
+          1.53388636,
           2.4562
         ],
         "showParam": "showInstrumentTags"
@@ -14066,8 +14379,8 @@
           "kind": "label",
           "text": "PLC-02 AI-4.3 (MCC CT)/2.0",
           "size": [
-            0.62,
-            0.05
+            0.8370000000000001,
+            0.0675
           ],
           "color": [
             0.18,
@@ -14077,7 +14390,7 @@
         },
         "offset": [
           6.09767273,
-          1.45363636,
+          1.43876136,
           2.4562
         ],
         "showParam": "showInstrumentTags"
@@ -14087,11 +14400,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           5.69767273,
-          1.07038636,
+          1.05577386,
           2
         ],
         "rotation": [
@@ -14116,7 +14429,7 @@
         },
         "offset": [
           5.89767273,
-          1.33263636,
+          1.30341136,
           2
         ],
         "rotation": [
@@ -14141,7 +14454,7 @@
         },
         "offset": [
           6.09767273,
-          1.33263636,
+          1.30341136,
           2.225
         ],
         "rotation": [
@@ -14166,7 +14479,7 @@
         },
         "offset": [
           6.09767273,
-          1.37263636,
+          1.34341136,
           2.45
         ],
         "rotation": [
@@ -14187,8 +14500,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.732,
-            0.171,
+            0.9882,
+            0.22945,
             0.008
           ]
         },
@@ -14222,8 +14535,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.7,
-            0.139,
+            0.945,
+            0.18625,
             0.002
           ]
         },
@@ -14248,8 +14561,8 @@
           "text": "VT-204",
           "textFrom": "tagVT204",
           "size": [
-            0.7,
-            0.085
+            0.945,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -14259,7 +14572,7 @@
         },
         "offset": [
           -2.35,
-          2.027,
+          2.03575,
           3.3162
         ],
         "showParam": "showInstrumentTags"
@@ -14270,8 +14583,8 @@
           "kind": "label",
           "text": "PLC-02 AI-5.3/5.4",
           "size": [
-            0.7,
-            0.05
+            0.945,
+            0.0675
           ],
           "color": [
             0.18,
@@ -14281,7 +14594,7 @@
         },
         "offset": [
           -2.35,
-          1.9555,
+          1.940625,
           3.3162
         ],
         "showParam": "showInstrumentTags"
@@ -14291,11 +14604,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           -2,
-          1.57225,
+          1.5576375,
           2.86
         ],
         "rotation": [
@@ -14320,7 +14633,7 @@
         },
         "offset": [
           -2.175,
-          1.8345,
+          1.805275,
           2.86
         ],
         "rotation": [
@@ -14345,7 +14658,7 @@
         },
         "offset": [
           -2.35,
-          1.8345,
+          1.805275,
           3.085
         ],
         "rotation": [
@@ -14370,7 +14683,7 @@
         },
         "offset": [
           -2.35,
-          1.8745,
+          1.845275,
           3.31
         ],
         "rotation": [
@@ -14391,14 +14704,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           -2.35,
-          2.2,
+          2.35,
           3.31
         ],
         "metalness": 0,
@@ -14426,14 +14739,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           -2.35,
-          2.2,
+          2.35,
           3.3145
         ],
         "color": [
@@ -14452,8 +14765,8 @@
           "text": "TT-204",
           "textFrom": "tagTT204",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -14463,7 +14776,7 @@
         },
         "offset": [
           -2.35,
-          2.227,
+          2.38575,
           3.3162
         ],
         "showParam": "showInstrumentTags"
@@ -14474,8 +14787,8 @@
           "kind": "label",
           "text": "PLC-02 AI-5.5",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -14485,7 +14798,7 @@
         },
         "offset": [
           -2.35,
-          2.1555,
+          2.290625,
           3.3162
         ],
         "showParam": "showInstrumentTags"
@@ -14495,11 +14808,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.7245
+          "height": 0.845275
         },
         "offset": [
           -2.35,
-          1.67225,
+          1.7326375,
           2.86
         ],
         "rotation": [
@@ -14524,7 +14837,7 @@
         },
         "offset": [
           -2.35,
-          2.0345,
+          2.155275,
           3.085
         ],
         "rotation": [
@@ -14549,7 +14862,7 @@
         },
         "offset": [
           -2.35,
-          2.0745,
+          2.195275,
           3.31
         ],
         "rotation": [
@@ -14570,14 +14883,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.652,
-            0.171,
+            0.8802,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           -2.45,
-          2,
+          2.61945,
           3.31
         ],
         "metalness": 0,
@@ -14605,14 +14918,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.62,
-            0.139,
+            0.837,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           -2.45,
-          2,
+          2.61945,
           3.3145
         ],
         "color": [
@@ -14631,8 +14944,8 @@
           "text": "IT-204",
           "textFrom": "tagIT204",
           "size": [
-            0.62,
-            0.085
+            0.8370000000000001,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -14642,7 +14955,7 @@
         },
         "offset": [
           -2.45,
-          2.027,
+          2.6552,
           3.3162
         ],
         "showParam": "showInstrumentTags"
@@ -14653,8 +14966,8 @@
           "kind": "label",
           "text": "PLC-02 AI-4.4 (MCC CT)/2.1",
           "size": [
-            0.62,
-            0.05
+            0.8370000000000001,
+            0.0675
           ],
           "color": [
             0.18,
@@ -14664,7 +14977,7 @@
         },
         "offset": [
           -2.45,
-          1.9555,
+          2.560075,
           3.3162
         ],
         "showParam": "showInstrumentTags"
@@ -14674,11 +14987,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 1.114725
         },
         "offset": [
           -2.85,
-          1.57225,
+          1.8673625,
           2.86
         ],
         "rotation": [
@@ -14703,7 +15016,7 @@
         },
         "offset": [
           -2.65,
-          1.8345,
+          2.424725,
           2.86
         ],
         "rotation": [
@@ -14728,7 +15041,7 @@
         },
         "offset": [
           -2.45,
-          1.8345,
+          2.424725,
           3.085
         ],
         "rotation": [
@@ -14753,7 +15066,7 @@
         },
         "offset": [
           -2.45,
-          1.8745,
+          2.464725,
           3.31
         ],
         "rotation": [
@@ -14774,14 +15087,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           5.0204,
-          1.4235,
+          1.89940455,
           2.515
         ],
         "metalness": 0,
@@ -14799,14 +15112,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           5.0204,
-          1.4235,
+          1.89940455,
           2.5195
         ],
         "color": [
@@ -14825,8 +15138,8 @@
           "text": "PI-203",
           "textFrom": "tagPI203",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -14836,7 +15149,7 @@
         },
         "offset": [
           5.0204,
-          1.4505,
+          1.93515455,
           2.5212
         ],
         "showParam": "showInstrumentTags"
@@ -14847,8 +15160,8 @@
           "kind": "label",
           "text": "local gauge · not wired",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -14858,7 +15171,7 @@
         },
         "offset": [
           5.0204,
-          1.379,
+          1.84002955,
           2.5212
         ],
         "showParam": "showInstrumentTags"
@@ -14868,11 +15181,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2745
+          "height": 0.72117955
         },
         "offset": [
           4.7704,
-          1.12075,
+          1.34408978,
           2.165
         ],
         "rotation": [
@@ -14897,7 +15210,7 @@
         },
         "offset": [
           4.8954,
-          1.258,
+          1.70467955,
           2.165
         ],
         "rotation": [
@@ -14922,7 +15235,7 @@
         },
         "offset": [
           5.0204,
-          1.258,
+          1.70467955,
           2.34
         ],
         "rotation": [
@@ -14947,7 +15260,7 @@
         },
         "offset": [
           5.0204,
-          1.298,
+          1.74467955,
           2.515
         ],
         "rotation": [
@@ -14968,8 +15281,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -14993,8 +15306,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -15019,8 +15332,8 @@
           "text": "PI-204",
           "textFrom": "tagPI204",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -15030,7 +15343,7 @@
         },
         "offset": [
           -1.75,
-          4.007,
+          4.01575,
           1.11335
         ],
         "showParam": "showInstrumentTags"
@@ -15041,8 +15354,8 @@
           "kind": "label",
           "text": "local gauge · not wired",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -15052,7 +15365,7 @@
         },
         "offset": [
           -1.75,
-          3.9355,
+          3.920625,
           1.11335
         ],
         "showParam": "showInstrumentTags"
@@ -15062,11 +15375,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2745
+          "height": 0.245275
         },
         "offset": [
           -2,
-          3.67725,
+          3.6626375,
           0.75715
         ],
         "rotation": [
@@ -15091,7 +15404,7 @@
         },
         "offset": [
           -1.875,
-          3.8145,
+          3.785275,
           0.75715
         ],
         "rotation": [
@@ -15116,7 +15429,7 @@
         },
         "offset": [
           -1.75,
-          3.8145,
+          3.785275,
           0.93215
         ],
         "rotation": [
@@ -15141,7 +15454,7 @@
         },
         "offset": [
           -1.75,
-          3.8545,
+          3.825275,
           1.10715
         ],
         "rotation": [
@@ -15162,8 +15475,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -15197,8 +15510,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -15223,8 +15536,8 @@
           "text": "LT-301",
           "textFrom": "tagLT301",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -15234,7 +15547,7 @@
         },
         "offset": [
           -4.85,
-          4.577,
+          4.58575,
           -0.0938
         ],
         "showParam": "showInstrumentTags"
@@ -15245,8 +15558,8 @@
           "kind": "label",
           "text": "PLC-03 AI-4.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -15256,7 +15569,7 @@
         },
         "offset": [
           -4.85,
-          4.5055,
+          4.490625,
           -0.0938
         ],
         "showParam": "showInstrumentTags"
@@ -15266,11 +15579,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.3345
+          "height": 0.305275
         },
         "offset": [
           -4.4,
-          4.21725,
+          4.2026375,
           -0.25
         ],
         "rotation": [
@@ -15295,7 +15608,7 @@
         },
         "offset": [
           -4.625,
-          4.3845,
+          4.355275,
           -0.25
         ],
         "rotation": [
@@ -15320,7 +15633,7 @@
         },
         "offset": [
           -4.85,
-          4.3845,
+          4.355275,
           -0.175
         ],
         "rotation": [
@@ -15345,7 +15658,7 @@
         },
         "offset": [
           -4.85,
-          4.4245,
+          4.395275,
           -0.1
         ],
         "rotation": [
@@ -15366,8 +15679,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.692,
-            0.171,
+            0.9342,
+            0.22945,
             0.008
           ]
         },
@@ -15391,8 +15704,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.66,
-            0.139,
+            0.891,
+            0.18625,
             0.002
           ]
         },
@@ -15417,8 +15730,8 @@
           "text": "LSHH-301",
           "textFrom": "tagLSHH301",
           "size": [
-            0.66,
-            0.085
+            0.8910000000000001,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -15428,7 +15741,7 @@
         },
         "offset": [
           -3.8,
-          4.877,
+          4.88575,
           -0.0438
         ],
         "showParam": "showInstrumentTags"
@@ -15439,8 +15752,8 @@
           "kind": "label",
           "text": "PLC-03 DI-2.0 · PLC-01 DI-2.7",
           "size": [
-            0.66,
-            0.05
+            0.8910000000000001,
+            0.0675
           ],
           "color": [
             0.18,
@@ -15450,7 +15763,7 @@
         },
         "offset": [
           -3.8,
-          4.8055,
+          4.790625,
           -0.0438
         ],
         "showParam": "showInstrumentTags"
@@ -15460,11 +15773,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.7045
+          "height": 0.675275
         },
         "offset": [
           -3.8,
-          4.33225,
+          4.3176375,
           -0.25
         ],
         "rotation": [
@@ -15489,7 +15802,7 @@
         },
         "offset": [
           -3.8,
-          4.6845,
+          4.655275,
           -0.15
         ],
         "rotation": [
@@ -15514,7 +15827,7 @@
         },
         "offset": [
           -3.8,
-          4.7245,
+          4.695275,
           -0.05
         ],
         "rotation": [
@@ -15535,8 +15848,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.692,
-            0.171,
+            0.9342,
+            0.22945,
             0.008
           ]
         },
@@ -15560,8 +15873,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.66,
-            0.139,
+            0.891,
+            0.18625,
             0.002
           ]
         },
@@ -15586,8 +15899,8 @@
           "text": "LSLL-301",
           "textFrom": "tagLSLL301",
           "size": [
-            0.66,
-            0.085
+            0.8910000000000001,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -15597,7 +15910,7 @@
         },
         "offset": [
           -2.75,
-          4.377,
+          4.38575,
           -0.0438
         ],
         "showParam": "showInstrumentTags"
@@ -15608,8 +15921,8 @@
           "kind": "label",
           "text": "PLC-03 DI-2.1 · PLC-02 DI-2.2",
           "size": [
-            0.66,
-            0.05
+            0.8910000000000001,
+            0.0675
           ],
           "color": [
             0.18,
@@ -15619,7 +15932,7 @@
         },
         "offset": [
           -2.75,
-          4.3055,
+          4.290625,
           -0.0438
         ],
         "showParam": "showInstrumentTags"
@@ -15629,11 +15942,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2045
+          "height": 0.175275
         },
         "offset": [
           -3.2,
-          4.08225,
+          4.0676375,
           -0.25
         ],
         "rotation": [
@@ -15658,7 +15971,7 @@
         },
         "offset": [
           -2.975,
-          4.1845,
+          4.155275,
           -0.25
         ],
         "rotation": [
@@ -15683,7 +15996,7 @@
         },
         "offset": [
           -2.75,
-          4.1845,
+          4.155275,
           -0.15
         ],
         "rotation": [
@@ -15708,7 +16021,7 @@
         },
         "offset": [
           -2.75,
-          4.2245,
+          4.195275,
           -0.05
         ],
         "rotation": [
@@ -15729,8 +16042,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -15764,8 +16077,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -15790,8 +16103,8 @@
           "text": "FT-301",
           "textFrom": "tagFT301",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -15801,7 +16114,7 @@
         },
         "offset": [
           0,
-          5.01115,
+          5.0199,
           -2.8938
         ],
         "showParam": "showInstrumentTags"
@@ -15812,8 +16125,8 @@
           "kind": "label",
           "text": "PLC-03 AI-4.1",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -15823,7 +16136,7 @@
         },
         "offset": [
           0,
-          4.93965,
+          4.924775,
           -2.8938
         ],
         "showParam": "showInstrumentTags"
@@ -15833,11 +16146,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2145
+          "height": 0.185275
         },
         "offset": [
           0,
-          4.7114,
+          4.6967875,
           -3
         ],
         "rotation": [
@@ -15862,7 +16175,7 @@
         },
         "offset": [
           0,
-          4.81865,
+          4.789425,
           -2.95
         ],
         "rotation": [
@@ -15887,7 +16200,7 @@
         },
         "offset": [
           0,
-          4.85865,
+          4.829425,
           -2.9
         ],
         "rotation": [
@@ -15908,8 +16221,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -15943,8 +16256,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -15969,8 +16282,8 @@
           "text": "AIT-401",
           "textFrom": "tagAIT401",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -15980,7 +16293,7 @@
         },
         "offset": [
           -0.4,
-          5.627,
+          5.63575,
           -7.3938
         ],
         "showParam": "showInstrumentTags"
@@ -15991,8 +16304,8 @@
           "kind": "label",
           "text": "PLC-03 · RIO-03 AI-1.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -16002,7 +16315,7 @@
         },
         "offset": [
           -0.4,
-          5.5555,
+          5.540625,
           -7.3938
         ],
         "showParam": "showInstrumentTags"
@@ -16012,11 +16325,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.3345
+          "height": 0.305275
         },
         "offset": [
           -0.4,
-          5.26725,
+          5.2526375,
           -7.5
         ],
         "rotation": [
@@ -16041,7 +16354,7 @@
         },
         "offset": [
           -0.4,
-          5.4345,
+          5.405275,
           -7.45
         ],
         "rotation": [
@@ -16066,7 +16379,7 @@
         },
         "offset": [
           -0.4,
-          5.4745,
+          5.445275,
           -7.4
         ],
         "rotation": [
@@ -16087,8 +16400,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -16122,8 +16435,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -16148,8 +16461,8 @@
           "text": "AIT-402",
           "textFrom": "tagAIT402",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -16159,7 +16472,7 @@
         },
         "offset": [
           12.84,
-          1.977,
+          1.98575,
           -1.7938
         ],
         "showParam": "showInstrumentTags"
@@ -16170,8 +16483,8 @@
           "kind": "label",
           "text": "PLC-03 · RIO-03 AI-1.1",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -16181,7 +16494,7 @@
         },
         "offset": [
           12.84,
-          1.9055,
+          1.890625,
           -1.7938
         ],
         "showParam": "showInstrumentTags"
@@ -16191,11 +16504,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2845
+          "height": 0.255275
         },
         "offset": [
           12.84,
-          1.64225,
+          1.6276375,
           -1.9
         ],
         "rotation": [
@@ -16220,7 +16533,7 @@
         },
         "offset": [
           12.84,
-          1.7845,
+          1.755275,
           -1.85
         ],
         "rotation": [
@@ -16245,7 +16558,7 @@
         },
         "offset": [
           12.84,
-          1.8245,
+          1.795275,
           -1.8
         ],
         "rotation": [
@@ -16266,8 +16579,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -16301,8 +16614,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -16327,8 +16640,8 @@
           "text": "AIT-403",
           "textFrom": "tagAIT403",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -16338,7 +16651,7 @@
         },
         "offset": [
           13.16,
-          2.227,
+          2.23575,
           -1.7938
         ],
         "showParam": "showInstrumentTags"
@@ -16349,8 +16662,8 @@
           "kind": "label",
           "text": "PLC-03 · RIO-03 AI-1.2",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -16360,7 +16673,7 @@
         },
         "offset": [
           13.16,
-          2.1555,
+          2.140625,
           -1.7938
         ],
         "showParam": "showInstrumentTags"
@@ -16370,11 +16683,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5345
+          "height": 0.505275
         },
         "offset": [
           13.16,
-          1.76725,
+          1.7526375,
           -1.9
         ],
         "rotation": [
@@ -16399,7 +16712,7 @@
         },
         "offset": [
           13.16,
-          2.0345,
+          2.005275,
           -1.85
         ],
         "rotation": [
@@ -16424,7 +16737,7 @@
         },
         "offset": [
           13.16,
-          2.0745,
+          2.045275,
           -1.8
         ],
         "rotation": [
@@ -16445,8 +16758,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -16480,8 +16793,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -16506,8 +16819,8 @@
           "text": "LT-401",
           "textFrom": "tagLT401",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -16517,7 +16830,7 @@
         },
         "offset": [
           13.86,
-          1.657,
+          1.66575,
           6.3062
         ],
         "showParam": "showInstrumentTags"
@@ -16528,8 +16841,8 @@
           "kind": "label",
           "text": "PLC-03 · RIO-03 AI-1.3",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -16539,7 +16852,7 @@
         },
         "offset": [
           13.86,
-          1.5855,
+          1.570625,
           6.3062
         ],
         "showParam": "showInstrumentTags"
@@ -16549,11 +16862,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2845
+          "height": 0.255275
         },
         "offset": [
           13.86,
-          1.32225,
+          1.3076375,
           6.1
         ],
         "rotation": [
@@ -16578,7 +16891,7 @@
         },
         "offset": [
           13.86,
-          1.4645,
+          1.435275,
           6.2
         ],
         "rotation": [
@@ -16603,7 +16916,7 @@
         },
         "offset": [
           13.86,
-          1.5045,
+          1.475275,
           6.3
         ],
         "rotation": [
@@ -16624,8 +16937,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -16649,8 +16962,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -16675,8 +16988,8 @@
           "text": "P-401A",
           "textFrom": "tagP401A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -16686,7 +16999,7 @@
         },
         "offset": [
           11.95,
-          1.677,
+          1.68575,
           5.1562
         ],
         "showParam": "showInstrumentTags"
@@ -16697,8 +17010,8 @@
           "kind": "label",
           "text": "PLC-03 · RIO-03 DI-2.0",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -16708,7 +17021,7 @@
         },
         "offset": [
           11.95,
-          1.6055,
+          1.590625,
           5.1562
         ],
         "showParam": "showInstrumentTags"
@@ -16718,11 +17031,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.4345
+          "height": 0.405275
         },
         "offset": [
           12.4,
-          1.26725,
+          1.2526375,
           5.4
         ],
         "rotation": [
@@ -16747,7 +17060,7 @@
         },
         "offset": [
           12.175,
-          1.4845,
+          1.455275,
           5.4
         ],
         "rotation": [
@@ -16772,7 +17085,7 @@
         },
         "offset": [
           11.95,
-          1.4845,
+          1.455275,
           5.275
         ],
         "rotation": [
@@ -16797,7 +17110,7 @@
         },
         "offset": [
           11.95,
-          1.5245,
+          1.495275,
           5.15
         ],
         "rotation": [
@@ -16818,8 +17131,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -16843,8 +17156,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -16869,8 +17182,8 @@
           "text": "P-401B",
           "textFrom": "tagP401B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -16880,7 +17193,7 @@
         },
         "offset": [
           11.95,
-          1.677,
+          1.68575,
           6.8562
         ],
         "showParam": "showInstrumentTags"
@@ -16891,8 +17204,8 @@
           "kind": "label",
           "text": "PLC-03 · RIO-03 DI-2.1",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -16902,7 +17215,7 @@
         },
         "offset": [
           11.95,
-          1.6055,
+          1.590625,
           6.8562
         ],
         "showParam": "showInstrumentTags"
@@ -16912,11 +17225,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.4345
+          "height": 0.405275
         },
         "offset": [
           12.4,
-          1.26725,
+          1.2526375,
           6.6
         ],
         "rotation": [
@@ -16941,7 +17254,7 @@
         },
         "offset": [
           12.175,
-          1.4845,
+          1.455275,
           6.6
         ],
         "rotation": [
@@ -16966,7 +17279,7 @@
         },
         "offset": [
           11.95,
-          1.4845,
+          1.455275,
           6.725
         ],
         "rotation": [
@@ -16991,7 +17304,7 @@
         },
         "offset": [
           11.95,
-          1.5245,
+          1.495275,
           6.85
         ],
         "rotation": [
@@ -17012,8 +17325,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -17047,8 +17360,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -17073,8 +17386,8 @@
           "text": "PT-501",
           "textFrom": "tagPT501",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -17084,7 +17397,7 @@
         },
         "offset": [
           12.6,
-          1.86115,
+          1.8699,
           -5.4438
         ],
         "showParam": "showInstrumentTags"
@@ -17095,8 +17408,8 @@
           "kind": "label",
           "text": "PLC-03 AI-4.2",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -17106,7 +17419,7 @@
         },
         "offset": [
           12.6,
-          1.78965,
+          1.774775,
           -5.4438
         ],
         "showParam": "showInstrumentTags"
@@ -17116,11 +17429,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2245
+          "height": 0.195275
         },
         "offset": [
           12.6,
-          1.5564,
+          1.5417875,
           -5.6
         ],
         "rotation": [
@@ -17145,7 +17458,7 @@
         },
         "offset": [
           12.6,
-          1.66865,
+          1.639425,
           -5.525
         ],
         "rotation": [
@@ -17170,7 +17483,7 @@
         },
         "offset": [
           12.6,
-          1.70865,
+          1.679425,
           -5.45
         ],
         "rotation": [
@@ -17191,8 +17504,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
@@ -17226,8 +17539,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
@@ -17252,8 +17565,8 @@
           "text": "FT-502",
           "textFrom": "tagFT502",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -17263,7 +17576,7 @@
         },
         "offset": [
           14.2,
-          1.81115,
+          1.8199,
           -5.4938
         ],
         "showParam": "showInstrumentTags"
@@ -17274,8 +17587,8 @@
           "kind": "label",
           "text": "PLC-03 AI-4.3",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -17285,7 +17598,7 @@
         },
         "offset": [
           14.2,
-          1.73965,
+          1.724775,
           -5.4938
         ],
         "showParam": "showInstrumentTags"
@@ -17295,11 +17608,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2145
+          "height": 0.185275
         },
         "offset": [
           14.2,
-          1.5114,
+          1.4967875,
           -5.6
         ],
         "rotation": [
@@ -17324,7 +17637,7 @@
         },
         "offset": [
           14.2,
-          1.61865,
+          1.589425,
           -5.55
         ],
         "rotation": [
@@ -17349,7 +17662,7 @@
         },
         "offset": [
           14.2,
-          1.65865,
+          1.629425,
           -5.5
         ],
         "rotation": [
@@ -17370,8 +17683,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.732,
-            0.171,
+            0.9882,
+            0.22945,
             0.008
           ]
         },
@@ -17405,8 +17718,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.7,
-            0.139,
+            0.945,
+            0.18625,
             0.002
           ]
         },
@@ -17431,8 +17744,8 @@
           "text": "VT-501A",
           "textFrom": "tagVT501A",
           "size": [
-            0.7,
-            0.085
+            0.945,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -17442,7 +17755,7 @@
         },
         "offset": [
           9.09823636,
-          1.45531818,
+          1.46406818,
           -6.1438
         ],
         "showParam": "showInstrumentTags"
@@ -17453,8 +17766,8 @@
           "kind": "label",
           "text": "PLC-03 AI-5.0/5.1",
           "size": [
-            0.7,
-            0.05
+            0.945,
+            0.0675
           ],
           "color": [
             0.18,
@@ -17464,7 +17777,7 @@
         },
         "offset": [
           9.09823636,
-          1.38381818,
+          1.36894318,
           -6.1438
         ],
         "showParam": "showInstrumentTags"
@@ -17474,11 +17787,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           9.44823636,
-          1.00056818,
+          0.98595568,
           -6.6
         ],
         "rotation": [
@@ -17503,7 +17816,7 @@
         },
         "offset": [
           9.27323636,
-          1.26281818,
+          1.23359318,
           -6.6
         ],
         "rotation": [
@@ -17528,7 +17841,7 @@
         },
         "offset": [
           9.09823636,
-          1.26281818,
+          1.23359318,
           -6.375
         ],
         "rotation": [
@@ -17553,7 +17866,7 @@
         },
         "offset": [
           9.09823636,
-          1.30281818,
+          1.27359318,
           -6.15
         ],
         "rotation": [
@@ -17574,14 +17887,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           9.44823636,
-          1.55740909,
+          1.70740909,
           -6.04954545
         ],
         "metalness": 0,
@@ -17609,14 +17922,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           9.44823636,
-          1.55740909,
+          1.70740909,
           -6.04504545
         ],
         "color": [
@@ -17635,8 +17948,8 @@
           "text": "TT-501A",
           "textFrom": "tagTT501A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -17646,7 +17959,7 @@
         },
         "offset": [
           9.44823636,
-          1.58440909,
+          1.74315909,
           -6.04334545
         ],
         "showParam": "showInstrumentTags"
@@ -17657,8 +17970,8 @@
           "kind": "label",
           "text": "PLC-03 AI-5.2",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -17668,7 +17981,7 @@
         },
         "offset": [
           9.44823636,
-          1.51290909,
+          1.64803409,
           -6.04334545
         ],
         "showParam": "showInstrumentTags"
@@ -17678,11 +17991,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.7245
+          "height": 0.845275
         },
         "offset": [
           9.44823636,
-          1.02965909,
+          1.09004659,
           -6.49954545
         ],
         "rotation": [
@@ -17707,7 +18020,7 @@
         },
         "offset": [
           9.44823636,
-          1.39190909,
+          1.51268409,
           -6.27454545
         ],
         "rotation": [
@@ -17732,7 +18045,7 @@
         },
         "offset": [
           9.44823636,
-          1.43190909,
+          1.55268409,
           -6.04954545
         ],
         "rotation": [
@@ -17753,8 +18066,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.652,
-            0.171,
+            0.8802,
+            0.22945,
             0.008
           ]
         },
@@ -17788,8 +18101,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.62,
-            0.139,
+            0.837,
+            0.18625,
             0.002
           ]
         },
@@ -17814,8 +18127,8 @@
           "text": "IT-501A",
           "textFrom": "tagIT501A",
           "size": [
-            0.62,
-            0.085
+            0.8370000000000001,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -17825,7 +18138,7 @@
         },
         "offset": [
           10.43914545,
-          1.62077273,
+          1.62952273,
           -6.1438
         ],
         "showParam": "showInstrumentTags"
@@ -17836,8 +18149,8 @@
           "kind": "label",
           "text": "PLC-03 · VFD-501A PN · PLC-03 DI-2.2/2.4",
           "size": [
-            0.62,
-            0.05
+            0.8370000000000001,
+            0.0675
           ],
           "color": [
             0.18,
@@ -17847,7 +18160,7 @@
         },
         "offset": [
           10.43914545,
-          1.54927273,
+          1.53439773,
           -6.1438
         ],
         "showParam": "showInstrumentTags"
@@ -17857,11 +18170,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           10.03914545,
-          1.16602273,
+          1.15141023,
           -6.6
         ],
         "rotation": [
@@ -17886,7 +18199,7 @@
         },
         "offset": [
           10.23914545,
-          1.42827273,
+          1.39904773,
           -6.6
         ],
         "rotation": [
@@ -17911,7 +18224,7 @@
         },
         "offset": [
           10.43914545,
-          1.42827273,
+          1.39904773,
           -6.375
         ],
         "rotation": [
@@ -17936,7 +18249,7 @@
         },
         "offset": [
           10.43914545,
-          1.46827273,
+          1.43904773,
           -6.15
         ],
         "rotation": [
@@ -17957,8 +18270,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.732,
-            0.171,
+            0.9882,
+            0.22945,
             0.008
           ]
         },
@@ -17992,8 +18305,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.7,
-            0.139,
+            0.945,
+            0.18625,
             0.002
           ]
         },
@@ -18018,8 +18331,8 @@
           "text": "VT-501B",
           "textFrom": "tagVT501B",
           "size": [
-            0.7,
-            0.085
+            0.945,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -18029,7 +18342,7 @@
         },
         "offset": [
           9.09823636,
-          1.45531818,
+          1.46406818,
           -3.5438
         ],
         "showParam": "showInstrumentTags"
@@ -18040,8 +18353,8 @@
           "kind": "label",
           "text": "PLC-03 AI-5.3/5.4",
           "size": [
-            0.7,
-            0.05
+            0.945,
+            0.0675
           ],
           "color": [
             0.18,
@@ -18051,7 +18364,7 @@
         },
         "offset": [
           9.09823636,
-          1.38381818,
+          1.36894318,
           -3.5438
         ],
         "showParam": "showInstrumentTags"
@@ -18061,11 +18374,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           9.44823636,
-          1.00056818,
+          0.98595568,
           -4
         ],
         "rotation": [
@@ -18090,7 +18403,7 @@
         },
         "offset": [
           9.27323636,
-          1.26281818,
+          1.23359318,
           -4
         ],
         "rotation": [
@@ -18115,7 +18428,7 @@
         },
         "offset": [
           9.09823636,
-          1.26281818,
+          1.23359318,
           -3.775
         ],
         "rotation": [
@@ -18140,7 +18453,7 @@
         },
         "offset": [
           9.09823636,
-          1.30281818,
+          1.27359318,
           -3.55
         ],
         "rotation": [
@@ -18161,14 +18474,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           9.44823636,
-          1.55740909,
+          1.70740909,
           -3.44954545
         ],
         "metalness": 0,
@@ -18196,14 +18509,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           9.44823636,
-          1.55740909,
+          1.70740909,
           -3.44504545
         ],
         "color": [
@@ -18222,8 +18535,8 @@
           "text": "TT-501B",
           "textFrom": "tagTT501B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -18233,7 +18546,7 @@
         },
         "offset": [
           9.44823636,
-          1.58440909,
+          1.74315909,
           -3.44334545
         ],
         "showParam": "showInstrumentTags"
@@ -18244,8 +18557,8 @@
           "kind": "label",
           "text": "PLC-03 AI-5.5",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -18255,7 +18568,7 @@
         },
         "offset": [
           9.44823636,
-          1.51290909,
+          1.64803409,
           -3.44334545
         ],
         "showParam": "showInstrumentTags"
@@ -18265,11 +18578,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.7245
+          "height": 0.845275
         },
         "offset": [
           9.44823636,
-          1.02965909,
+          1.09004659,
           -3.89954545
         ],
         "rotation": [
@@ -18294,7 +18607,7 @@
         },
         "offset": [
           9.44823636,
-          1.39190909,
+          1.51268409,
           -3.67454545
         ],
         "rotation": [
@@ -18319,7 +18632,7 @@
         },
         "offset": [
           9.44823636,
-          1.43190909,
+          1.55268409,
           -3.44954545
         ],
         "rotation": [
@@ -18340,8 +18653,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.652,
-            0.171,
+            0.8802,
+            0.22945,
             0.008
           ]
         },
@@ -18375,8 +18688,8 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.62,
-            0.139,
+            0.837,
+            0.18625,
             0.002
           ]
         },
@@ -18401,8 +18714,8 @@
           "text": "IT-501B",
           "textFrom": "tagIT501B",
           "size": [
-            0.62,
-            0.085
+            0.8370000000000001,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -18412,7 +18725,7 @@
         },
         "offset": [
           10.43914545,
-          1.62077273,
+          1.62952273,
           -3.5438
         ],
         "showParam": "showInstrumentTags"
@@ -18423,8 +18736,8 @@
           "kind": "label",
           "text": "PLC-03 · VFD-501B PN · PLC-03 DI-2.3/2.5",
           "size": [
-            0.62,
-            0.05
+            0.8370000000000001,
+            0.0675
           ],
           "color": [
             0.18,
@@ -18434,7 +18747,7 @@
         },
         "offset": [
           10.43914545,
-          1.54927273,
+          1.53439773,
           -3.5438
         ],
         "showParam": "showInstrumentTags"
@@ -18444,11 +18757,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.5245
+          "height": 0.495275
         },
         "offset": [
           10.03914545,
-          1.16602273,
+          1.15141023,
           -4
         ],
         "rotation": [
@@ -18473,7 +18786,7 @@
         },
         "offset": [
           10.23914545,
-          1.42827273,
+          1.39904773,
           -4
         ],
         "rotation": [
@@ -18498,7 +18811,7 @@
         },
         "offset": [
           10.43914545,
-          1.42827273,
+          1.39904773,
           -3.775
         ],
         "rotation": [
@@ -18523,7 +18836,7 @@
         },
         "offset": [
           10.43914545,
-          1.46827273,
+          1.43904773,
           -3.55
         ],
         "rotation": [
@@ -18544,14 +18857,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           9.2846,
-          1.6355,
+          1.97685909,
           -6.06585
         ],
         "metalness": 0,
@@ -18569,14 +18882,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           9.2846,
-          1.6355,
+          1.97685909,
           -6.06135
         ],
         "color": [
@@ -18595,8 +18908,8 @@
           "text": "PI-501A",
           "textFrom": "tagPI501A",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -18606,7 +18919,7 @@
         },
         "offset": [
           9.2846,
-          1.6625,
+          2.01260909,
           -6.05965
         ],
         "showParam": "showInstrumentTags"
@@ -18617,8 +18930,8 @@
           "kind": "label",
           "text": "local gauge · not wired",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -18628,7 +18941,7 @@
         },
         "offset": [
           9.2846,
-          1.591,
+          1.91748409,
           -6.05965
         ],
         "showParam": "showInstrumentTags"
@@ -18638,11 +18951,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2745
+          "height": 0.58663409
         },
         "offset": [
           9.0346,
-          1.33275,
+          1.48881705,
           -6.41585
         ],
         "rotation": [
@@ -18667,7 +18980,7 @@
         },
         "offset": [
           9.1596,
-          1.47,
+          1.78213409,
           -6.41585
         ],
         "rotation": [
@@ -18692,7 +19005,7 @@
         },
         "offset": [
           9.2846,
-          1.47,
+          1.78213409,
           -6.24085
         ],
         "rotation": [
@@ -18717,7 +19030,7 @@
         },
         "offset": [
           9.2846,
-          1.51,
+          1.82213409,
           -6.06585
         ],
         "rotation": [
@@ -18738,14 +19051,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.532,
-            0.171,
+            0.7182,
+            0.22945,
             0.008
           ]
         },
         "offset": [
           9.2846,
-          1.6355,
+          1.97685909,
           -3.46585
         ],
         "metalness": 0,
@@ -18763,14 +19076,14 @@
         "shape": {
           "kind": "box",
           "size": [
-            0.5,
-            0.139,
+            0.675,
+            0.18625,
             0.002
           ]
         },
         "offset": [
           9.2846,
-          1.6355,
+          1.97685909,
           -3.46135
         ],
         "color": [
@@ -18789,8 +19102,8 @@
           "text": "PI-501B",
           "textFrom": "tagPI501B",
           "size": [
-            0.5,
-            0.085
+            0.675,
+            0.11475000000000002
           ],
           "color": [
             0.03,
@@ -18800,7 +19113,7 @@
         },
         "offset": [
           9.2846,
-          1.6625,
+          2.01260909,
           -3.45965
         ],
         "showParam": "showInstrumentTags"
@@ -18811,8 +19124,8 @@
           "kind": "label",
           "text": "local gauge · not wired",
           "size": [
-            0.5,
-            0.05
+            0.675,
+            0.0675
           ],
           "color": [
             0.18,
@@ -18822,7 +19135,7 @@
         },
         "offset": [
           9.2846,
-          1.591,
+          1.91748409,
           -3.45965
         ],
         "showParam": "showInstrumentTags"
@@ -18832,11 +19145,11 @@
         "shape": {
           "kind": "cylinder",
           "radius": 0.004,
-          "height": 0.2745
+          "height": 0.58663409
         },
         "offset": [
           9.0346,
-          1.33275,
+          1.48881705,
           -3.81585
         ],
         "rotation": [
@@ -18861,7 +19174,7 @@
         },
         "offset": [
           9.1596,
-          1.47,
+          1.78213409,
           -3.81585
         ],
         "rotation": [
@@ -18886,7 +19199,7 @@
         },
         "offset": [
           9.2846,
-          1.47,
+          1.78213409,
           -3.64085
         ],
         "rotation": [
@@ -18911,7 +19224,7 @@
         },
         "offset": [
           9.2846,
-          1.51,
+          1.82213409,
           -3.46585
         ],
         "rotation": [
@@ -20843,6 +21156,16 @@
       "roughness": 0.55
     },
     {
+      "id": "wwBandViolet",
+      "color": [
+        0.2,
+        0.07,
+        0.36
+      ],
+      "metalness": 0,
+      "roughness": 0.5
+    },
+    {
       "id": "wwGrating",
       "color": [
         0.12,
@@ -21038,6 +21361,11 @@
       "id": "wwEqTexConcrete",
       "mime": "image/webp",
       "file": "assets/831e3ac59665567e144e9669f8922e3acb41198f83797d83d7a40c0ca22cab1b.webp"
+    },
+    {
+      "id": "wwEqActuator",
+      "mime": "model/gltf-binary",
+      "file": "assets/b46ec5916b66b81c6e36ce90611c373685b6c94caa44e935f8ce59453f6de261.glb"
     }
   ]
 }
