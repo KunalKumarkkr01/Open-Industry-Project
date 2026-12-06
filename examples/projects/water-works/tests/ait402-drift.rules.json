@@ -1,5 +1,7 @@
 {
   "rules": [
-    {"name": "CL_IN_SP falls from 3600 to 43200 s", "kind": "fallsBetween", "tag": "PLC03::CL_IN_SP", "t1": 3600, "t2": 43200, "window": 600}
+    {"name": "the analyser is fooled: TRUTH_CL_FINAL at least 0.25 mg/L under AIT402 on [28800,43200] (drift 0.282 at 28800 less the 0.01 calibration and 0.015 3-sigma noise)", "kind": "fractionOfTime", "cond": {"tag": "TRUTH_CL_FINAL", "op": "<=", "value": {"tag": "PLC03::AIT402", "offset": -0.25}}, "minFraction": 1, "from": 28800, "to": 43200},
+    {"name": "the controller is fooled: CL_IN_SP falls 15-50 % from 3600 to 42900 s (fault-free day -8.3 %, normal-24h-5ntu with the same seed; the drift's proportional part alone adds -6.8 %; the 1.0 floor is -47 %)", "kind": "changeBetween", "tag": "PLC03::CL_IN_SP", "t1": 3600, "t2": 42900, "window": 600, "minRel": -0.5, "maxRel": -0.15},
+    {"name": "recovery: AIT402 within 0.05 mg/L of the truth after the drift ends (0.01 calibration, 0.015 3-sigma noise, the analyser lag)", "kind": "fractionOfTime", "cond": [{"tag": "PLC03::AIT402", "op": ">=", "value": {"tag": "TRUTH_CL_FINAL", "offset": -0.05}}, {"tag": "PLC03::AIT402", "op": "<=", "value": {"tag": "TRUTH_CL_FINAL", "offset": 0.05}}], "minFraction": 0.99, "from": 43320}
   ]
 }

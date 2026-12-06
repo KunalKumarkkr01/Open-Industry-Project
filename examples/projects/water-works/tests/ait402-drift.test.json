@@ -1,15 +1,18 @@
 {
-  "name": "AIT402 drifts up 1e-5 mg/L/s: the outer loop lowers CL_IN_SP, the true final chlorine falls (the controller is fooled), no high alarm",
+  "name": "AIT402 drifts up 1e-5 mg/L/s: the outer loop believes the residual is high and lowers CL_IN_SP, so the true final chlorine ends below the fault-free day's (the controller is fooled); no high alarm; recovery after RESET",
   "duration": 50400,
   "inputs": [
     {"at": 43260, "tag": "PLC03::RESET", "value": true},
     {"at": 43261, "tag": "PLC03::RESET", "value": false}
   ],
   "faults": [
-    {"at": 600, "until": 43200, "kind": "sensorDrift", "tag": "PLC03::AIT402", "rate": 0.00001}
+    {"at": 600, "until": 43200, "kind": "sensorDrift", "tag": "PLC03::AIT402", "rate": 1e-05}
   ],
   "checks": [
     {"always": true, "tag": "PLC03::ALM_AIT402_HI", "equals": false},
-    {"always": true, "from": 28800, "until": 43200, "tag": "TRUTH_CL_FINAL", "max": 0.8}
+    {"always": true, "tag": "PLC03::ALM_AIT402_LO", "equals": false},
+    {"at": 43100, "tag": "PLC03::CL_IN_SP", "max": 1.62},
+    {"always": true, "from": 600, "tag": "TRUTH_CL_FINAL", "min": 0.5},
+    {"always": true, "from": 43320, "tag": "PLC03::ALM_AIT402_FAULT", "equals": false}
   ]
 }

@@ -1,7 +1,7 @@
 {
   "rules": [
     {"name": "TX_BW_PERMIT false while LT301 < 45 %", "kind": "whileThen", "when": {"tag": "PLC03::LT301", "op": "<", "value": 45}, "then": {"tag": "PLC03::TX_BW_PERMIT", "op": "==", "value": false}, "from": 1},
-    {"name": "A stays in step 0 or 1 while neither permit has arrived", "kind": "whileThen", "when": [{"tag": "PLC02::RX03_BW_PERMIT", "op": "==", "value": false},{"tag": "PLC02::RX03_BW_PERMIT_URGENT", "op": "==", "value": false}], "then": {"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 1}, "from": 1},
+    {"name": "A leaves step 1 only after the normal permit (A is not urgent: the urgent permit stands from t = 0 at 40 %)", "kind": "order", "first": {"tag": "PLC02::RX03_BW_PERMIT", "op": "==", "value": true}, "then": {"tag": "PLC02::BW_STEP_A", "op": ">=", "value": 2}, "firstOnly": true, "from": 600},
     {"name": "the wash starts within 300 s of the permit", "kind": "order", "first": {"tag": "PLC02::RX03_BW_PERMIT", "op": "==", "value": true}, "then": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 3}, "within": 300, "firstOnly": true, "from": 600},
     {"name": "no flow limit while waiting in step 1: FT101 > 38 and the limit 60", "kind": "whileThen", "when": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 1}, "then": [{"tag": "FT101", "op": ">", "value": 38},{"tag": "PLC02::TX_FLOW_LIMIT", "op": ">=", "value": 59.9}], "from": 700}
   ]

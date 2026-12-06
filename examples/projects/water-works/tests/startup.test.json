@@ -1,6 +1,6 @@
 {
-  "name": "Start-up: every link fresh, no alarm, the §7.6 start state commanded on all three PLCs (bands: docs/wtp3/scenarios-int.md)",
-  "duration": 60,
+  "name": "Start-up (C1): every link fresh, no alarm, the §7.6 start state commanded on all three PLCs at 30 s (bands: docs/wtp3/scenarios-int.md), and steady to 1800 s: FT101 at D(0) +-10 %, PT501 4.0 +-0.2, AIT402 0.8-1.3 at 600 s, CT >= 15, filter levels hold (§10.2)",
+  "duration": 1800,
   "checks": [
     { "always": true, "from": 1, "tag": "ALM_ANY", "equals": false },
     { "always": true, "from": 1, "tag": "PLC02::ALM_ANY", "equals": false },
@@ -60,6 +60,17 @@
     { "at": 30, "tag": "PLC03::P401A_SPEED_SP", "min": 21.0, "max": 22.0 },
     { "at": 30, "tag": "PLC03::TX_PROD_SP", "min": 31.7, "max": 32.7 },
     { "at": 30, "tag": "PLC03::LT301", "min": 74.7, "max": 75.3 },
-    { "at": 30, "tag": "PLC03::LT301_Q", "equals": true }
+    { "at": 30, "tag": "PLC03::LT301_Q", "equals": true },
+    { "at": 600, "tag": "FT101", "min": 29.0, "max": 35.4 },
+    { "at": 600, "tag": "PLC03::PT501", "min": 3.8, "max": 4.2 },
+    { "at": 600, "tag": "PLC03::AIT402", "min": 0.8, "max": 1.3 },
+    { "always": true, "from": 1, "tag": "TRUTH_CT", "min": 15 },
+    { "always": true, "from": 1, "tag": "PLC02::BW_STEP_A", "equals": 0 },
+    { "always": true, "from": 1, "tag": "PLC02::BW_STEP_B", "equals": 0 },
+    { "always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0 },
+    { "always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0 },
+    { "always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0 },
+    { "always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0 },
+    { "always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0 }
   ]
 }

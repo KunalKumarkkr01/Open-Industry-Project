@@ -15,6 +15,6 @@
     {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_F201B_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0},
-    {"always": true, "from": 600, "until": 86400, "tag": "P101A_RUNNING", "equals": true}
+    {"always": true, "from": 60, "tag": "WORKS_STOP", "equals": false}
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "name": "P-501A bearing wear, 12 running hours (A stays duty): HF_HI, VIB_HI and the trip in their wear windows; PT501 within 3.5-4.5 across the changeover",
+  "name": "P-501A bearing wear, 12 running hours (A stays duty): HF_HI, VIB_HI and the trip in their wear windows; PT501 above 2.8 bar through the trip changeover (as p501a-trip) and within 3.5-4.5 outside it",
   "duration": 86400,
   "inputs": [
     {"at": 0, "tag": "SIM_P501A_BEARING_LIFE_H", "value": 12},
@@ -16,7 +16,8 @@
     {"always": true, "from": 60, "until": 36999, "tag": "PLC03::ALM_P501A_TRIP", "equals": false},
     {"eventually": true, "from": 37000, "until": 42000, "tag": "PLC03::ALM_P501A_TRIP", "equals": true},
     {"always": true, "from": 60, "until": 36999, "tag": "PLC03::P501_DUTY_IS_A", "equals": true},
-    {"always": true, "from": 36000, "until": 43000, "tag": "PLC03::PT501", "min": 3.5, "max": 4.5},
+    {"always": true, "from": 600, "tag": "PLC03::PT501", "min": 2.8},
+    {"always": true, "from": 600, "until": 36999, "tag": "PLC03::PT501", "min": 3.5, "max": 4.5},
     {"at": 86000, "tag": "PLC03::P501A_CM_HOLD", "equals": true},
     {"at": 86000, "tag": "PLC03::P501B_RUNNING", "equals": true},
     {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},

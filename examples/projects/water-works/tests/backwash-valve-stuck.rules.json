@@ -4,6 +4,6 @@
     {"name": "A in step 10 from the fault until RESET", "kind": "whileThen", "when": [{"tag": "PLC02::ALM_XV212A_FAIL", "op": "==", "value": true},{"tag": "PLC02::ALM_XV212A_FAIL", "op": "==", "value": 0, "change": 2}], "then": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 10}, "to": 5459},
     {"name": "the intake limit is 36 while A is out", "kind": "whileThen", "when": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 10}, "then": {"tag": "PLC02::TX_FLOW_LIMIT", "op": "<=", "value": 36.01}},
     {"name": "B keeps producing while A is out", "kind": "whileThen", "when": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 10}, "then": [{"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 1},{"tag": "TRUTH_F201B_OUT", "op": ">", "value": 1}]},
-    {"name": "A steps 0 ... 6, 10, then 8, 9, 0 after RESET", "kind": "sequence", "tag": "PLC02::BW_STEP_A", "values": [0,1,2,3,4,5,6,10,8,9,0], "from": 1}
+    {"name": "A steps 4, 5, 6, 10, then 8, 9 after RESET and back in service, waiting (1) with its request kept (§7.3 step 10)", "kind": "sequence", "tag": "PLC02::BW_STEP_A", "values": [4,5,6,10,8,9,1], "from": 940}
   ]
 }

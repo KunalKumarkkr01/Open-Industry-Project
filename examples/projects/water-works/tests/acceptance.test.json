@@ -2,7 +2,7 @@
   "name": "Acceptance (v2-style mix): LT101 break, P-101A wear to its alarms, link 23 lost, P-501A trip; labels and TRUTH_ columns in the 1 Hz CSV",
   "duration": 7200,
   "inputs": [
-    {"at": 0, "tag": "SIM_P101A_BEARING_W0", "value": 0.5},
+    {"at": 0, "tag": "SIM_P101A_BEARING_W0", "value": 0.3},
     {"at": 0, "tag": "SIM_P101A_BEARING_LIFE_H", "value": 0.5},
     {"at": 660, "tag": "RESET", "value": true},
     {"at": 661, "tag": "RESET", "value": false}
@@ -19,8 +19,10 @@
     {"always": true, "from": 60, "until": 599, "tag": "PLC03::ALM_ANY", "equals": false},
     {"always": true, "from": 605, "until": 660, "tag": "XV101_OPEN", "equals": false},
     {"always": true, "from": 662, "tag": "ALM_LT101_FAULT", "equals": false},
-    {"eventually": true, "from": 900, "until": 1000, "tag": "ALM_P101A_HF_HI", "equals": true},
-    {"eventually": true, "from": 1140, "until": 1320, "tag": "ALM_P101A_VIB_HI", "equals": true},
+    {"always": true, "from": 60, "until": 1249, "tag": "ALM_P101A_HF_HI", "equals": false},
+    {"eventually": true, "from": 1250, "until": 1450, "tag": "ALM_P101A_HF_HI", "equals": true},
+    {"always": true, "from": 60, "until": 1849, "tag": "ALM_P101A_VIB_HI", "equals": false},
+    {"eventually": true, "from": 1850, "until": 2030, "tag": "ALM_P101A_VIB_HI", "equals": true},
     {"always": true, "from": 60, "until": 2399, "tag": "PLC02::ALM_LINK23", "equals": false},
     {"eventually": true, "from": 2400, "until": 2407, "tag": "PLC02::ALM_LINK23", "equals": true},
     {"always": true, "from": 3010, "tag": "PLC02::ALM_LINK23", "equals": false},

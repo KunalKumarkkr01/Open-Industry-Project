@@ -1,5 +1,10 @@
 {
   "rules": [
-    {"name": "the intake stops (C-01-2) before the level reaches the 23 % air limit", "kind": "whileThen", "when": {"tag": "LT101", "op": "<", "value": 23}, "then": [{"tag": "P101A_RUNNING", "op": "==", "value": false},{"tag": "P101B_RUNNING", "op": "==", "value": false}], "from": 3600, "to": 7200, "minRows": 0}
+    {"name": "A loses its prime (air 0.3) before the no-flow trip, within 30 s", "kind": "order", "first": {"tag": "TRUTH_P101A_AIR", "op": ">=", "value": 0.3}, "then": {"tag": "ALM_P101_NOFLOW", "op": "==", "value": true}, "within": 30, "firstOnly": true, "from": 600},
+    {"name": "dry running, not wear, raises A's velocity: P101A_VIB_VEL passes 4.0 mm/s only after air is drawn", "kind": "order", "first": {"tag": "TRUTH_P101A_AIR", "op": ">", "value": 0.05}, "then": {"tag": "P101A_VIB_VEL", "op": ">=", "value": 4.0}, "firstOnly": true, "from": 600},
+    {"name": "the magmeter reads low in two-phase flow: FT101 under 25 m3/h before the trip", "kind": "order", "first": {"tag": "FT101", "op": "<", "value": 25}, "then": {"tag": "ALM_P101_NOFLOW", "op": "==", "value": true}, "firstOnly": true, "from": 600},
+    {"name": "TRUTH_P101A_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P101A_HEALTH", "wear": ["TRUTH_P101A_BEARING"], "from": 1},
+    {"name": "TRUTH_P101B_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P101B_HEALTH", "wear": ["TRUTH_P101B_BEARING"], "from": 1},
+    {"name": "the intake restarts only with T-101 above 30 % (C-01-2)", "kind": "atStarts", "anchor": {"tag": "P101B_RUNNING", "op": "==", "value": true}, "offset": 0, "then": {"tag": "LT101", "op": ">=", "value": 30}, "from": 4260}
   ]
 }
