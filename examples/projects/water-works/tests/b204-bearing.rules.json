@@ -1,7 +1,7 @@
 {
   "rules": [
-    {"name": "B204_VIB_HF 120 s into each run rises run to run once w > 0.1", "kind": "risesAcrossStarts", "tag": "PLC02::B204_VIB_HF", "anchor": {"tag": "PLC02::B204_RUNNING", "op": "==", "value": true}, "offset": 120, "window": 60, "from": 21600, "minStarts": 3},
-    {"name": "TRUTH_B204_RUL_H falls only while B204 runs (one second of running hours)", "kind": "changeWhile", "tag": "TRUTH_B204_RUL_H", "when": {"tag": "PLC02::B204_RUNNING", "op": "==", "value": false}, "direction": "flat", "tolerance": 0.0002777777777777778, "from": 1},
+    {"name": "B204_VIB_HF 120 s into each run rises run to run once w > 0.1, up to the run in which it trips (stopped before the sample)", "kind": "risesAcrossStarts", "tag": "PLC02::B204_VIB_HF", "anchor": {"tag": "PLC02::B204_RUNNING", "op": "==", "value": true}, "offset": 120, "window": 60, "from": 21600, "to": 160800, "minStarts": 3},
+    {"name": "TRUTH_B204_RUL_H falls only while B204 runs (one second of running hours), after the enable at 600 s sets it from -1", "kind": "changeWhile", "tag": "TRUTH_B204_RUL_H", "when": {"tag": "PLC02::B204_RUNNING", "op": "==", "value": false}, "direction": "flat", "tolerance": 0.0002777777777777778, "from": 601},
     {"name": "no B204 signature while it is stopped: VIB_HF at most its healthy 0.3 g", "kind": "whileThen", "when": [{"tag": "PLC02::B204_RUNNING", "op": "==", "value": false},{"tag": "PLC02::B204_RUNNING", "op": "==", "value": 0, "change": 5}], "then": {"tag": "PLC02::B204_VIB_HF", "op": "<=", "value": 0.3}, "from": 600},
     {"name": "TRUTH_B204_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_B204_HEALTH", "wear": ["TRUTH_B204_BEARING", "TRUTH_B204_FILTER"], "from": 1},
     {"name": "TRUTH_B204_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_B204_RUL_H", "runh": "TRUTH_B204_RUNH", "tolerance": 0.001, "from": 1}
