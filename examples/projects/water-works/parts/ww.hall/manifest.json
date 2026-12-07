@@ -383,34 +383,34 @@
         ]
       },
       {
-        "name": "signArea0",
+        "name": "signArea0N",
         "shape": {
           "kind": "label",
-          "text": "1  INTAKE",
+          "text": "1",
           "size": [
-            1.32,
-            0.2
+            0.384,
+            0.384
           ],
           "color": [
-            0.03,
-            0.03,
-            0.05
+            0,
+            0.32,
+            0.1
           ]
         },
         "offset": [
-          -12.5,
-          6.18,
-          -1.488
+          -13.3,
+          6.8,
+          -1.174
         ]
       },
       {
-        "name": "signAreaBack0",
+        "name": "signArea0L0",
         "shape": {
           "kind": "label",
-          "text": "1  INTAKE",
+          "text": "INTAKE",
           "size": [
-            1.32,
-            0.2
+            1.42,
+            0.3312
           ],
           "color": [
             0.03,
@@ -419,9 +419,30 @@
           ]
         },
         "offset": [
-          -12.5,
-          6.18,
-          -1.512
+          -12.23,
+          6.8,
+          -1.174
+        ]
+      },
+      {
+        "name": "signAreaBack0N",
+        "shape": {
+          "kind": "label",
+          "text": "1",
+          "size": [
+            0.384,
+            0.384
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -11.7,
+          6.8,
+          -1.226
         ],
         "rotation": [
           0,
@@ -430,13 +451,13 @@
         ]
       },
       {
-        "name": "signArea1",
+        "name": "signAreaBack0L0",
         "shape": {
           "kind": "label",
-          "text": "2  COAGULATION & FLOCCULATION",
+          "text": "INTAKE",
           "size": [
-            2.385,
-            0.2
+            1.42,
+            0.3312
           ],
           "color": [
             0.03,
@@ -445,19 +466,301 @@
           ]
         },
         "offset": [
-          -13.2,
+          -12.77,
+          6.8,
+          -1.226
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signArea1N",
+        "shape": {
+          "kind": "label",
+          "text": "2",
+          "size": [
+            0.672,
+            0.672
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -12.12,
+          6.4,
+          6.626
+        ]
+      },
+      {
+        "name": "signArea1L0",
+        "shape": {
+          "kind": "label",
+          "text": "COAGULATION",
+          "size": [
+            2.86,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -10.15,
+          6.58,
+          6.626
+        ]
+      },
+      {
+        "name": "signArea1L1",
+        "shape": {
+          "kind": "label",
+          "text": "& FLOCCULATION",
+          "size": [
+            2.86,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -10.15,
+          6.22,
+          6.626
+        ]
+      },
+      {
+        "name": "signAreaBack1N",
+        "shape": {
+          "kind": "label",
+          "text": "2",
+          "size": [
+            0.672,
+            0.672
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -9.08,
+          6.4,
+          6.574
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signAreaBack1L0",
+        "shape": {
+          "kind": "label",
+          "text": "COAGULATION",
+          "size": [
+            2.86,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -11.05,
+          6.58,
+          6.574
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signAreaBack1L1",
+        "shape": {
+          "kind": "label",
+          "text": "& FLOCCULATION",
+          "size": [
+            2.86,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -11.05,
+          6.22,
+          6.574
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signArea2N",
+        "shape": {
+          "kind": "label",
+          "text": "3",
+          "size": [
+            0.384,
+            0.384
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -0.12,
+          10,
+          1.426
+        ]
+      },
+      {
+        "name": "signArea2L0",
+        "shape": {
+          "kind": "label",
+          "text": "FILTRATION",
+          "size": [
+            2.06,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          1.27,
+          10,
+          1.426
+        ]
+      },
+      {
+        "name": "signAreaBack2N",
+        "shape": {
+          "kind": "label",
+          "text": "3",
+          "size": [
+            0.384,
+            0.384
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          2.12,
+          10,
+          1.374
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signAreaBack2L0",
+        "shape": {
+          "kind": "label",
+          "text": "FILTRATION",
+          "size": [
+            2.06,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          0.73,
+          10,
+          1.374
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signArea3N",
+        "shape": {
+          "kind": "label",
+          "text": "4",
+          "size": [
+            0.672,
+            0.672
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -5.12,
+          5.4,
+          3.526
+        ]
+      },
+      {
+        "name": "signArea3L0",
+        "shape": {
+          "kind": "label",
+          "text": "CLEAR WATER TANK",
+          "size": [
+            3.26,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -2.95,
           5.58,
-          7.612
+          3.526
         ]
       },
       {
-        "name": "signAreaBack1",
+        "name": "signArea3L1",
         "shape": {
           "kind": "label",
-          "text": "2  COAGULATION & FLOCCULATION",
+          "text": "& DISINFECTION",
           "size": [
-            2.385,
-            0.2
+            3.26,
+            0.3312
           ],
           "color": [
             0.03,
@@ -466,9 +769,56 @@
           ]
         },
         "offset": [
-          -13.2,
+          -2.95,
+          5.22,
+          3.526
+        ]
+      },
+      {
+        "name": "signAreaBack3N",
+        "shape": {
+          "kind": "label",
+          "text": "4",
+          "size": [
+            0.672,
+            0.672
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -1.68,
+          5.4,
+          3.474
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signAreaBack3L0",
+        "shape": {
+          "kind": "label",
+          "text": "CLEAR WATER TANK",
+          "size": [
+            3.26,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -3.85,
           5.58,
-          7.588
+          3.474
         ],
         "rotation": [
           0,
@@ -477,13 +827,13 @@
         ]
       },
       {
-        "name": "signArea2",
+        "name": "signAreaBack3L1",
         "shape": {
           "kind": "label",
-          "text": "3  FILTRATION",
+          "text": "& DISINFECTION",
           "size": [
-            1.32,
-            0.2
+            3.26,
+            0.3312
           ],
           "color": [
             0.03,
@@ -492,30 +842,9 @@
           ]
         },
         "offset": [
-          1.5,
-          9.38,
-          1.412
-        ]
-      },
-      {
-        "name": "signAreaBack2",
-        "shape": {
-          "kind": "label",
-          "text": "3  FILTRATION",
-          "size": [
-            1.32,
-            0.2
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          1.5,
-          9.38,
-          1.388
+          -3.85,
+          5.22,
+          3.474
         ],
         "rotation": [
           0,
@@ -524,34 +853,34 @@
         ]
       },
       {
-        "name": "signArea3",
+        "name": "signArea4N",
         "shape": {
           "kind": "label",
-          "text": "4  CLEAR WATER TANK & DISINFECTION",
+          "text": "5",
           "size": [
-            2.81,
-            0.2
+            0.672,
+            0.672
           ],
           "color": [
-            0.03,
-            0.03,
-            0.05
+            0,
+            0.32,
+            0.1
           ]
         },
         "offset": [
-          0,
-          6.38,
-          6.412
+          11.18,
+          6.6,
+          -1.974
         ]
       },
       {
-        "name": "signAreaBack3",
+        "name": "signArea4L0",
         "shape": {
           "kind": "label",
-          "text": "4  CLEAR WATER TANK & DISINFECTION",
+          "text": "HIGH LIFT PUMPING",
           "size": [
-            2.81,
-            0.2
+            3.46,
+            0.3312
           ],
           "color": [
             0.03,
@@ -560,9 +889,51 @@
           ]
         },
         "offset": [
-          0,
-          6.38,
-          6.388
+          13.45,
+          6.78,
+          -1.974
+        ]
+      },
+      {
+        "name": "signArea4L1",
+        "shape": {
+          "kind": "label",
+          "text": "& DISTRIBUTION",
+          "size": [
+            3.46,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          13.45,
+          6.42,
+          -1.974
+        ]
+      },
+      {
+        "name": "signAreaBack4N",
+        "shape": {
+          "kind": "label",
+          "text": "5",
+          "size": [
+            0.672,
+            0.672
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          14.82,
+          6.6,
+          -2.026
         ],
         "rotation": [
           0,
@@ -571,13 +942,13 @@
         ]
       },
       {
-        "name": "signArea4",
+        "name": "signAreaBack4L0",
         "shape": {
           "kind": "label",
-          "text": "5  HIGH LIFT PUMPING & DISTRIBUTION",
+          "text": "HIGH LIFT PUMPING",
           "size": [
-            2.895,
-            0.2
+            3.46,
+            0.3312
           ],
           "color": [
             0.03,
@@ -586,30 +957,9 @@
           ]
         },
         "offset": [
-          13,
-          5.98,
-          -1.488
-        ]
-      },
-      {
-        "name": "signAreaBack4",
-        "shape": {
-          "kind": "label",
-          "text": "5  HIGH LIFT PUMPING & DISTRIBUTION",
-          "size": [
-            2.895,
-            0.2
-          ],
-          "color": [
-            0.03,
-            0.03,
-            0.05
-          ]
-        },
-        "offset": [
-          13,
-          5.98,
-          -1.512
+          12.55,
+          6.78,
+          -2.026
         ],
         "rotation": [
           0,
@@ -618,13 +968,13 @@
         ]
       },
       {
-        "name": "signArea5",
+        "name": "signAreaBack4L1",
         "shape": {
           "kind": "label",
-          "text": "CONTROL ROOM AREA  PLC-01  PLC-02  PLC-03",
+          "text": "& DISTRIBUTION",
           "size": [
-            3.405,
-            0.2
+            3.46,
+            0.3312
           ],
           "color": [
             0.03,
@@ -633,19 +983,45 @@
           ]
         },
         "offset": [
+          12.55,
+          6.42,
+          -2.026
+        ],
+        "rotation": [
           0,
-          5.58,
-          -12.288
+          3.141593,
+          0
         ]
       },
       {
-        "name": "signAreaBack5",
+        "name": "signArea5N",
         "shape": {
           "kind": "label",
-          "text": "CONTROL ROOM AREA  PLC-01  PLC-02  PLC-03",
+          "text": "CP",
           "size": [
-            3.405,
-            0.2
+            0.672,
+            0.672
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -6.72,
+          5.6,
+          -12.874
+        ]
+      },
+      {
+        "name": "signArea5L0",
+        "shape": {
+          "kind": "label",
+          "text": "CONTROL PANELS",
+          "size": [
+            3.26,
+            0.3312
           ],
           "color": [
             0.03,
@@ -654,9 +1030,103 @@
           ]
         },
         "offset": [
+          -4.55,
+          5.78,
+          -12.874
+        ]
+      },
+      {
+        "name": "signArea5L1",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · 02 · 03",
+          "size": [
+            3.26,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -4.55,
+          5.42,
+          -12.874
+        ]
+      },
+      {
+        "name": "signAreaBack5N",
+        "shape": {
+          "kind": "label",
+          "text": "CP",
+          "size": [
+            0.672,
+            0.672
+          ],
+          "color": [
+            0,
+            0.32,
+            0.1
+          ]
+        },
+        "offset": [
+          -3.28,
+          5.6,
+          -12.926
+        ],
+        "rotation": [
           0,
-          5.58,
-          -12.312
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signAreaBack5L0",
+        "shape": {
+          "kind": "label",
+          "text": "CONTROL PANELS",
+          "size": [
+            3.26,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -5.45,
+          5.78,
+          -12.926
+        ],
+        "rotation": [
+          0,
+          3.141593,
+          0
+        ]
+      },
+      {
+        "name": "signAreaBack5L1",
+        "shape": {
+          "kind": "label",
+          "text": "PLC-01 · 02 · 03",
+          "size": [
+            3.26,
+            0.3312
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          -5.45,
+          5.42,
+          -12.926
         ],
         "rotation": [
           0,
@@ -974,9 +1444,9 @@
           ]
         },
         "offset": [
-          3.2,
+          7.6,
           1.8,
-          -11.783
+          -13.983
         ]
       },
       {
@@ -995,9 +1465,9 @@
           ]
         },
         "offset": [
-          3.2,
+          7.6,
           1.7,
-          -11.783
+          -13.983
         ]
       },
       {
@@ -1297,6 +1767,111 @@
           0,
           3.141593,
           0
+        ]
+      },
+      {
+        "name": "signWall0L0",
+        "shape": {
+          "kind": "label",
+          "text": "EAR PROTECTION",
+          "size": [
+            0.54,
+            0.144
+          ],
+          "color": [
+            0,
+            0.12,
+            0.45
+          ]
+        },
+        "offset": [
+          -2.5,
+          2.43,
+          0.312
+        ]
+      },
+      {
+        "name": "signWall0L1",
+        "shape": {
+          "kind": "label",
+          "text": "MUST BE WORN",
+          "size": [
+            0.54,
+            0.144
+          ],
+          "color": [
+            0,
+            0.12,
+            0.45
+          ]
+        },
+        "offset": [
+          -2.5,
+          2.27,
+          0.312
+        ]
+      },
+      {
+        "name": "signWall1L0",
+        "shape": {
+          "kind": "label",
+          "text": "DANGER",
+          "size": [
+            0.54,
+            0.096
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.9,
+          2.456667,
+          0.312
+        ]
+      },
+      {
+        "name": "signWall1L1",
+        "shape": {
+          "kind": "label",
+          "text": "CONFINED SPACE",
+          "size": [
+            0.54,
+            0.096
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.9,
+          2.35,
+          0.312
+        ]
+      },
+      {
+        "name": "signWall1L2",
+        "shape": {
+          "kind": "label",
+          "text": "PERMIT TO WORK",
+          "size": [
+            0.54,
+            0.096
+          ],
+          "color": [
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "offset": [
+          2.9,
+          2.243333,
+          0.312
         ]
       },
       {

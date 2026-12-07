@@ -18,7 +18,16 @@ they ask for no credit and are listed so anyone can trace them.
 | `bc54b4db…4d4f.webp` | ww.plant, ww.hall | Brushed stainless steel: stainless and galvanised parts, the tanks' paint grain (tinted) | "Metal 009": <https://ambientcg.com/view?id=Metal009> | ambientCG | ambientCG | CC0 1.0 (<https://ambientcg.com/license>) | 13 KB |
 | `831e3ac5…ab1b.webp` | ww.plant | Concrete: T-301's walls, roof and baffles, plinths, bunds, ring beams | "Concrete 047 A": <https://ambientcg.com/view?id=Concrete047A> | ambientCG | ambientCG | CC0 1.0 (<https://ambientcg.com/license>) | 77 KB |
 
-Total: 1.48 MB (the stainless texture is in both parts).
+| `b46ec591…e261.glb` | ww.plant | XV-101 and XV-210…215A/B, the pneumatic rack-and-pinion actuators with their NAMUR solenoid valves | (this project's own) | WTP-3 build | modelled in Blender from `scripts/wtp/blender/ww_actuator.py` | our own work | 17 KB |
+
+Total: 1.50 MB (the stainless texture is in both parts).
+
+The actuator is built by a script, so it can be rebuilt without a .blend file:
+`/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python scripts/wtp/blender/ww_actuator.py -- <out.glb>`,
+then copied into `parts/ww.plant/assets/` under its SHA-256 name. It is Draco-compressed with plain PBR materials (no
+textures): anodised aluminium body with its profile grooves, black end caps with their cap screws, the pinion boss the
+rig's position indicator stands on, and the blue NAMUR solenoid with its coil, DIN plug and exhaust. The build and the
+tests load only the committed GLB; Blender is not needed to build or test.
 
 ## What was changed
 
@@ -49,8 +58,12 @@ panel, not an I/O enclosure, so the boxes are drawn.
   vents, kerb and guard rail
 - F-201A/B: the steel filter boxes with their windows, plenum, nozzle floor, gravel, sand, gullet, troughs, air header
   and overflow; the filter platform, its stairs and the stair to the roof
-- the influent splitter box and the two weir boxes; MX-102; the actuated valves' bodies, actuators and indicators
+- the influent splitter box and the two weir boxes; MX-102; the actuated valves' bodies and indicators (the actuators are the modelled GLB above)
 - T-102's IBC, both bunds, the dosing boards; B-204's acoustic hood and inlet filter-silencer
+- the motors' cabling: the branch cable ladders off the rack to the P-101 and P-501 pairs on stanchions, the conduits
+  into each local station (from the ladder, or up from a floor duct for P-203 and B-204), the flexible conduits to the
+  terminal boxes and the instrument junction boxes with their cables to the bearing sensors
 - the hall (`ww.hall`): the pipe and cable rack and its ladders, the floor paint, trench and drain, the LED high-bays,
-  the safety stations and signs, the three cabinet line-ups and the remote I/O boxes. The building shell is OIP's own
+  the double-sided area signs hung from the purlins, the safety stations and signs, the spare-parts rack, the tool
+  cabinet, the washdown hose reel, the three cabinet line-ups and the remote I/O boxes. The building shell is OIP's own
   built-in building.

@@ -37,6 +37,7 @@ const HALL = (await import('../../examples/projects/water-works/parts/_shared/ww
   WW_HALL_MATERIALS: { id: string }[]
   WW_HALL_HIGH_BAYS: [number, number][]
   WW_HALL_BUILDING_FIXTURES: { kind: string; x: number; z: number; r: number }[]
+  wwHallAreaSignRods: () => { sign: string; x: number; z: number }[]
   wwHallRig: () => { links: Link[]; lamps: string[] }
   wwHallGeometry: (g: unknown) => Part[]
 }
@@ -222,6 +223,15 @@ describe('ww hall and cabinets', () => {
     for (const [x, z] of HALL.WW_HALL_HIGH_BAYS) {
       for (const f of HALL.WW_HALL_BUILDING_FIXTURES) expect(Math.hypot(x - f.x, z - f.z) - f.r, `${x},${z}`).toBeGreaterThan(1.2)
       expect(!(x > -7.9 && x < -3.7 && Math.abs(z + 4) < 0.6), `${x},${z}`).toBe(true)
+    }
+  })
+
+  it('hangs the area signs from the roof steel clear of the building fixtures and the high-bays', () => {
+    const rods = HALL.wwHallAreaSignRods()
+    expect(rods.length).toBeGreaterThanOrEqual(12)
+    for (const r of rods) {
+      for (const f of HALL.WW_HALL_BUILDING_FIXTURES) expect(Math.hypot(r.x - f.x, r.z - f.z) - f.r, `${r.sign} ${r.x},${r.z} / ${f.kind}`).toBeGreaterThan(0.3)
+      for (const [x, z] of HALL.WW_HALL_HIGH_BAYS) expect(Math.hypot(r.x - x, r.z - z), `${r.sign} / bay ${x},${z}`).toBeGreaterThan(0.6)
     }
   })
 
