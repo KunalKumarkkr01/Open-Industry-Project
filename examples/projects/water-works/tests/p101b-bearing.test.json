@@ -1,5 +1,5 @@
 {
-  "name": "P-101B bearing wear with ROTATE_H 2: wear grows only while B runs; the signature only while B is duty; RUNH about half the time",
+  "name": "P-101B bearing wear with ROTATE_H 2: wear grows only while B runs; the signature only while B is duty; RUNH 4 h after B's two 2 h duty runs; then B, in condition alarm, stays duty to its trip (§7.1)",
   "duration": 172800,
   "inputs": [
     {"at": 0, "tag": "SIM_P101B_BEARING_LIFE_H", "value": 12},
@@ -9,7 +9,9 @@
     {"at": 600, "kind": "equipmentFault", "tag": "SIM_P101B_BEARING", "from": 1, "to": 1, "rampSeconds": 0.001}
   ],
   "checks": [
-    {"at": 57000, "tag": "TRUTH_P101B_RUNH", "min": 7.12, "max": 8.71},
+    {"at": 28800, "tag": "TRUTH_P101B_RUNH", "min": 3.6, "max": 4.4},
+    {"always": true, "from": 60, "until": 36000, "tag": "ALM_P101B_HF_HI", "equals": false},
+    {"eventually": true, "from": 36000, "tag": "ALM_P101B_TRIP", "equals": true},
     {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},

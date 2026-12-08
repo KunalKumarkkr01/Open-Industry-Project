@@ -5,6 +5,7 @@
     {"name": "TRUTH_FLOC_G within 2 % until w 0.9", "kind": "withinAcross", "tag": "TRUTH_FLOC_G", "at": [3600,18000,32400,39000], "window": 600, "relTolerance": 0.02},
     {"name": "TRUTH_M103_HEALTH goes 0 -> 1 -> 2 -> 3", "kind": "sequence", "tag": "TRUTH_M103_HEALTH", "values": [0,1,2,3], "from": 1},
     {"name": "TRUTH_M103_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_M103_HEALTH", "wear": ["TRUTH_M103_GEARBOX"], "from": 1},
-    {"name": "TRUTH_M103_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_M103_RUL_H", "runh": "TRUTH_M103_RUNH", "tolerance": 0.001, "from": 1}
+    {"name": "TRUTH_M103_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_M103_RUL_H", "runh": "TRUTH_M103_RUNH", "tolerance": 0.001, "from": 1},
+    {"name": "the intake keeps running through the gearbox wear and the M-103 trip at w 1 (C-01-6): an intake pump runs on every row", "kind": "fractionOfTime", "cond": {"any": [{"tag": "P101A_RUNNING", "op": "==", "value": true},{"tag": "P101B_RUNNING", "op": "==", "value": true}]}, "minFraction": 1, "from": 600}
   ]
 }

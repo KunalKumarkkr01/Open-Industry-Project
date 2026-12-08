@@ -10,8 +10,8 @@
     {"at": 601, "tag": "PLC02::BW_FORCE_A", "value": false}
   ],
   "checks": [
-    {"always": true, "from": 600, "until": 1999, "tag": "PLC02::BW_STEP_A", "max": 1},
-    {"eventually": true, "from": 2000, "until": 3400, "tag": "PLC03::TX_BW_PERMIT", "equals": true},
+    {"always": true, "from": 600, "until": 3299, "tag": "PLC02::BW_STEP_A", "max": 1},
+    {"eventually": true, "from": 3300, "until": 3800, "tag": "PLC03::TX_BW_PERMIT", "equals": true},
     {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},

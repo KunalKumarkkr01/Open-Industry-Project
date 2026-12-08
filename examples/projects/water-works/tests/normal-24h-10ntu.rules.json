@@ -18,6 +18,7 @@
     {"name": "never both out: filter B in steps 3-7 means A in service (0 or 1)", "kind": "whileThen", "from": 1, "when": [{"tag": "PLC02::BW_STEP_B", "op": ">=", "value": 3},{"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 7}], "then": {"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 1}, "minRows": 0},
     {"name": "P-101 rotates at least 2 times", "kind": "countStarts", "when": {"tag": "P101_ROTATING", "op": "==", "value": true}, "min": 2},
     {"name": "P-501 rotates at least 2 times", "kind": "countStarts", "when": {"tag": "PLC03::P501_ROTATING", "op": "==", "value": true}, "min": 2},
-    {"name": "P-401 rotates at least 2 times", "kind": "countStarts", "when": {"tag": "PLC03::P401_ROTATING", "op": "==", "value": true}, "min": 2}
+    {"name": "P-401 rotates at least 2 times", "kind": "countStarts", "when": {"tag": "PLC03::P401_ROTATING", "op": "==", "value": true}, "min": 2},
+    {"name": "FT101 at most 61 m3/h (the 60 clamp, its 3-sigma noise 0.54 and the loop residual) on 99.95 % of rows; the rest are the P-101 handovers at 60 m3/h (+2.5 %, §7.1) and single noise peaks", "kind": "fractionOfTime", "cond": {"tag": "FT101", "op": "<=", "value": 61}, "minFraction": 0.9995, "from": 3600}
   ]
 }

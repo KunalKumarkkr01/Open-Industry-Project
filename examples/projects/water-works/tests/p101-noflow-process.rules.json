@@ -1,5 +1,6 @@
 {
   "rules": [
-    {"name": "no intake pump runs while ALM_P101_LOWFLOW stands", "kind": "whileThen", "when": [{"tag": "ALM_P101_LOWFLOW", "op": "==", "value": true},{"tag": "ALM_P101_LOWFLOW", "op": "==", "value": 0, "change": 5}], "then": [{"tag": "P101A_RUN", "op": "==", "value": false},{"tag": "P101B_RUN", "op": "==", "value": false}]}
+    {"name": "no intake pump runs while ALM_P101_LOWFLOW stands", "kind": "whileThen", "when": [{"tag": "ALM_P101_LOWFLOW", "op": "==", "value": true},{"tag": "ALM_P101_LOWFLOW", "op": "==", "value": 0, "change": 5}], "then": [{"tag": "P101A_RUN", "op": "==", "value": false},{"tag": "P101B_RUN", "op": "==", "value": false}]},
+    {"name": "recovery: FT101 within 5 % of FLOW_SP on 99 % of rows from 180 s after RESET (the restart from the PI's held 100 % settles in about 120 s)", "kind": "fractionOfTime", "cond": [{"tag": "FT101", "op": ">=", "value": {"tag": "FLOW_SP", "scale": 0.95}},{"tag": "FT101", "op": "<=", "value": {"tag": "FLOW_SP", "scale": 1.05}}], "minFraction": 0.99, "from": 5640}
   ]
 }

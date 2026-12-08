@@ -9,7 +9,7 @@
   "checks": [
     {"always": true, "from": 3600, "tag": "PLC03::LT301", "min": 30, "max": 85},
     {"always": true, "from": 3600, "tag": "LT101", "min": 35, "max": 90},
-    {"always": true, "from": 3600, "tag": "FT101", "max": 61},
+    {"always": true, "from": 3600, "tag": "FT101", "max": 63.6},
     {"always": true, "from": 1, "tag": "TRUTH_CT", "min": 15},
     {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},

@@ -1,9 +1,9 @@
 {
   "rules": [
-    {"name": "DPT202A per unit of filter flow, 3000 s after each return to service, rises wash to wash", "kind": "risesAcrossStarts", "tag": "PLC02::DPT202A", "divideBy": "TRUTH_F201A_OUT", "anchor": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 0}, "offset": 3000, "window": 60, "minStarts": 3},
+    {"name": "DPT202A per unit of filter flow, 3000 s after every second return to service, rises (fouling adds about 0.8 % a wash; the nozzle term in Q squared scatters DPT/Q by about 1.5 %)", "kind": "risesAcrossStarts", "tag": "PLC02::DPT202A", "divideBy": "TRUTH_F201A_OUT", "anchor": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 0}, "offset": 3000, "window": 60, "every": 2, "minStarts": 3},
     {"name": "DPT202B per unit of filter flow, 3000 s after each return, within 5 % of its first", "kind": "withinAcrossStarts", "tag": "PLC02::DPT202B", "divideBy": "TRUTH_F201B_OUT", "anchor": {"tag": "PLC02::BW_STEP_B", "op": "==", "value": 0}, "offset": 3000, "window": 60, "relTolerance": 0.05, "minStarts": 3},
     {"name": "TRUTH_F201B_FOULING stays 0", "kind": "changeWhile", "tag": "TRUTH_F201B_FOULING", "direction": "flat", "tolerance": 0, "from": 1},
-    {"name": "TRUTH_F201A_HEALTH goes 0 -> 1 -> 2 -> 3", "kind": "sequence", "tag": "TRUTH_F201A_HEALTH", "values": [0,1,2,3], "from": 1},
+    {"name": "TRUTH_F201A_HEALTH goes 0 -> 1 -> 2 (45 h in service in 48 h of run, under the 48 h life: w 0.94 at the end)", "kind": "sequence", "tag": "TRUTH_F201A_HEALTH", "values": [0,1,2], "from": 1},
     {"name": "TRUTH_F201A_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_F201A_HEALTH", "wear": ["TRUTH_F201A_FOULING"], "from": 1},
     {"name": "TRUTH_F201A_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_F201A_RUL_H", "runh": "TRUTH_F201A_RUNH", "tolerance": 0.001, "from": 1}
   ]

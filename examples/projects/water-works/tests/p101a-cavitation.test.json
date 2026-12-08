@@ -1,23 +1,33 @@
 {
-  "name": "XV-101 stuck shut: T-101 drains, the intake stops on its low-level permissive with no wear; recovery after RESET",
+  "name": "XV-101 stuck shut with LT101 stuck (v2.2): T-101 drains past the air point unseen; A runs dry and trips on no-flow, B runs dry and trips on vibration, BOTH_FAILED stops the works with no wear; recovery after RESET",
   "duration": 10800,
   "inputs": [
-    {"at": 7200, "tag": "RESET", "value": true},
-    {"at": 7201, "tag": "RESET", "value": false},
-    {"at": 7200, "tag": "PLC02::RESET", "value": true},
-    {"at": 7201, "tag": "PLC02::RESET", "value": false},
-    {"at": 7200, "tag": "PLC03::RESET", "value": true},
-    {"at": 7201, "tag": "PLC03::RESET", "value": false}
+    {"at": 4260, "tag": "RESET", "value": true},
+    {"at": 4261, "tag": "RESET", "value": false}
   ],
   "faults": [
-    {"at": 3600, "until": 7200, "kind": "equipmentFault", "tag": "SIM_XV101_STUCK", "from": 1, "to": 1, "rampSeconds": 0.001}
+    {"at": 600, "until": 4200, "kind": "equipmentFault", "tag": "SIM_XV101_STUCK", "from": 1, "to": 1, "rampSeconds": 0.001},
+    {"at": 600, "until": 4200, "kind": "sensorStuck", "tag": "LT101"}
   ],
   "checks": [
-    {"at": 3600, "tag": "ZSO101", "equals": false},
-    {"eventually": true, "from": 3600, "until": 7200, "tag": "LT101", "max": 26},
+    {"at": 599, "tag": "XV101_OPEN", "equals": false},
+    {"at": 600, "tag": "ZSO101", "equals": false},
+    {"eventually": true, "from": 600, "until": 4200, "tag": "TRUTH_P101A_AIR", "min": 0.3},
+    {"eventually": true, "from": 600, "until": 4200, "tag": "P101A_VIB_VEL", "min": 4.0},
+    {"eventually": true, "from": 600, "until": 4200, "tag": "ALM_P101_NOFLOW", "equals": true},
+    {"eventually": true, "from": 600, "until": 4200, "tag": "ALM_P101A_TRIP", "equals": true},
+    {"eventually": true, "from": 600, "until": 4200, "tag": "ALM_P101B_TRIP", "equals": true},
+    {"eventually": true, "from": 600, "until": 4200, "tag": "ALM_P101_BOTH_FAILED", "equals": true},
+    {"eventually": true, "from": 600, "until": 4200, "tag": "WORKS_STOP", "equals": true},
+    {"always": true, "tag": "ALM_P101_LOWFLOW", "equals": false},
     {"always": true, "tag": "TRUTH_P101A_BEARING", "max": 0},
+    {"always": true, "tag": "TRUTH_P101B_BEARING", "max": 0},
     {"always": true, "from": 1, "tag": "TRUTH_P101A_HEALTH", "equals": 0},
-    {"eventually": true, "from": 7200, "until": 9000, "tag": "P101A_RUNNING", "equals": true},
+    {"always": true, "from": 1, "tag": "TRUTH_P101B_HEALTH", "equals": 0},
+    {"eventually": true, "from": 4200, "until": 4260, "tag": "XV101_OPEN", "equals": true},
+    {"always": true, "from": 4262, "tag": "ALM_P101_BOTH_FAILED", "equals": false},
+    {"eventually": true, "from": 4260, "until": 5400, "tag": "P101B_RUNNING", "equals": true},
+    {"always": true, "from": 6000, "tag": "WORKS_STOP", "equals": false},
     {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},

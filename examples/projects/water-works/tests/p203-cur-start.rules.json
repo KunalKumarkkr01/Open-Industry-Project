@@ -1,5 +1,6 @@
 {
   "rules": [
-    {"name": "filter A steps 0, 1 ... 9, 0", "kind": "sequence", "tag": "PLC02::BW_STEP_A", "values": [0,1,2,3,4,5,6,7,8,9,0], "from": 1}
+    {"name": "filter A steps 3 ... 9, 0 after the force (steps 1 and 2 last one 100 ms scan each: the spec checks them at full rate)", "kind": "sequence", "tag": "PLC02::BW_STEP_A", "values": [3, 4, 5, 6, 7, 8, 9, 0], "from": 901},
+    {"name": "A leaves steps 1-2 for 3 only with the flow confirmed (FT101 <= 38) and the permit (§7.3)", "kind": "atStarts", "anchor": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 3}, "offset": -1, "then": [{"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 2}, {"tag": "PLC02::RX01_FT101", "op": "<=", "value": 38}, {"tag": "PLC02::RX03_BW_PERMIT", "op": "==", "value": true}], "from": 900}
   ]
 }

@@ -1,6 +1,6 @@
 {
   "name": "Beyond capacity (10 NTU, 5 C, demand x1.3, dirty filters): the limiter keeps the filters from overflowing, the plant signals the shortage and protects its pumps",
-  "duration": 43200,
+  "duration": 64800,
   "inputs": [
     {"at": 0, "tag": "SIM_RAW_TURBIDITY", "value": 10},
     {"at": 0, "tag": "SIM_WATER_TEMP", "value": 5},
@@ -22,7 +22,9 @@
     {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_T301_OVERFLOW", "max": 0},
     {"eventually": true, "from": 60, "tag": "PLC02::FILTER_LIMITING", "equals": true},
-    {"eventually": true, "from": 60, "tag": "PLC03::ALM_LT301_LO", "equals": true},
-    {"eventually": true, "from": 60, "tag": "PLC03::ALM_CT_LOW", "equals": true}
+    {"always": true, "from": 60, "until": 27000, "tag": "PLC03::ALM_LT301_LO", "equals": false},
+    {"eventually": true, "from": 27000, "tag": "PLC03::ALM_LT301_LO", "equals": true},
+    {"always": true, "from": 60, "until": 27000, "tag": "PLC03::ALM_CT_LOW", "equals": false},
+    {"eventually": true, "from": 27000, "tag": "PLC03::ALM_CT_LOW", "equals": true}
   ]
 }

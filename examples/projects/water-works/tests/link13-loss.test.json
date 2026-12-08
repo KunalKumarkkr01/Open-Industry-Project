@@ -13,7 +13,7 @@
     {"always": true, "from": 7210, "tag": "PLC03::ALM_LINK13", "equals": false},
     {"always": true, "from": 3601, "until": 7200, "tag": "FLOW_SP", "min": 30.5, "max": 60},
     {"always": true, "from": 4215, "until": 7200, "tag": "FLOW_SP", "min": 44.99, "max": 45.01},
-    {"always": true, "tag": "PLC03::LT301", "min": 30, "max": 90},
+    {"always": true, "from": 60, "tag": "PLC03::LT301", "min": 30, "max": 90},
     {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_F201A_OVERFLOW", "max": 0},

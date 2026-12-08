@@ -4,6 +4,7 @@
     {"name": "no B signature while B is stopped: P501B_VIB_HF at most its healthy 0.3 g", "kind": "whileThen", "when": [{"tag": "PLC03::P501B_RUNNING", "op": "==", "value": false},{"tag": "PLC03::P501B_RUNNING", "op": "==", "value": 0, "change": 5}], "then": {"tag": "PLC03::P501B_VIB_HF", "op": "<=", "value": 0.3}, "from": 600},
     {"name": "TRUTH_P501B_HEALTH goes 0 -> 1 -> 2", "kind": "sequence", "tag": "TRUTH_P501B_HEALTH", "values": [0,1,2], "from": 1},
     {"name": "TRUTH_P501B_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P501B_HEALTH", "wear": ["TRUTH_P501B_BEARING"], "from": 1},
-    {"name": "TRUTH_P501B_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P501B_RUL_H", "runh": "TRUTH_P501B_RUNH", "tolerance": 0.001, "from": 1}
+    {"name": "TRUTH_P501B_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P501B_RUL_H", "runh": "TRUTH_P501B_RUNH", "tolerance": 0.001, "from": 1},
+    {"name": "a worn duty B is not rotated out while its condition alarm stands (§7.1: no planned rotation with an alarm on either pump), so it runs to its trip", "kind": "whileThen", "when": [{"tag": "PLC03::ALM_P501B_HF_HI", "op": "==", "value": true},{"tag": "PLC03::ALM_P501B_TRIP", "op": "==", "value": false}], "then": {"tag": "PLC03::P501_DUTY_IS_A", "op": "==", "value": false}}
   ]
 }
