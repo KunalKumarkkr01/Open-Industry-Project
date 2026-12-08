@@ -1,5 +1,6 @@
 {
   "rules": [
-    {"name": "TX_PROD_SP held at its last good value for 600 s", "kind": "withinAcross", "tag": "PLC03::TX_PROD_SP", "at": [599,900,1195], "relTolerance": 0.001}
+    {"name": "TX_PROD_SP held at its last good value for 600 s (the break at 600 s: row 601 is the first bad row)", "kind": "withinAcross", "tag": "PLC03::TX_PROD_SP", "at": [601,900,1199], "relTolerance": 0.001},
+    {"name": "TX_PROD_SP does not move while held", "kind": "changeWhile", "tag": "PLC03::TX_PROD_SP", "direction": "flat", "tolerance": 0, "from": 601, "to": 1199}
   ]
 }

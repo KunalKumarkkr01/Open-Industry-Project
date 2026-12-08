@@ -6046,7 +6046,7 @@ function wwPhCreatePlant(params, sim) {
     pOut: P.P_REF_BAR,
     ct: { q: new Float64Array(ctBuckets).fill(d0 * P.CT_BUCKET_S), v: new Float64Array(ctBuckets).fill(vAbove), idx: 0, acc: 0, qCur: 0, vCur: vAbove, qSum: d0 * P.CT_BUCKET_S * ctBuckets, vMinFull: vAbove },
     bias: null,
-    health: Object.fromEntries(WW_PH_HEALTH_MACHINES.map((id) => [id, { runH: 0, maint: false, replacedLeft: 0 }])),
+    health: Object.fromEntries(WW_PH_HEALTH_MACHINES.map((id) => [id, { runH: 0, maint: false, replacedLeft: 0, replaced: false }])),
     totals: { raw: 0, intake: 0, over101: 0, over103: 0, floc: 0, filterIn: 0, service: 0, waste: 0, wash: 0, overF: 0, backwash: 0, highLift: 0, over301: 0, p102L: 0, p401L: 0, clDosed: 0, clDecayed: 0, clDemanded: 0, clLeft: 0 },
     start: { d0, prod, z101, hCw, s101, s501, cIn },
     out: null,
@@ -6556,9 +6556,13 @@ function wwPhStep(state, cmd, sim, dt) {
   for (const id of WW_PH_HEALTH_MACHINES) {
     const h = state.health[id]
     const inMaint = sim(WW_PH_N.machine[id].maint) >= 0.5
+    h.replacedLeft -= dt
     if (h.maint && !inMaint) wwPhReplace(state, id)
     h.maint = inMaint
-    h.replacedLeft -= dt
+    // REPLACED holds on the REPLACED_S / dt ticks from the window's end, that tick included: the last has dt left, so
+    // a 1 Hz sample sees exactly one row. (Decrementing after the reset and testing > 0 left the last tick at a rounding
+    // error from 0, and the 1 Hz row that falls on it read false: the pulse was missing from the dataset.)
+    h.replaced = h.replacedLeft > dt / 2
     if (runningOf(id) && !inMaint) h.runH += dt / WW_PH_S_PER_H
   }
   for (const [mode] of WW_PH_WEAR_MODES) {
@@ -6913,7 +6917,7 @@ function wwPhTruths(state) {
     tr[k.health] = h.maint ? 4 : health
     tr[k.rul] = rul
     tr[k.runh] = h.runH
-    tr[k.replaced] = h.replacedLeft > 0
+    tr[k.replaced] = h.replaced
   }
   return tr
 }

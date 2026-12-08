@@ -1,11 +1,11 @@
 {
   "rules": [
-    {"name": "P102_SPEED_SP within 5 % of its pre-fault value up to 10800 s (w 0.47)", "kind": "withinAcross", "tag": "P102_SPEED_SP", "at": [600,3600,7200,10800], "window": 300, "relTolerance": 0.05},
+    {"name": "no wear compensation: P102_SPEED_SP stays on the flow-paced law, (5 + 5 NTU) x FT101 / 32 = 0.3125 x FT101 within 3 % (AIT101's 2 % calibration and 3 sigma noise), up to 10800 s (w 0.47)", "kind": "fractionOfTime", "cond": [{"tag": "P102_SPEED_SP", "op": ">=", "value": {"tag": "FT101", "scale": 0.30312}}, {"tag": "P102_SPEED_SP", "op": "<=", "value": {"tag": "FT101", "scale": 0.32188}}], "minFraction": 1, "from": 600, "to": 10800},
     {"name": "FT102 falls at least 35 % from 1200 to 10800 s (w 0.03 -> 0.47)", "kind": "fallsBetween", "tag": "FT102", "t1": 1200, "t2": 10800, "window": 300, "minDrop": 0.35},
-    {"name": "AIT203A rises across 3600, 7200, 10800 s", "kind": "risesAcross", "tag": "PLC02::AIT203A", "at": [3600,7200,10800], "window": 600},
+    {"name": "AIT203A rises across 3600, 7200, 10800 s", "kind": "risesAcross", "tag": "PLC02::AIT203A", "at": [3600, 7200, 10800], "window": 600},
     {"name": "the delivery falls short (FT102 < 80 % of stroke x 5 L/h) before AIT203A passes 0.2 NTU", "kind": "order", "first": {"tag": "FT102", "op": "<", "value": {"tag": "P102_SPEED_SP", "scale": 0.04}}, "then": {"tag": "PLC02::AIT203A", "op": ">", "value": 0.2}, "firstOnly": true, "from": 600},
-    {"name": "the intake stops within 5 s of ALM_COAG_FAIL (works stop)", "kind": "order", "first": {"tag": "ALM_COAG_FAIL", "op": "==", "value": true}, "then": [{"tag": "P101A_RUN", "op": "==", "value": false},{"tag": "P101B_RUN", "op": "==", "value": false}], "within": 5, "firstOnly": true, "from": 600},
-    {"name": "TRUTH_P102_HEALTH goes 0 -> 1", "kind": "sequence", "tag": "TRUTH_P102_HEALTH", "values": [0,1], "from": 1},
+    {"name": "the intake stops within 5 s of ALM_COAG_FAIL (works stop)", "kind": "order", "first": {"tag": "ALM_COAG_FAIL", "op": "==", "value": true}, "then": [{"tag": "P101A_RUN", "op": "==", "value": false}, {"tag": "P101B_RUN", "op": "==", "value": false}], "within": 5, "firstOnly": true, "from": 600},
+    {"name": "TRUTH_P102_HEALTH goes 0 -> 1", "kind": "sequence", "tag": "TRUTH_P102_HEALTH", "values": [0, 1], "from": 1},
     {"name": "TRUTH_P102_HEALTH is the §5.2 state of its wear", "kind": "healthFromWear", "health": "TRUTH_P102_HEALTH", "wear": ["TRUTH_P102_DIAPHRAGM"], "from": 1},
     {"name": "TRUTH_P102_RUL_H falls by exactly the running hours", "kind": "rulTracksRunHours", "rul": "TRUTH_P102_RUL_H", "runh": "TRUTH_P102_RUNH", "tolerance": 0.001, "from": 1}
   ]

@@ -965,6 +965,26 @@ describe('wwPhysics › P20 degradation signatures', () => {
     run(plant, cmd, sim, 2, 0.5)
     expect(W.wwPhTruths(plant).TRUTH_P101A_REPLACED).toBe(false)
   })
+
+  it('REPLACED holds for exactly one second of ticks, so a 1 Hz dataset shows it on one row (C19)', () => {
+    // the runner's default 60 Hz tick: sixty subtractions of 1/60 from 1 leave −1.4e-15, which lost the last tick
+    const TICKS_PER_S = 60
+    const TICK_S = 1 / TICKS_PER_S
+    const tags: Record<string, number> = { SIM_P101A_MAINT: 1 }
+    const sim = simOf(tags)
+    const plant = W.wwPhCreatePlant({ seed: 4 }, sim)
+    const cmd = startCmd(plant)
+    run(plant, cmd, sim, 5, TICK_S)
+    delete tags.SIM_P101A_MAINT
+    const pulse: boolean[] = []
+    for (let k = 0; k < 3 * TICKS_PER_S; k++) pulse.push(W.wwPhTick(plant, cmd, sim, TICK_S).truth.TRUTH_P101A_REPLACED)
+    expect(pulse.filter(Boolean).length).toBe(TICKS_PER_S)
+    expect(pulse.slice(0, TICKS_PER_S).every(Boolean)).toBe(true)
+    // every 1 Hz sampling phase lands on exactly one true tick
+    for (let phase = 0; phase < TICKS_PER_S; phase++) {
+      expect(pulse.filter((v, k) => v && k % TICKS_PER_S === phase).length).toBe(1)
+    }
+  })
 })
 
 describe('wwPhysics › P21 instruments', () => {

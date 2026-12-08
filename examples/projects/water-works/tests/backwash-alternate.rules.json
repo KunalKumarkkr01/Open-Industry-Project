@@ -1,10 +1,15 @@
 {
   "rules": [
-    {"name": "B waits while A washes", "kind": "whileThen", "when": [{"tag": "PLC02::BW_STEP_A", "op": ">=", "value": 2},{"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 9}], "then": {"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 1}, "from": 1},
+    {"name": "B waits while A washes", "kind": "whileThen", "when": [{"tag": "PLC02::BW_STEP_A", "op": ">=", "value": 2}, {"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 9}], "then": {"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 1}, "from": 1},
     {"name": "B's drain-down starts at least 2 h after A returns to service", "kind": "order", "first": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 0}, "then": {"tag": "PLC02::BW_STEP_B", "op": "==", "value": 3}, "atLeast": 7200, "firstOnly": true, "from": 600},
-    {"name": "FT101 <= 38 while A is in steps 4-7", "kind": "whileThen", "when": [{"tag": "PLC02::BW_STEP_A", "op": ">=", "value": 4},{"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 7}], "then": {"tag": "FT101", "op": "<=", "value": 38}},
-    {"name": "FT101 <= 38 while B is in steps 4-7", "kind": "whileThen", "when": [{"tag": "PLC02::BW_STEP_B", "op": ">=", "value": 4},{"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 7}], "then": {"tag": "FT101", "op": "<=", "value": 38}},
-    {"name": "A steps 0, 1 ... 9, 0", "kind": "sequence", "tag": "PLC02::BW_STEP_A", "values": [0,1,2,3,4,5,6,7,8,9,0], "from": 1},
-    {"name": "B steps 0, 1 ... 9, 0", "kind": "sequence", "tag": "PLC02::BW_STEP_B", "values": [0,1,2,3,4,5,6,7,8,9,0], "from": 1}
+    {"name": "FT101 <= 38 while A is in steps 4-7", "kind": "whileThen", "when": [{"tag": "PLC02::BW_STEP_A", "op": ">=", "value": 4}, {"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 7}], "then": {"tag": "FT101", "op": "<=", "value": 38}},
+    {"name": "FT101 <= 38 while B is in steps 4-7", "kind": "whileThen", "when": [{"tag": "PLC02::BW_STEP_B", "op": ">=", "value": 4}, {"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 7}], "then": {"tag": "FT101", "op": "<=", "value": 38}},
+    {"name": "A steps 3 ... 9, 0 after the force (steps 1 and 2 last one 100 ms scan each: the spec checks them at full rate)", "kind": "sequence", "tag": "PLC02::BW_STEP_A", "values": [3, 4, 5, 6, 7, 8, 9, 0], "from": 601},
+    {"name": "A leaves steps 1-2 for 3 only with the flow confirmed (FT101 <= 38) and the permit (§7.3)", "kind": "atStarts", "anchor": {"tag": "PLC02::BW_STEP_A", "op": "==", "value": 3}, "offset": -1, "then": [{"tag": "PLC02::BW_STEP_A", "op": "<=", "value": 2}, {"tag": "PLC02::RX01_FT101", "op": "<=", "value": 38}, {"tag": "PLC02::RX03_BW_PERMIT", "op": "==", "value": true}], "from": 600},
+    {"name": "B leaves steps 1-2 for 3 only with the flow confirmed (FT101 <= 38) and the permit (§7.3)", "kind": "atStarts", "anchor": {"tag": "PLC02::BW_STEP_B", "op": "==", "value": 3}, "offset": -1, "then": [{"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 2}, {"tag": "PLC02::RX01_FT101", "op": "<=", "value": 38}, {"tag": "PLC02::RX03_BW_PERMIT", "op": "==", "value": true}], "from": 600},
+    {"name": "B never steps back in 3-9", "kind": "changeWhile", "tag": "PLC02::BW_STEP_B", "when": [{"tag": "PLC02::BW_STEP_B", "op": ">=", "value": 3}, {"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 9}], "direction": "nonDecreasing"},
+    {"name": "B never skips a step in 3-9 (each lasts 5 s or more)", "kind": "changeWhile", "tag": "PLC02::BW_STEP_B", "when": [{"tag": "PLC02::BW_STEP_B", "op": ">=", "value": 3}, {"tag": "PLC02::BW_STEP_B", "op": "<=", "value": 9}], "direction": "flat", "tolerance": 1},
+    {"name": "B returns to service once, from step 9", "kind": "atStarts", "anchor": {"tag": "PLC02::BW_STEP_B", "op": "==", "value": 0}, "offset": -1, "then": {"tag": "PLC02::BW_STEP_B", "op": "==", "value": 9}, "from": 602},
+    {"name": "B returns to service only once", "kind": "countStarts", "when": {"tag": "PLC02::BW_STEP_B", "op": "==", "value": 0}, "from": 602, "min": 1, "max": 1}
   ]
 }

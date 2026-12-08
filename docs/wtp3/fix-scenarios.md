@@ -102,4 +102,35 @@ No tag, limit, tuning, physics law or PLC behaviour changed.
 
 ## 5. Final suite
 
-PLACEHOLDER-SUITE
+FIX3's final run (`/tmp/ww/fix3/final/suite.log` on the Mac): 66/66 specs pass; WTP-B 21/21, SKAB 2/2; `npx tsc -b`
+clean; `npx vitest run` with the 6 known failures only; check-st, check-wiring (0 errors, 0 warnings) and
+validate-project pass. Every rules file run against those CSVs (`/tmp/ww/fix3/rules-final.txt`): 39 of 45 pass; the
+6 that fail are §6.
+
+## 6. The six rules files that still failed (FIX4, contract v2.4)
+
+The 66 specs passed, but running every `*.rules.json` against FIX3's CSVs failed 6 files. Each was traced in the 1 Hz
+CSV (and a 10 Hz re-run where the question was a sub-second step) against the contract.
+
+| Rules file | Root cause | Fix | Plant / rule / contract | Evidence |
+|---|---|---|---|---|
+| p101a-wear-replace: `TRUTH_P101A_REPLACED` never true | **Physics bug (a label).** `wwPhStep` set `replacedLeft = 1` at the window's end and decremented it in the same tick, then published `replacedLeft > 0`. At the runner's 60 Hz, sixty subtractions of 1/60 leave −1.4e-15, so the pulse was 59 ticks, and the 1 Hz row that falls on its 60th tick (48601 s, the first row after the window) read false. The pulse C19 asks for was missing from every dataset with a maintenance window | Decrement before the reset, and publish `replacedLeft > dt/2`: exactly the 60 ticks of the first second, so any 1 Hz phase sees exactly one row. ww.plant rebuilt. New vitest: at dt 1/60 the pulse holds on exactly 60 ticks and each of the 60 sampling phases sees one (fails on the old code: 59) | plant (physics), contract §5.2 wording | Re-run: REPLACED 0 at 48600, **1 at 48601**, 0 from 48602; the spec passes and 5/5 rules |
+| backwash-alternate, p203-cur-start: BW_STEP_A 0 → 3, BW_STEP_B 1 → 3 | **Rule.** §7.3: step 1 → 2 when every permissive but the flow holds, 2 → 3 when the flow is confirmed (RX01_FT101 ≤ 38). On a forced wash at night both already hold (FT101 31.5 / 29.9 / 31.7 m³/h, both permits true), so each step lasts one 100 ms scan, as the contract says. A 1 Hz row cannot see them, and would see one by sampling phase about 1 time in 10 | Spec checks (the evaluator runs on every tick) assert steps 1 and 2 at full rate: A == 1 and == 2 in [600, 601] / [900, 901], B == 2 in [3000, 21600]. Rules, phase-proof: A's sequence 3 … 9, 0 from the row after the force; at each step-3 entry the row before is in 1–2 with FT101 ≤ 38 and the permit; B never steps back and never skips a step in 3–9 (each lasts ≥ 5 s), returns from 9, once | rule, spec, contract §7.3 note and §10.2 row | 10 Hz run: A 0 (600.0) → 1 (600.1) → 2 (600.2) → 3 (600.3); B 1 → 2 (9790.7) → 3 (9790.8). All rules pass; the specs pass with the new full-rate checks |
+| lt301-disconnect: TX_PROD_SP moved 0.61 % | **Rule.** The anchor was row 599, before the last good scan. The level PI (Kp 3 m³/h per %) moves its output on LT301's noise: 0.11 m³/h a second on average, up to 0.43; it went 31.915 (599 s) → 32.111 (600 s). From the first bad scan the output is held exactly: 32.1107 on every row 600–1200, 45 from 1201 (C-03-1 met) | Anchor at 601 (the first bad row), 900, 1199 within 0.1 %, plus "flat within 0" over 601–1199 (stronger than before) | rule, §10.2 row | 598 row pairs flat within 0; 0 % change |
+| p102-diaphragm: P102_SPEED_SP drifted 5.7 % | **Rule / contract row.** The stroke is flow-paced (§3.3, §7.2: `DOSE_SP × FT101 / 32`, open loop) and the night-to-morning demand lifts FT101 31.2 → 33.3 m³/h by 10800 s. The fault-free `normal-24h-5ntu` day has the same stroke (10.127 → 10.42 at 11400 s; here 10.41). The PLC does not compensate the wear: the stroke equals the law on every row (deviation 0.0000) | Rule: P102_SPEED_SP within 3 % of 0.3125 × FT101 on every row 600–10800 (5 + 5 NTU dose; 3 % = AIT101's 2 % calibration, 0.1 NTU, plus 3σ noise, 0.15 NTU, of 10 mg/L). Wear compensation would show as +89 % at w 0.47 | rule, contract §10.2 row | Max 2.1 % off the fixed-dose line; passes |
+| p401a-diaphragm: ALM_AIT401_LO with no stroke ≥ 99.9 | **Rule.** §7.4 clamps the compound loop's trim at +1.0, so the stroke tops out at 2 r₀ × FT301 = 1.347 × FT301 (r₀ 0.673 from INIT_CL_IN_SP 1.9), 45–49 % here; 100 % needs FT301 ≥ 74 m³/h, above the works' 60. The loop does saturate before the alarm: trim 1.0 at 12941 s (w 0.571, stroke 45.0 %), AIT401_LO at 17485 s (w 0.782) | "Saturated" = P401A_SPEED_SP ≥ 1.32 × FT301 (98 % of the clamp), public tags only | rule, contract §10.2 row | First at 12708 s (w 0.561, trim 0.962); passes |
+
+Control and tuning unchanged. One physics change (the REPLACED pulse); it changes no signal but the label.
+
+⚠️ Note: P-401's trim clamp (+1.0) compensates diaphragm wear only to about w 0.5; beyond it the inlet residual falls
+while the pump runs at under half stroke. That is what §7.4 specifies (and it gives the PdM set a clear precursor:
+stroke at its ceiling, then AIT401 falling), but a real loop might widen the clamp to use the full stroke. A question
+for the coordinator, not changed here.
+
+### Final suite (FIX4)
+
+Run detached on the Mac (`/tmp/ww/fix4/all.sh`, summary in `/tmp/ww/fix4/summary.txt`): the water-works suite 66/66
+(`/tmp/ww/fix4/final/suite.log`, 3 jobs, 1 Hz CSVs in `/tmp/ww/fix4/final/csv`); **every rules file, 45 of 45, passes**
+against those CSVs (`/tmp/ww/fix4/rules-final.txt`); WTP-B 21/21, SKAB 2/2; `npx tsc -b` clean; `npx vitest run`
+8651 passed with only the 6 known failures (documentStore.test.ts × 4, projectFile.test.ts × 2); check-st (4 programs
+compile), check-wiring (0 errors, 0 warnings) and validate-project pass.

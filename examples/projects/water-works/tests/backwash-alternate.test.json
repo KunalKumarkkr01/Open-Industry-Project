@@ -13,7 +13,10 @@
     {"at": 601, "tag": "PLC02::BW_FORCE_B", "value": false}
   ],
   "checks": [
+    {"eventually": true, "from": 600, "until": 601, "tag": "PLC02::BW_STEP_A", "equals": 1},
+    {"eventually": true, "from": 600, "until": 601, "tag": "PLC02::BW_STEP_A", "equals": 2},
     {"eventually": true, "from": 600, "until": 1200, "tag": "PLC02::BW_STEP_A", "equals": 3},
+    {"eventually": true, "from": 3000, "until": 21600, "tag": "PLC02::BW_STEP_B", "equals": 2},
     {"always": true, "from": 600, "until": 3000, "tag": "PLC02::BW_STEP_B", "max": 1},
     {"always": true, "tag": "TRUTH_T101_OVERFLOW", "max": 0},
     {"always": true, "tag": "TRUTH_T103_OVERFLOW", "max": 0},

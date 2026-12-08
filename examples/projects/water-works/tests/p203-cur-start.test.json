@@ -10,6 +10,8 @@
     {"always": true, "tag": "PLC02::ALM_B204_CM_FAULT", "equals": false},
     {"eventually": true, "from": 900, "tag": "PLC02::P203_RUNNING", "equals": true},
     {"eventually": true, "from": 900, "tag": "PLC02::B204_RUNNING", "equals": true},
+    {"eventually": true, "from": 900, "until": 901, "tag": "PLC02::BW_STEP_A", "equals": 1},
+    {"eventually": true, "from": 900, "until": 901, "tag": "PLC02::BW_STEP_A", "equals": 2},
     {"at": 7200, "tag": "PLC02::BW_STEP_A", "equals": 0},
     {"always": true, "from": 60, "tag": "ALM_ANY", "equals": false},
     {"always": true, "from": 60, "tag": "PLC02::ALM_ANY", "equals": false},
