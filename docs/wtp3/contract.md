@@ -1889,8 +1889,10 @@ A scripted matrix gives each wear mode many realisations.
   is capped at 7 days. Wash-only modes use RUN_MAX_H 4, BW_GAP_H 1 and BW_OWN_GAP_H 2.
 - **Checks.** Each spec carries the checks every run must meet: TRUTH_<M>_HEALTH reaches ≥ 1; no TRUTH_*_OVERFLOW;
   the run completes.
-- **Budget.** The total is at most **8,000 sim hours**: about 130 runs averaging 2.5 days. That is about 16 h of wall
-  time at 500× real time. The generator prints the total and refuses to exceed the budget.
+- **Budget.** The total is at most **12,000 sim hours** (v2.5; 8,000 before): the 130 runs come to 11,752 h. At the
+  measured 80–100× real time a job, four jobs take about 1.5 days of wall time. The generator prints the total and
+  refuses to exceed the budget. Each run's CSV is streamed gzipped with the dataset columns (`datasetColumns`, about
+  440 tags), as a 7-day CSV of every tag would not fit one string.
 
 ### 10.5 Dataset rules: the units and the new kinds in `check-dataset.mjs` (C10)
 

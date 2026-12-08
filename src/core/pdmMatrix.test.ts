@@ -18,6 +18,8 @@ const m = (await import('../../scripts/wtp/make-pdm-matrix.mjs')) as {
   startState: (op: { ntu?: number; temp?: number; scale?: number }) => { inputs: { tag: string; value: number }[]; values: { d0: number; production: number; p101Speed: number; p501Speed: number; clInSp: number } }
   washOnlyStart: () => { tag: string; value: number }[]
   plan: () => Run[]
+  datasetColumns: () => string
+  BUDGET_H: number
   totals: (runs: Run[]) => { totalH: number; perMode: Record<string, number> }
   specOf: (run: Run) => Spec
   smokeRuns: (runs: Run[]) => Run[]
@@ -116,6 +118,17 @@ describe('the plan (§10.4)', () => {
   it('splits into chunks that cover every run exactly once', () => {
     const ids = [1, 2, 3, 4].flatMap((k) => m.inChunk(runs, [k, 4]).map((r) => r.id))
     expect(ids.sort()).toEqual(runs.map((r) => r.id).sort())
+  })
+  it('fits the whole matrix in the budget', () => {
+    expect(m.totals(runs).totalH).toBeLessThanOrEqual(m.BUDGET_H)
+  })
+  it('keeps the labels, the sensors and the alarms in the dataset, and leaves out the run inputs', () => {
+    const columns = m.datasetColumns().split(',')
+    expect(new Set(columns).size).toBe(columns.length)
+    for (const tag of ['TRUTH_P101A_HEALTH', 'TRUTH_P101A_RUL_H', 'TRUTH_P101A_REPLACED', 'P101A_VIB_HF', 'PLC02::DPT202A', 'PLC03::AIT401']) {
+      expect(columns, tag).toContain(tag)
+    }
+    expect(columns.filter((c) => /(^|::)(SIM|INIT|TUNE)_/.test(c))).toEqual([])
   })
   it('reads --chunk, and refuses a bad one', () => {
     expect(m.parseArgs(['--run', '--chunk', '2/4']).chunk).toEqual([2, 4])

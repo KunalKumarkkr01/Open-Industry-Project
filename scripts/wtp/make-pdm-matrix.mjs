@@ -19,7 +19,7 @@
 //                    filter), shortened to SMOKE_DURATION_S with a fast wear path, a maintenance window and a sensor
 //                    fault each, written to <out>/smoke/ and run (with --run implied). Proves the pipeline end to end
 //   --out <dir>      where runs go (default <os tmpdir>/ww-pdm: a full matrix is tens of GB, outside the repository)
-//   --budget <h>     the sim-hour budget (default 8000, §10.4); the generator refuses a plan over it
+//   --budget <h>     the sim-hour budget (default 12000, §10.4 v2.5); the generator refuses a plan over it
 //
 // Exit 0 when done, 1 when a run's checks failed, 2 on a usage error or a plan over budget, 3 when a run could not run.
 import { spawnSync } from 'node:child_process'
@@ -27,7 +27,6 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFil
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { gzipSync } from 'node:zlib'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const WORKS = join(ROOT, 'examples/projects/water-works')
@@ -39,7 +38,7 @@ export const MATRIX_SEED = 2026
 export const RUNS_PER_MODE = 10
 export const MIN_DISTINCT_SEEDS = 5
 /** The sim-hour budget and the longest run (§10.4). */
-export const BUDGET_H = 8000
+export const BUDGET_H = 12000
 export const MAX_RUN_H = 7 * 24
 /** The wear enable is an equipmentFault step at this time, after the 600 s settling of §7.6. */
 export const ENABLE_AT_S = 600
@@ -77,6 +76,13 @@ export const SMOKE_DURATION_S = 1500
 const SMOKE_LIFE_H = 0.1
 const SMOKE_MAINT = [1100, 1200]
 const SMOKE_FAULT = [700, 900]
+/** The wwTags kinds that go into the dataset: the I/O, the links, the alarms and the truth labels (not SIM_, INIT_,
+ * TUNE_ or QUALITY, which are the run's own inputs). */
+const DATASET_KINDS = new Set(['AI', 'DI', 'DO', 'AO', 'STATUS', 'TX', 'RX', 'ALARM', 'TRUTH', 'HMI'])
+/** Controller internals a PdM model or a reviewer needs beside the tags: setpoints, the trim output and the duty state. */
+const DATASET_EXTRA = ['FLOW_SP', 'PLC03::CL_IN_SP', 'PLC03::TrimPi.OUT', 'P101_ROTATING', 'P101_DUTY_IS_A',
+  'PLC03::P501_DUTY_IS_A', 'PLC03::P501_ROTATING', 'PLC03::P401_ROTATING', 'WORKS_STOP', 'P101A_CM_HOLD',
+  'P101B_CM_HOLD', 'PLC03::P501A_CM_HOLD', 'PLC03::P501B_CM_HOLD']
 
 /**
  * The 13 wear modes (§5.1, §5.2): the machine, the wear tag suffix, the class that sets the duty fraction and the
@@ -495,6 +501,28 @@ function projectCopy(out, [k, n]) {
  * 'error', exit, rows, wallS }.
  * Example: a resumed job reports 'skipped' for every run with a done record.
  */
+/**
+ * The dataset's tag columns: every wwTags.json tag of a DATASET_KINDS kind, then DATASET_EXTRA. In: nothing.
+ * Out: the comma-separated list for test-project's --columns (about 440 columns, 9 MB an hour at 1 Hz before gzip).
+ * Example: datasetColumns().split(',').includes('TRUTH_P101A_RUL_H') is true.
+ */
+export function datasetColumns() {
+  const table = JSON.parse(readFileSync(join(WORKS, 'wwTags.json'), 'utf8'))
+  const names = table.tags.filter((t) => DATASET_KINDS.has(t.kind)).map((t) => t.name)
+  return [...new Set([...names, ...DATASET_EXTRA])].join(',')
+}
+
+/**
+ * Counts the data rows of a gzipped CSV without holding it in memory. In: the .csv.gz path.
+ * Out: the line count less the header, or -1 when it cannot be read.
+ * Example: a 24 h run at 1 Hz gives 86401.
+ */
+function gzipRows(file) {
+  const r = spawnSync('sh', ['-c', 'gzip -dc "$1" | wc -l', 'sh', file], { encoding: 'utf8' })
+  const lines = Number.parseInt((r.stdout ?? '').trim(), 10)
+  return r.status === 0 && Number.isFinite(lines) ? lines - 1 : -1
+}
+
 function runOne(opts, copy, run, spec) {
   const doneFile = join(opts.out, 'done', `${run.id}.json`)
   if (existsSync(doneFile)) return { id: run.id, status: 'skipped' }
@@ -502,24 +530,20 @@ function runOne(opts, copy, run, spec) {
   writeFileSync(specFile, JSON.stringify(spec, null, 2) + '\n')
   const csvDir = join(opts.out, 'csv')
   const started = Date.now()
-  const r = spawnSync(process.execPath, [join(ROOT, 'scripts/test-project.mjs'), copy, '--only', run.id, '--sample-hz', '1', '--csv', csvDir, '--context', '0'], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts/test-project.mjs'), copy, '--only', run.id, '--sample-hz', '1', '--csv', csvDir, '--columns', datasetColumns(), '--gzip', '--context', '0'], {
     cwd: ROOT,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   })
   rmSync(specFile, { force: true })
   const wallS = Math.round((Date.now() - started) / 1000)
-  const csv = join(csvDir, `${run.id}.csv`)
+  const csv = join(csvDir, `${run.id}.csv.gz`)
   if ((r.status !== 0 && r.status !== 1) || !existsSync(csv)) {
     console.log((r.stderr || r.stdout || '').trim().split('\n').slice(-8).join('\n'))
     return { id: run.id, status: 'error', exit: r.status, wallS }
   }
   for (const line of (r.stdout ?? '').split('\n').filter((l) => /^\s*✗/.test(l))) console.log(line)
-  const text = readFileSync(csv, 'utf8')
-  const rows = text.split('\n').length - 2
-  writeFileSync(`${csv}.gz`, gzipSync(text))
-  rmSync(csv)
-  const record = { id: run.id, exit: r.status, status: r.status === 0 ? 'done' : 'checks failed', rows, wallS, csv: relative(opts.out, `${csv}.gz`), bytes: statSync(`${csv}.gz`).size }
+  const record = { id: run.id, exit: r.status, status: r.status === 0 ? 'done' : 'checks failed', rows: gzipRows(csv), wallS, csv: relative(opts.out, csv), bytes: statSync(csv).size }
   mkdirSync(join(opts.out, 'done'), { recursive: true })
   writeFileSync(doneFile, JSON.stringify(record, null, 2) + '\n')
   return record
@@ -568,13 +592,13 @@ export function main(argv) {
   for (const r of runs) writeFileSync(join(specDir, `${r.id}.test.json`), JSON.stringify(specOf(r), null, 2) + '\n')
   const manifest = {
     version: 1,
-    contract: 'docs/wtp3/contract.md §10.4 (v2.1)',
+    contract: 'docs/wtp3/contract.md §10.4 (v2.5)',
     generator: 'scripts/wtp/make-pdm-matrix.mjs',
     matrixSeed: MATRIX_SEED,
     sampleHz: 1,
     totalSimH: Math.round(totalH),
     budgetH: opts.budget,
-    columns: 'test-project --csv: every published tag, <TAG>__true per faulted tag, fault:<kind>:<target> per fault, label',
+    columns: 'test-project --csv --columns: the AI, DI, DO, AO, STATUS, TX, RX, ALARM, TRUTH and HMI tags of wwTags.json and a few controller internals (datasetColumns), <TAG>__true per faulted tag, fault:<kind>:<target> per fault, label',
     healthStates: { 0: 'healthy (w < 0.10)', 1: 'degrading (0.10 <= w < 0.60)', 2: 'warning (0.60 <= w < 1.0)', 3: 'failed (w >= 1.0)', 4: 'maintenance' },
     rulMeaning: 'running hours left until w reaches 1.0 on the drawn path; -1 while no wear process is active',
     runs: runs.map((r) => manifestEntry(r)),
