@@ -17,7 +17,15 @@ interface Spec { duration: number; inputs: { at: number; tag: string; value: unk
 const m = (await import('../../scripts/wtp/make-pdm-matrix.mjs')) as {
   startState: (op: { ntu?: number; temp?: number; scale?: number }) => { inputs: { tag: string; value: number }[]; values: { d0: number; production: number; p101Speed: number; p501Speed: number; clInSp: number } }
   washOnlyStart: () => { tag: string; value: number }[]
-  plan: () => Run[]
+  plan: (capDemand?: boolean) => Run[]
+  netCapacity: (op: { ntu: number; temp: number }) => number
+  filterRunH: (ntu: number, temp: number) => number
+  peakDeficitM3: (scale: number, capacity: number) => number
+  peakStorageM3: (cls: string) => number
+  sustains: (scale: number, op: { ntu: number; temp: number; cls: string }) => boolean
+  maxDemandScale: (op: { ntu: number; temp: number; cls: string }) => number
+  AVG_DEMAND_PER_SCALE: number
+  DEMAND_HEADROOM: number
   datasetColumns: () => string
   BUDGET_H: number
   totals: (runs: Run[]) => { totalH: number; perMode: Record<string, number> }
@@ -133,6 +141,50 @@ describe('the plan (§10.4)', () => {
   it('reads --chunk, and refuses a bad one', () => {
     expect(m.parseArgs(['--run', '--chunk', '2/4']).chunk).toEqual([2, 4])
     expect(m.parseArgs(['--chunk', '5/4']).error).toBeTruthy()
+  })
+})
+
+describe('the sustainable demand (§10.4 v2.6)', () => {
+  const runs = m.plan()
+  it('reproduces §3.4 filter runs: 22 h and 12 h at 15 °C, 14.6 h at 5 NTU and 5 °C, longer when warm', () => {
+    expect(m.filterRunH(5, 15)).toBeCloseTo(22, 6)
+    expect(m.filterRunH(10, 15)).toBeCloseTo(12, 6)
+    expect(m.filterRunH(5, 5)).toBeCloseTo(14.6, 1)
+    expect(m.filterRunH(10, 25)).toBeGreaterThan(12)
+  })
+  it('reproduces §3.1 net capacity flat out: about 1.33 ML/d at 5 NTU and 1.23 ML/d at 10 NTU', () => {
+    expect(m.netCapacity({ ntu: 5, temp: 15 })).toBeCloseTo(1330 / 24, 0)
+    expect(m.netCapacity({ ntu: 10, temp: 15 })).toBeCloseTo(1230 / 24, 0)
+  })
+  it('lets a daily peak draw the clear-well from its working level to the 30 % low alarm: 75 % normally, 47 % wash-only', () => {
+    expect(m.peakStorageM3('pair')).toBeCloseTo(0.45 * 288, 6)
+    expect(m.peakStorageM3('washB204')).toBeCloseTo(0.17 * 288, 6)
+    expect(m.peakDeficitM3(0.8, m.netCapacity({ ntu: 5, temp: 15 }))).toBe(0)
+  })
+  it('refuses the operating points where the v2.5 matrix ran the clear-well down (ALM_LT301_LO, LSLL-301)', () => {
+    // the four runs that never reached health 1: p501a-bearing-01, b204-bearing-01 and -04, b204-filter-04
+    expect(m.sustains(1.15, { ntu: 10, temp: 15, cls: 'pair' })).toBe(false)
+    expect(m.sustains(1.15, { ntu: 5, temp: 5, cls: 'washB204' })).toBe(false)
+    expect(m.sustains(1.15, { ntu: 10, temp: 25, cls: 'washB204' })).toBe(false)
+    // above capacity on average at 5 °C; on the wash-only schedule the daily peak outruns the 47 % to 30 % band
+    expect(m.sustains(1.15, { ntu: 5, temp: 5, cls: 'continuous' })).toBe(false)
+    expect(m.sustains(1.15, { ntu: 5, temp: 15, cls: 'filter' })).toBe(false)
+  })
+  it('keeps the operating points the v2.5 matrix ran clean', () => {
+    expect(m.sustains(1.15, { ntu: 5, temp: 15, cls: 'pair' })).toBe(true)
+    expect(m.sustains(1.15, { ntu: 10, temp: 25, cls: 'pair' })).toBe(true)
+    expect(m.sustains(1, { ntu: 10, temp: 15, cls: 'washP203' })).toBe(true)
+    expect(m.sustains(1, { ntu: 5, temp: 5, cls: 'filter' })).toBe(true)
+  })
+  it('plans no run at a demand the works does not sustain', () => {
+    for (const r of runs) expect(m.sustains(r.scale, r), r.id).toBe(true)
+  })
+  it('changes nothing but the demand of a capped run, and only ever lowers it', () => {
+    const drawn = m.plan(false)
+    runs.forEach((r, i) => {
+      expect({ ...r, scale: 0 }, r.id).toEqual({ ...drawn[i]!, scale: 0 })
+      expect(r.scale, r.id).toBeLessThanOrEqual(drawn[i]!.scale)
+    })
   })
 })
 

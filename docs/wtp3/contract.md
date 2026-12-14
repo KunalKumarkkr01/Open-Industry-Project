@@ -1,6 +1,8 @@
 # Water treatment works (WTP-3): build contract, v2
 
-**Changelog.** v2.4 is the second scenario pass (`docs/wtp3/fix-scenarios.md` §6): §5.2 states that `TRUTH_<M>_REPLACED` holds on the ticks of the first second, so a 1 Hz dataset shows it on exactly one row (the physics lost it to rounding); §7.3 states that steps 1 and 2 last one scan each when the permits and the flow confirmation already hold, so a 1 Hz dataset shows 0 → 3; §10.2 corrects `p102-diaphragm` (the stroke stays on the flow-paced law, not within 5 % of its pre-fault value: the morning demand moves it 4–6 % on the fault-free day too), `p401a-diaphragm` (the stroke saturates at the trim's +1.0 clamp, 2 r₀ × FT301, about 45–49 %, not 100 %), `lt301-disconnect` (the hold is judged from the first bad row) and `backwash-alternate`'s step order. No control, tag or tuning changed; one physics fix (the REPLACED pulse).
+**Changelog.** v2.6 is the PdM matrix fix: §10.4 caps each run's demand level at what the works sustains at its water and wash schedule (the v2.5 matrix planned × 1.15 where the clear-well ran down, latched LSLL-301 and stopped both P-501 for the rest of the run, so 4 runs never reached health 1, 15 more latched it after, and 12 more raised ALM_LT301_LO for 1–31 h); those 31 runs changed, only in their demand scale. No physics, control or tag changed.
+
+v2.4 is the second scenario pass (`docs/wtp3/fix-scenarios.md` §6): §5.2 states that `TRUTH_<M>_REPLACED` holds on the ticks of the first second, so a 1 Hz dataset shows it on exactly one row (the physics lost it to rounding); §7.3 states that steps 1 and 2 last one scan each when the permits and the flow confirmation already hold, so a 1 Hz dataset shows 0 → 3; §10.2 corrects `p102-diaphragm` (the stroke stays on the flow-paced law, not within 5 % of its pre-fault value: the morning demand moves it 4–6 % on the fault-free day too), `p401a-diaphragm` (the stroke saturates at the trim's +1.0 clamp, 2 r₀ × FT301, about 45–49 %, not 100 %), `lt301-disconnect` (the hold is judged from the first bad row) and `backwash-alternate`'s step order. No control, tag or tuning changed; one physics fix (the REPLACED pulse).
 
 v2.3 is the scenario fixes (`docs/wtp3/fix-scenarios.md`): §5.1 states that the wear crossings are at each machine's reference speed and move with speed (P-101 trips at w 0.81–1.0 over its 70–92 %); §10.2 corrects the rows whose own numbers ruled them out — the normal days' FT101 ≤ 61 (now ≤ 63.6 always and ≤ 61 on 99.95 % of rows), `shortage-dirty-filter` 64800 s (the × 1.3 deficit begins at 27100 s), p101a-bearing's trip window [35500, 37200], `p501a-bearing`'s changeover pressure (> 2.8 bar, as `p501a-trip`), `p101b`/`p501b-bearing`'s running-hours check (before B's first condition alarm), `ait402-drift` (the controller is fooled, against the fault-free day), `backwash-permit-held` (about 59 min: the filters store 7.5 m³ first) and the acceptance mix (W0 0.3). No physics, control or tag changed.
 
@@ -1885,6 +1887,20 @@ A scripted matrix gives each wear mode many realisations.
   disconnect. It lies on one of the worn machine's own condition channels or its partner's, starts inside the
   degrading window, and lasts 2–8 h with an `until`.
 - **Start state.** The generator writes the family's `SIM_` and `INIT_` inputs from §7.6's formulas.
+- **Sustainable demand (v2.6).** A drawn demand level is capped at the highest level the works sustains at the run's
+  water and wash schedule; the cap changes nothing else in the draw. The net capacity is 60 m³/h less the washes the
+  two filters' head loss calls for flat out (§3.4's run, × 5/6 at 6 m/h; the run scales with the deposit the bed holds,
+  (1.94 − 0.10) / (0.475 μ(T)/μ(15 °C)) − 1, which gives §3.4's 14.6 h at 5 °C) times the cost of a wash: the 7.8 m³
+  drain-down, the 16.7 m³ wash, half the inflow to waste for 17 min (5 NTU) or 23 min (10 NTU), and 21.6 min at the
+  36 m³/h limit, about 41.6 and 44.6 m³. That reproduces §3.1's 1.33 and 1.23 ML/d. A level is sustained when
+  - its average demand (45 × scale) is at least 3 % under the net capacity (§3.6: × 1.2 at 5 NTU, 2.6 % under, is an
+    event; × 1.15, 6.7 % under, a normal day), and
+  - its daily peak (§3.8) above the net capacity draws the clear-well no further than from its working level to the
+    30 % low alarm: from the 75 % setpoint, or on the wash-only schedule from the 47 % permit, since a wash is always
+    waiting and starts as soon as the level allows (130 and 49 m³).
+  × 1.15 is therefore planned only at 5 NTU and 15–25 °C, and at 10 NTU and 25 °C, and never on the wash-only schedule.
+  In the v2.5 matrix every × 1.15 run outside that set raised `ALM_LT301_LO` for an hour or more, and 19 of those 31
+  latched LSLL-301, which stops both P-501 until a RESET the spec does not send; inside it none latched.
 - **Duration.** It covers the onset plus 1.1 × the life, converted to sim time by the duty fraction, plus 2 h, and
   is capped at 7 days. Wash-only modes use RUN_MAX_H 4, BW_GAP_H 1 and BW_OWN_GAP_H 2.
 - **Checks.** Each spec carries the checks every run must meet: TRUTH_<M>_HEALTH reaches ≥ 1; no TRUTH_*_OVERFLOW;

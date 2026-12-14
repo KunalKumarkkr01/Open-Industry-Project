@@ -130,6 +130,119 @@ const SEED_RANGE = [1, 1000]
 /** 10 NTU only at 10 °C or warmer (§10.4; §3.5: 10 NTU below 10 °C is an event, not a normal day). */
 const MIN_TEMP_FOR_10_NTU = 10
 
+// Sustainable demand (§10.4 v2.6): a run's demand must stay within what the works can produce at its water and its
+// wash schedule, or the clear-well runs down, LSLL-301 latches and the high-lift pumps stop for the rest of the run.
+/** The average-day demand per unit of SIM_DEMAND_SCALE, m³/h (§3.8). */
+export const AVG_DEMAND_PER_SCALE = 45
+/** Rated gross filtered output, and the intake limit while a filter is out, m³/h (§3.1, §3.4). */
+const GROSS_M3H = 60
+const LIMITED_M3H = 36
+/** Per wash (§3.4, §3.6): the drain-down, the water wash, the time at the 36 m³/h limit (steps 2–7) and the
+ * filter-to-waste, which sends half the 60 m³/h inflow to drain for about 17 min at 5 NTU and 23 min at 10 NTU. */
+const DRAIN_DOWN_M3 = 7.8
+const WASH_WATER_M3 = 16.7
+const LIMITED_H = 21.6 / 60
+const FTW_M3H = GROSS_M3H / 2
+const FTW_H = { 5: 17 / 60, 10: 23 / 60 }
+/** Filter run to terminal head loss at 5 m/h and 15 °C, h (§3.4): 22 h at 5 NTU, 12 h at 10 NTU. */
+const RUN_H_15C = { 5: 22, 10: 12 }
+/** The head-loss budget at 5 m/h (§3.4): 1.94 m terminal, 0.10 m of it the underdrain, and the clean media 0.475 m at
+ * 15 °C, which goes with the water's viscosity (Carman–Kozeny). Viscosity of water, mPa·s, at the matrix temperatures. */
+const TERMINAL_HEAD_M = 1.94
+const UNDERDRAIN_HEAD_M = 0.1
+const CLEAN_MEDIA_HEAD_15C_M = 0.475
+const VISCOSITY_MPAS = { 5: 1.519, 15: 1.138, 25: 0.89 }
+/** Flat out the filters run at 6 m/h, not 5, so a run is 5/6 as long (§3.1's net capacity is taken flat out). */
+const FLAT_OUT_RUN_RATIO = 5 / 6
+const FILTERS = 2
+/** The margin a normal day keeps under the net capacity. §3.6's balance: × 1.2 at 5 NTU, 15 °C (2.6 % under) is an
+ * event that reaches 27 %, below the 30 % low alarm; × 1.15 (6.7 % under) is a normal day. The v2.5 matrix agrees:
+ * × 1.15 at 5 NTU, 5 °C (2.7 % under) raised ALM_LT301_LO or latched LSLL-301 in every run, × 1.15 at 10 NTU, 25 °C
+ * (3.3 % under) in none. */
+export const DEMAND_HEADROOM = 0.03
+/** The demand swing about its average (§3.8: ±30 %, one sinusoid a day), and the steps the day is summed in. */
+const DEMAND_SWING = 0.3
+const DAY_STEPS = 1440
+/** The clear-well: 288 m³ to its overflow (§3.6), the low alarm at 30 %, and the level a run's peak draws down from.
+ * Normally the level PI holds 75 %; on the wash-only schedule a wash is always waiting, so every hour the clear-well
+ * stands at the 47 % permit a wash starts and takes it back down (§3.6 C-03-7). */
+const CLEARWELL_M3 = 288
+const LOW_ALARM_FRACTION = 0.3
+const WORKING_LEVEL_FRACTION = { normal: 0.75, washOnly: 0.47 }
+/** The classes run on the wash-only schedule (RUN_MAX_H 4, a wash waiting all the time). */
+const WASH_ONLY_CLASSES = new Set(['washP203', 'washB204', 'filter'])
+
+/**
+ * The water one wash costs the works, m³: what goes to drain plus the production lost at the 36 m³/h limit.
+ * In: the raw NTU (5 or 10). Out: m³ per wash. Example: washCostM3(5) is about 41.6.
+ */
+export function washCostM3(ntu) {
+  return DRAIN_DOWN_M3 + WASH_WATER_M3 + FTW_M3H * FTW_H[ntu] + (GROSS_M3H - LIMITED_M3H) * LIMITED_H
+}
+
+/**
+ * A filter's run to terminal head loss at 5 m/h, h: the 15 °C run of §3.4 scaled by the deposit the bed holds at that
+ * temperature, β σ_T = (terminal − underdrain) / clean media − 1, with the clean media term going with viscosity.
+ * In: the raw NTU (5 or 10) and the water °C (5, 15, 25). Out: h. Example: filterRunH(5, 5) is about 14.6, §3.4's cold run.
+ */
+export function filterRunH(ntu, temp) {
+  const depositAt = (t) => (TERMINAL_HEAD_M - UNDERDRAIN_HEAD_M) / (CLEAN_MEDIA_HEAD_15C_M * (VISCOSITY_MPAS[t] / VISCOSITY_MPAS[15])) - 1
+  return RUN_H_15C[ntu] * (depositAt(temp) / depositAt(15))
+}
+
+/**
+ * The works' net output flat out, m³/h: the rated 60 m³/h less the cost of the washes the two filters' head loss calls
+ * for. The wash-only schedule's extra washes are not counted: the permit holds them whenever the clear-well is short.
+ * In: { ntu, temp }. Out: m³/h. Example: netCapacity({ ntu: 10, temp: 15 }) is about 51.1, §3.1's 1.23 ML/d.
+ */
+export function netCapacity({ ntu, temp }) {
+  const washesPerH = FILTERS / (filterRunH(ntu, temp) * FLAT_OUT_RUN_RATIO)
+  return GROSS_M3H - washesPerH * washCostM3(ntu)
+}
+
+/**
+ * The water the clear-well gives up over a day's demand peak, m³: the demand above the net capacity, summed over the day.
+ * In: the demand scale and the net capacity, m³/h. Out: m³. Example: peakDeficitM3(1.15, 55.5) is about 77.
+ */
+export function peakDeficitM3(scale, capacity) {
+  let deficit = 0
+  for (let i = 0; i < DAY_STEPS; i++) {
+    const demand = AVG_DEMAND_PER_SCALE * scale * (1 + DEMAND_SWING * Math.sin((2 * Math.PI * i) / DAY_STEPS))
+    deficit += (Math.max(0, demand - capacity) * 24) / DAY_STEPS
+  }
+  return deficit
+}
+
+/**
+ * The clear-well volume a run's daily peak may draw: from its working level down to the 30 % low alarm, m³.
+ * In: the run's class. Out: m³. Example: peakStorageM3('pair') is about 130, peakStorageM3('washB204') about 49.
+ */
+export function peakStorageM3(cls) {
+  const working = WASH_ONLY_CLASSES.has(cls) ? WORKING_LEVEL_FRACTION.washOnly : WORKING_LEVEL_FRACTION.normal
+  return (working - LOW_ALARM_FRACTION) * CLEARWELL_M3
+}
+
+/**
+ * Whether the works sustains a demand level for a run: its average demand at least DEMAND_HEADROOM under the net
+ * capacity, and its daily peak drawing the clear-well no lower than the 30 % low alarm.
+ * In: the scale and { ntu, temp, cls }. Out: true or false. Example: sustains(1.15, { ntu: 10, temp: 15, cls: 'pair' }) is false.
+ */
+export function sustains(scale, op) {
+  const capacity = netCapacity(op)
+  return AVG_DEMAND_PER_SCALE * scale <= (1 - DEMAND_HEADROOM) * capacity && peakDeficitM3(scale, capacity) <= peakStorageM3(op.cls)
+}
+
+/**
+ * The highest demand level a run may draw at its water and wash schedule (sustains). Throws when not even the lowest
+ * level is sustained, so no plan holds a run the works cannot supply.
+ * In: { ntu, temp, cls }. Out: a DEMAND_LEVELS value. Example: maxDemandScale({ ntu: 10, temp: 15, cls: 'pair' }) is 1.
+ */
+export function maxDemandScale(op) {
+  const fitting = DEMAND_LEVELS.filter((s) => sustains(s, op))
+  if (!fitting.length) throw new Error(`no demand level is sustained at ${JSON.stringify(op)}: net capacity ${netCapacity(op).toFixed(1)} m³/h`)
+  return Math.max(...fitting)
+}
+
 // §7.6 start-state formulas
 /** The t = 0 demand per unit of SIM_DEMAND_SCALE, m³/h (§3.8). */
 export const D0_PER_SCALE = 32.16
@@ -245,12 +358,14 @@ export function lifeFractionAt(shape, w) {
 }
 
 /**
- * The plan: every run of the matrix, drawn by Latin hypercube per mode from MATRIX_SEED.
- * In: nothing. Out: the runs, each { id, mode, machine, wearTag, cls, seed, ntu, temp, scale, shape, lifeH, onsetH, w0,
+ * The plan: every run of the matrix, drawn by Latin hypercube per mode from MATRIX_SEED, with each demand level capped
+ * at what the works sustains at the run's water and wash schedule (maxDemandScale).
+ * In: capDemand (default true; false gives the draw before the cap, which the cap may change in nothing but scale).
+ * Out: the runs, each { id, mode, machine, wearTag, cls, seed, ntu, temp, scale, shape, lifeH, onsetH, w0,
  * duty, durationS, predicted: { onsetS, w08S, failS }, maintenance, sensorFault }.
  * Example: plan()[0].id is 'p101a-bearing-01'.
  */
-export function plan() {
+export function plan(capDemand = true) {
   const rnd = rng(MATRIX_SEED)
   const runs = []
   for (const mode of MODES) {
@@ -282,7 +397,7 @@ export function plan() {
         seed: Math.round(span(SEED_RANGE, uSeed[k])),
         ntu,
         temp,
-        scale: level(DEMAND_LEVELS, uScale[k]),
+        scale: capDemand ? Math.min(level(DEMAND_LEVELS, uScale[k]), maxDemandScale({ ntu, temp, cls: mode.cls })) : level(DEMAND_LEVELS, uScale[k]),
         shape,
         lifeH,
         onsetH,
@@ -592,7 +707,7 @@ export function main(argv) {
   for (const r of runs) writeFileSync(join(specDir, `${r.id}.test.json`), JSON.stringify(specOf(r), null, 2) + '\n')
   const manifest = {
     version: 1,
-    contract: 'docs/wtp3/contract.md §10.4 (v2.5)',
+    contract: 'docs/wtp3/contract.md §10.4 (v2.6)',
     generator: 'scripts/wtp/make-pdm-matrix.mjs',
     matrixSeed: MATRIX_SEED,
     sampleHz: 1,
