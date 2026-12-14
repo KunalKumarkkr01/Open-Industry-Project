@@ -1,6 +1,6 @@
 # Water treatment works (WTP-3): build contract, v2
 
-**Changelog.** v2.6 is the PdM matrix fix: §10.4 caps each run's demand level at what the works sustains at its water and wash schedule (the v2.5 matrix planned × 1.15 where the clear-well ran down, latched LSLL-301 and stopped both P-501 for the rest of the run, so 4 runs never reached health 1, 15 more latched it after, and 12 more raised ALM_LT301_LO for 1–31 h); those 31 runs changed, only in their demand scale. No physics, control or tag changed.
+**Changelog.** v2.6 is the PdM matrix fix: §10.4 caps each run's demand level at what the works sustains at its water and wash schedule (the v2.5 matrix planned × 1.15 where the clear-well ran down, latched LSLL-301 and stopped both P-501 for the rest of the run, so 4 runs never reached health 1, 15 more latched it, and the other 12 raised ALM_LT301_LO for 1–21 h); those 31 runs changed, only in their demand scale. No physics, control or tag changed.
 
 v2.4 is the second scenario pass (`docs/wtp3/fix-scenarios.md` §6): §5.2 states that `TRUTH_<M>_REPLACED` holds on the ticks of the first second, so a 1 Hz dataset shows it on exactly one row (the physics lost it to rounding); §7.3 states that steps 1 and 2 last one scan each when the permits and the flow confirmation already hold, so a 1 Hz dataset shows 0 → 3; §10.2 corrects `p102-diaphragm` (the stroke stays on the flow-paced law, not within 5 % of its pre-fault value: the morning demand moves it 4–6 % on the fault-free day too), `p401a-diaphragm` (the stroke saturates at the trim's +1.0 clamp, 2 r₀ × FT301, about 45–49 %, not 100 %), `lt301-disconnect` (the hold is judged from the first bad row) and `backwash-alternate`'s step order. No control, tag or tuning changed; one physics fix (the REPLACED pulse).
 
@@ -1900,7 +1900,8 @@ A scripted matrix gives each wear mode many realisations.
     waiting and starts as soon as the level allows (130 and 49 m³).
   × 1.15 is therefore planned only at 5 NTU and 15–25 °C, and at 10 NTU and 25 °C, and never on the wash-only schedule.
   In the v2.5 matrix every × 1.15 run outside that set raised `ALM_LT301_LO` for an hour or more, and 19 of those 31
-  latched LSLL-301, which stops both P-501 until a RESET the spec does not send; inside it none latched.
+  latched LSLL-301, which stops both P-501 until a RESET the spec does not send (two of them, P-102 runs, after
+  their own coagulant failure had stopped the works); inside it none latched.
 - **Duration.** It covers the onset plus 1.1 × the life, converted to sim time by the duty fraction, plus 2 h, and
   is capped at 7 days. Wash-only modes use RUN_MAX_H 4, BW_GAP_H 1 and BW_OWN_GAP_H 2.
 - **Checks.** Each spec carries the checks every run must meet: TRUTH_<M>_HEALTH reaches ≥ 1; no TRUTH_*_OVERFLOW;
